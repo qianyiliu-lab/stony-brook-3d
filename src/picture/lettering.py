@@ -5,6 +5,7 @@ and opacity metadata to the Blender/OTIO export and to the final grade.
 from pathlib import Path
 import json
 from PIL import Image
+import os
 
 def ease(t):
     q=max(0.,min(1.,t))
@@ -28,7 +29,7 @@ def plate(data,f):
 class Typesetter:
     def __init__(self,gl,size):
         self.gl=gl;self.size=size
-        self.root=Path(__file__).resolve().parent/'titles'/('portrait' if size[1]>size[0] else 'landscape')
+        self.root=Path(__file__).resolve().parent/os.getenv('SBU_TITLES','titles')/('portrait' if size[1]>size[0] else 'landscape')
         self.data=json.loads((self.root/'timing.json').read_text(encoding='utf8'))
         self.cues=self.data['cues']
         self.cache=None;self.label=None

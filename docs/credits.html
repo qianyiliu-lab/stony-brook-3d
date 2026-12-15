@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12252f">
-<title>创作与来源 · 光落庭间 II | Stony Brook</title>
+<title>Credits · Courts of Light II | Stony Brook</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#172e39;--muted:#526569;--paper:#f8f6f0;--rust:#963e2c;--line:#d7d8ce;--serif:Georgia,"Songti SC","STSong","SimSun",serif}
@@ -108,17 +108,17 @@ audio{display:block;max-width:100%;width:315px;height:42px}
  h2{margin-bottom:10px}
  tr,.files,.score{break-inside:avoid}
 }
-</style>
+h1,h2,.score strong{letter-spacing:.01em}.top{flex-wrap:wrap}.top .caps{letter-spacing:.1em}body{line-height:1.65}</style>
 </head>
 <body id="top">
 <header>
  <div class="wrap">
-  <div class="top"><span class="caps" lang="en">STONY BROOK &nbsp;/&nbsp; NY</span><a href="index.html">← 返回校园漫游</a></div>
+  <div class="top"><a href="credits-zh.html" lang="zh-CN">中文</a><span class="caps" lang="en">STONY BROOK &nbsp;/&nbsp; NY</span><a href="index.html?lang=en">← Explore campus</a></div>
   <div class="intro">
    <div class="titles">
     <p lang="en">Courts of Light II</p>
-    <h1>光落庭间 II</h1>
-    <small>石溪大学主校区三维漫游 &nbsp; / &nbsp; 创作与来源</small>
+    <h1>Credits</h1>
+    <small>Stony Brook University   /   West Campus</small>
    </div>
    <svg viewBox="0 0 450 266" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -161,105 +161,54 @@ audio{display:block;max-width:100%;width:315px;height:42px}
  </div>
 </header>
 <main class="wrap">
- <nav aria-label="页内目录">
-  <a href="#data"><b>01</b>地图与高程</a>
-  <a href="#reference"><b>02</b>校园影像</a>
-  <a href="#textures"><b>03</b>材质与光照</a>
-  <a href="#studio"><b>04</b>配乐与制作</a>
- </nav>
- <p class="lead">从学术广场喷泉的花岗岩池沿，到王嘉廉中心的七层塔环，这座<strong>非官方三维校园</strong>由地图、激光点云和多时期的公开影像共同勾勒。窗格、树色、灯光和行人经过艺术化处理，画面呈现的是一个想象中的秋日。</p>
-
- <section id="data">
-  <div><span class="key">01 &nbsp; / &nbsp; SURVEY</span><h2>地图与高程</h2></div>
-  <div>
-   <h3>校园平面与场景数据</h3>
-   <p>建筑轮廓、道路与水岸等地图数据来自 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。下列两个文件中的衍生数据库按 <a href="https://opendatacommons.org/licenses/odbl/1-0/">开放数据库许可协议（ODbL 1.0）</a>提供，可直接下载。</p>
-   <div class="files">
-    <a href="campus.json" download="campus.json"><b>campus.json</b><i aria-hidden="true">↓</i><small>下载结构化数据</small></a>
-    <a href="data.js" download="data.js"><b>data.js</b><i aria-hidden="true">↓</i><small>下载网页数据与底图</small></a>
-   </div>
-   <details>
-    <summary>如何读取这两份数据</summary>
-    <p>JSON 文件包含建筑轮廓与高度、地形网格、水面、树木和路灯等字段。JavaScript 文件将这组数据定义为对象 <code>D</code>，另附地表图与小地图。文件中的局部坐标以米为单位，平面原点位于北纬 40.915°、西经 73.123°，X 向东，Z 向南，Y 向上。</p>
-   </details>
-   <h3>长岛测区 · 2024</h3>
-   <p>高程数据由 <a href="https://gis.ny.gov/elevation">NYS ITS Geospatial Services</a> 与 <a href="https://www.usgs.gov/3d-elevation-program">USGS</a> 提供。场景以<a href="https://elevation.its.ny.gov/arcgis/rest/services/DEM_2024_Long_Island/ImageServer">长岛 1 米数字高程模型（DEM）</a>为地形依据，再用<a href="https://elevation.its.ny.gov/arcgis/rest/services/LAS_Indexes/FeatureServer/1">激光雷达点云（LiDAR）</a>估计屋顶和树冠高度。<a href="https://orthos.its.ny.gov/arcgis/rest/services/wms/Latest/MapServer">纽约州正射影像</a>用于核对建筑走向与铺装位置。</p>
-   <p>项目从 11 个相交图幅中筛出约 5,495 万个测区内回波。草阶、罗斯池塘和运动区按局部地形加密，台阶与水岸为通行和衔接做了调整。树冠顶点可能偏离实际树干，楼顶设备也可能影响估高。模型用于观赏，实地出行请查看<a href="https://www.stonybrook.edu/about/maps-and-directions/">石溪大学官方校园地图</a>。</p>
-  </div>
- </section>
-
- <section id="reference">
-  <div><span class="key">02 &nbsp; / &nbsp; ARCHIVE</span><h2>校园影像</h2></div>
-  <div>
-   <p>校方照片与场馆资料帮助辨认喷泉的水弧、草坪阶梯、玻璃中庭和球场看台。校园照片用于核对比例、材质与视线。模型没有把这些照片投到立面上，影片也未混入校园实拍片段。</p>
-   <p>可进入五栋建筑的部分公共空间，包括梅尔维尔图书馆阅览室、斯托勒艺术中心剧场、王嘉廉中心画廊、行政楼展厅和学生活动中心餐厅。未见全貌的连接处、家具及照明按可见线索推断。照片拍摄年份不同，现场布局、开放范围请以校方为准。</p>
-   <ul class="refs">
-    <li><a href="https://www.stonybrook.edu/commcms/studentaffairs/sac/_images/mall.jpg">学术广场与喷泉</a></li>
-    <li><a href="https://www.stonybrook.edu/sasc/_images/Web_Ready-231027_Fall%20Mall_002.JPG">秋天的中央步道</a></li>
-    <li><a href="https://www.stonybrook.edu/pres/_images/fall-panorama.jpg">校园秋景全景照</a></li>
-    <li><a href="https://www.stonybrook.edu/commcms/spd/graduate/_images/spring3.jpg">王嘉廉中心前水池</a></li>
-    <li><a href="https://commons.wikimedia.org/wiki/File:Melville_Library.jpg">梅尔维尔图书馆东侧</a></li>
-    <li><a href="https://www.stonybrook.edu/wang/about/our-mission.html">王嘉廉中心与八角塔</a></li>
-    <li><a href="https://www.stonybrook.edu/commcms/brookology/_pdf/SBUnique.pdf">行政楼恐龙展陈</a></li>
-    <li><a href="https://www.stonybrook.edu/arboretum/tree_collection.html">校方植物园树种目录</a></li>
-    <li><a href="https://www.stonybrook.edu/commcms/studentaffairs/for/building_highlights/student_activities_center.php">学生活动中心</a></li>
-    <li><a href="https://www.stallercenter.com/about/history">斯托勒艺术中心</a></li>
-    <li><a href="https://www.stonybrook.edu/commcms/conference-event-services/spaces/venues/lavalle-stadium.php">拉瓦勒体育场</a></li>
-    <li><a href="https://www.math.stonybrook.edu/~tony/birds/stonybrook.html">罗斯池塘的鸟类观察记录</a></li>
-   </ul>
-   <details>
-    <summary>更多建筑外观参考</summary>
-    <p>维基共享资源上的<a href="https://commons.wikimedia.org/wiki/File:Psych_Building_A,_Stony_Brook_University.jpg">心理学 A 楼</a>、<a href="https://commons.wikimedia.org/wiki/File:01052013PsychologyB.jpg">心理学 B 楼</a>、<a href="https://commons.wikimedia.org/wiki/File:Humanities_Building,_Stony_Brook_University.jpg">人文楼</a>、<a href="https://commons.wikimedia.org/wiki/File:Chavez_Hall,_Stony_Brook_University.jpg">Chávez Hall</a> 与 <a href="https://commons.wikimedia.org/wiki/File:Tubman_Hall,_Stony_Brook_University.jpg">Tubman Hall</a> 照片用于核对入口形状、墙面分色与窗组排列。部分门窗尺寸、标识、屋顶设施及遮挡处的构造由可见细节推断。</p>
-   </details>
-  </div>
- </section>
-
- <section id="textures">
-  <div><span class="key">03 &nbsp; / &nbsp; MATERIALS</span><h2>材质与光照</h2></div>
-  <div>
-   <p>下表列出网页与 Blender 工程使用或对照过的部分素材。它们来自 <a href="https://polyhaven.com/license">Poly Haven 开放素材</a>，均采用 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>。材质按模型尺度重新铺设，颜色与反射随场景光线变化。</p>
-   <table aria-label="部分开放素材与作者">
-    <thead><tr><th scope="col">使用位置</th><th scope="col">素材原页</th><th scope="col">创作者</th></tr></thead>
+ <nav aria-label="Contents"><a href="#data"><b>01</b>Survey</a><a href="#reference"><b>02</b>References</a><a href="#textures"><b>03</b>Materials</a><a href="#studio"><b>04</b>Production</a></nav>
+<p class="lead"><strong>Courts of Light</strong> is an independent reconstruction by Qianyi Liu. Maps, laser scans and photographs from different years informed the geometry. The autumn light, foliage and people are artistic interpretations. Stony Brook University has no official affiliation with this project.</p>
+<section id="data"><div><span class="key">01 / SURVEY</span><h2>Maps and terrain</h2></div><div>
+<h3>Map data</h3><p>Footprints, roads and shorelines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The derived database is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL 1.0)</a>.</p>
+<div class="files"><a href="campus.json" download><b>campus.json</b><i>↓</i><small>Structured scene data</small></a><a href="data.js" download><b>data.js</b><i>↓</i><small>Scene data and base maps</small></a></div>
+<details><summary>Coordinates and contents</summary><p>The JSON includes terrain, building outlines and heights, water, trees and lights. The script defines the same data as D and includes the ground and overview maps. Coordinates are in meters from 40.915° N, 73.123° W. X points east, Z south and Y up.</p></details>
+<h3>Long Island, 2024</h3><p><a href="https://gis.ny.gov/elevation">NYS ITS Geospatial Services</a> and <a href="https://www.usgs.gov/3d-elevation-program">USGS</a> supplied the <a href="https://elevation.its.ny.gov/arcgis/rest/services/DEM_2024_Long_Island/ImageServer">one-meter elevation model</a> and <a href="https://elevation.its.ny.gov/arcgis/rest/services/LAS_Indexes/FeatureServer/1">LiDAR data</a>. Around 55 million points from 11 tiles fell inside the study area after filtering. Roof equipment and the offset between a crown and its trunk can affect estimates. <a href="https://orthos.its.ny.gov/arcgis/rest/services/wms/Latest/MapServer">New York State orthophotos</a> helped align buildings and paving.</p>
+<p>Some steps, paths and shorelines have been adjusted for the virtual walk. For directions, use the <a href="https://www.stonybrook.edu/about/maps-and-directions/">official university map</a>.</p></div></section>
+<section id="reference"><div><span class="key">02 / ARCHIVE</span><h2>Campus references</h2></div><div><p>Photographs helped establish proportions, sightlines and materials. The film uses rendered scenes and recordings of the modeling process. Only selected public interiors are represented.</p><ul class="refs"><li><a href="https://www.stonybrook.edu/commcms/studentaffairs/sac/_images/mall.jpg">Academic Mall fountain</a></li>
+<li><a href="https://www.stonybrook.edu/sasc/_images/Web_Ready-231027_Fall%20Mall_002.JPG">Mall in autumn</a></li>
+<li><a href="https://www.stonybrook.edu/pres/_images/fall-panorama.jpg">Campus panorama</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/spd/graduate/_images/spring3.jpg">Wang Center pool</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Melville_Library.jpg">Melville Library</a></li>
+<li><a href="https://www.stonybrook.edu/wang/about/our-mission.html">Wang Center tower</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/brookology/_pdf/SBUnique.pdf">Administration dinosaur exhibit</a></li>
+<li><a href="https://www.stonybrook.edu/arboretum/tree_collection.html">Campus tree collection</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/studentaffairs/for/building_highlights/student_activities_center.php">Student Activities Center</a></li>
+<li><a href="https://www.stallercenter.com/about/history">Staller Center</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/conference-event-services/spaces/venues/lavalle-stadium.php">LaValle Stadium</a></li>
+<li><a href="https://www.math.stonybrook.edu/~tony/birds/stonybrook.html">Birds at Roth Pond</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Psych_Building_A,_Stony_Brook_University.jpg">Psychology A</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:01052013PsychologyB.jpg">Psychology B</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Humanities_Building,_Stony_Brook_University.jpg">Humanities</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Chavez_Hall,_Stony_Brook_University.jpg">Chávez Hall</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Tubman_Hall,_Stony_Brook_University.jpg">Tubman Hall</a></li>
+</ul></div></section><section id="textures"><div><span class="key">03 / MATERIALS</span><h2>Surfaces and light</h2></div><div><p>Selected <a href="https://polyhaven.com/license">Poly Haven assets</a> used for rendering or reference under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</p><table aria-label="Assets and artists">
+    <thead><tr><th scope="col">Use</th><th scope="col">Source</th><th scope="col">Artist</th></tr></thead>
     <tbody>
-     <tr><td>新版天空与环境光</td><td><a href="https://polyhaven.com/a/qwantani_late_afternoon_puresky">Qwantani Late Afternoon (Pure Sky)</a></td><td>Greg Zaal 摄影、Jarod Guest 后期</td></tr>
-     <tr><td>网页基础环境</td><td><a href="https://polyhaven.com/a/autumn_park">Autumn Park</a></td><td>Sergej Majboroda</td></tr>
-     <tr><td>早期环境光参考</td><td><a href="https://polyhaven.com/a/autumn_hill_view">Autumn Hill View</a></td><td>Grzegorz Wronkowski</td></tr>
-     <tr><td>砖墙</td><td><a href="https://polyhaven.com/a/red_brick_03">Red Brick 03</a></td><td>Rob Tuytel</td></tr>
-     <tr><td>混凝土墙</td><td><a href="https://polyhaven.com/a/concrete_wall_004">Concrete Wall 004</a></td><td>Charlotte Baglioni、Dario Barresi</td></tr>
-     <tr><td>屋面</td><td><a href="https://polyhaven.com/a/bitumen">Bitumen</a></td><td>Rob Tuytel</td></tr>
-     <tr><td>树干</td><td><a href="https://polyhaven.com/a/jolcham_oak_bark_01">Jolcham Oak Bark 01</a></td><td>Charlotte Baglioni</td></tr>
-     <tr><td>草坪</td><td><a href="https://polyhaven.com/a/leafy_grass">Leafy Grass</a></td><td>Charlotte Baglioni</td></tr>
-     <tr><td>人行道</td><td><a href="https://polyhaven.com/a/concrete_pavement_02">Concrete Pavement 02</a></td><td>Charlotte Baglioni</td></tr>
-     <tr><td>石材池沿</td><td><a href="https://polyhaven.com/a/granite_tile_03">Granite Tile 03</a></td><td>Charlotte Baglioni</td></tr>
-     <tr><td>广场铺面</td><td><a href="https://polyhaven.com/a/concrete_floor_03">Concrete Floor 03</a></td><td>Rob Tuytel、Matterfield</td></tr>
-     <tr><td>车行道</td><td><a href="https://polyhaven.com/a/asphalt_02">Asphalt 02</a></td><td>Rob Tuytel</td></tr>
+     <tr><td>Sky and light</td><td><a href="https://polyhaven.com/a/qwantani_late_afternoon_puresky">Qwantani Late Afternoon (Pure Sky)</a></td><td>Greg Zaal photo, Jarod Guest edit</td></tr>
+     <tr><td>Web environment</td><td><a href="https://polyhaven.com/a/autumn_park">Autumn Park</a></td><td>Sergej Majboroda</td></tr>
+     <tr><td>Early lighting study</td><td><a href="https://polyhaven.com/a/autumn_hill_view">Autumn Hill View</a></td><td>Grzegorz Wronkowski</td></tr>
+     <tr><td>Brick walls</td><td><a href="https://polyhaven.com/a/red_brick_03">Red Brick 03</a></td><td>Rob Tuytel</td></tr>
+     <tr><td>Concrete walls</td><td><a href="https://polyhaven.com/a/concrete_wall_004">Concrete Wall 004</a></td><td>Charlotte Baglioni, Dario Barresi</td></tr>
+     <tr><td>Roofs</td><td><a href="https://polyhaven.com/a/bitumen">Bitumen</a></td><td>Rob Tuytel</td></tr>
+     <tr><td>Bark</td><td><a href="https://polyhaven.com/a/jolcham_oak_bark_01">Jolcham Oak Bark 01</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Lawn</td><td><a href="https://polyhaven.com/a/leafy_grass">Leafy Grass</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Paths</td><td><a href="https://polyhaven.com/a/concrete_pavement_02">Concrete Pavement 02</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Pool edges</td><td><a href="https://polyhaven.com/a/granite_tile_03">Granite Tile 03</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Plaza</td><td><a href="https://polyhaven.com/a/concrete_floor_03">Concrete Floor 03</a></td><td>Rob Tuytel, Matterfield</td></tr>
+     <tr><td>Roads</td><td><a href="https://polyhaven.com/a/asphalt_02">Asphalt 02</a></td><td>Rob Tuytel</td></tr>
     </tbody>
-   </table>
-   <h3>树木、人物和水鸟</h3>
-   <p>树形参考 Rico Cilliers 与 Rob Tuytel 的 <a href="https://polyhaven.com/a/tree_small_02">Small Tree 02</a>、<a href="https://polyhaven.com/a/jacaranda_tree">Jacaranda Tree</a>、<a href="https://polyhaven.com/a/island_tree_01">Island Tree 01</a> 和 <a href="https://polyhaven.com/a/fir_tree_01">Fir Tree 01</a>。树皮还采用 Rob Tuytel、Charlotte Baglioni 和 Dimitrios Savva 的扫描。叶脉与轮廓取材自 <a href="https://www.cgbookcase.com/textures">cgbookcase 的 CC0 叶片纹理</a>。每棵树的色相和树种外观属于艺术设定。</p>
-   <p>虚构行人采用 <a href="https://static.makehumancommunity.org/assets/assetpacks.html">MakeHuman Community 资源包</a>中的 <a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md">CC0 资产</a>。湖上的<a href="https://mint.gg/free-3d-models/mallard-duck">绿头鸭</a>与<a href="https://mint.gg/free-3d-models/canada-goose">加拿大雁</a>以 Mint 的 CC0 模型为基础，按池面重做姿态、游线和尾波。</p>
-   <p>上述授权适用于各项原素材。校园照片、地图数据、程序和本片分别遵循各自的权利与许可。本项目与石溪大学无官方隶属关系。</p>
-  </div>
- </section>
-
- <section id="studio">
-  <div><span class="key">04 &nbsp; / &nbsp; STUDIO</span><h2>配乐与制作</h2></div>
-  <div>
-   <div class="score">
-    <div><strong>光落庭间 II</strong><em lang="en">Courts of Light II</em></div>
-    <audio controls preload="none" src="score.mp3" aria-label="试听 70 秒网页循环版"><a href="score.mp3">试听网页配乐</a></audio>
-   </div>
-   <p>这里可试听配乐《光落庭间 II》的 70 秒网页循环版。影片用 90 秒完整混音，原创旋律与配器由 AI 辅助创作。钢琴、木管和弦乐采用 <a href="https://github.com/sgossner/VCSL">VCSL</a> 和 <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a> 的 CC0 单音采样。录音与制作人员包括 Sam Gossner、Simon Dalzell 和 Elan Hickler。</p>
-   <p>异地环境录音和拟音包括 Thimras 的<a href="https://opengameart.org/content/park-ambiences">公园声景</a>、Voltiment555 的<a href="https://opengameart.org/content/book-flip-sounds">翻页声</a>与 rubberduck 的<a href="https://opengameart.org/content/40-cc0-water-splash-slime-sfx">水声</a>，均按 CC0 取用。脚步等声音由程序合成。影片没有在校园现场收音。</p>
-   <h3>场景与渲染</h3>
-   <p>影片《光落庭间》横版 1920 × 1080，竖版 1080 × 1920，两版均为每秒 24 帧。制作过程包含实际软件操作、Blender Cycles 原生动画序列、静帧推镜和 WebGL 运镜。摄影写实是创作方向，未进行照片级盲测。</p>
-   <p>网页使用 <a href="https://threejs.org/">Three.js</a> 实时渲染。© 2010–2023 three.js authors，详见随附的 <a href="THREE-LICENSE.txt">MIT 许可全文</a>。</p>
-   <p>组织独立楼宇与共享地表时参考了 <a href="https://github.com/ZijiaZhang/ubc-blender">ZijiaZhang 的 UBC Blender 项目</a>，区分湿石、玻璃和干混凝土的反射时受到 <a href="https://developers.openai.com/showcase/afterlight">OpenAI Afterlight</a> 的启发。</p>
-  </div>
- </section>
-</main>
-<footer>
- <div class="wrap foot"><a href="index.html">← 返回校园漫游</a><span>本页可离线阅读，外部资料链接需联网。</span><a href="#top">回到页首 ↑</a></div>
-</footer>
-</body>
-</html>
+   </table><h3>Life on campus</h3><p>Tree studies by Rico Cilliers and Rob Tuytel include <a href="https://polyhaven.com/a/tree_small_02">Small Tree 02</a>, <a href="https://polyhaven.com/a/jacaranda_tree">Jacaranda Tree</a>, <a href="https://polyhaven.com/a/island_tree_01">Island Tree 01</a> and <a href="https://polyhaven.com/a/fir_tree_01">Fir Tree 01</a>. Bark scans by Rob Tuytel, Charlotte Baglioni and Dimitrios Savva. CC0 foliage textures by <a href="https://www.cgbookcase.com/textures">cgbookcase</a>.</p>
+<p>Fictional figures use <a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md">CC0 assets</a> from <a href="https://static.makehumancommunity.org/assets/assetpacks.html">MakeHuman Community</a>. The <a href="https://mint.gg/free-3d-models/mallard-duck">mallard</a> and <a href="https://mint.gg/free-3d-models/canada-goose">Canada goose</a> use Mint CC0 models with custom poses, paths and wakes. Source licenses apply to their respective assets.</p></div></section>
+<section id="studio"><div><span class="key">04 / STUDIO</span><h2>Sound and production</h2></div><div>
+<div class="score"><div><strong>Courts of Light II</strong><em>70-second web loop</em></div><audio preload="none" controls src="score.mp3" aria-label="Original score"><a href="score.mp3">Listen</a></audio></div>
+<p>The 90-second film features an original AI-assisted score. Piano, winds and strings use CC0 samples from <a href="https://github.com/sgossner/VCSL">VCSL</a> and <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a>. Recording and production credits include Sam Gossner, Simon Dalzell and Elan Hickler.</p>
+<p>CC0 field recordings made elsewhere include <a href="https://opengameart.org/content/park-ambiences">park ambience</a> by Thimras, <a href="https://opengameart.org/content/book-flip-sounds">page turns</a> by Voltiment555 and <a href="https://opengameart.org/content/40-cc0-water-splash-slime-sfx">splashes</a> by rubberduck. Footsteps were synthesized.</p>
+<h3>Rendering</h3><p>The film combines Blender screen recordings, Cycles sequences, moves over still renders and WebGL camera work at 24 fps. Both landscape and portrait versions are available in English and Chinese.</p>
+<p>The tour uses <a href="https://threejs.org/">Three.js</a> © 2010–2023 three.js authors. See the <a href="THREE-LICENSE.txt">MIT license</a>. The modeling approach draws on <a href="https://github.com/ZijiaZhang/ubc-blender">UBC Blender by Zijia Zhang</a> and the lighting studies in <a href="https://developers.openai.com/showcase/afterlight">OpenAI Afterlight</a>.</p>
+<p><a href="https://github.com/qianyiliu-lab/stony-brook-3d">Project on GitHub</a></p></div></section></main>
+<footer><div class="wrap foot"><a href="index.html?lang=en">← Explore campus</a><a href="#top">Back to top ↑</a></div></footer></body></html>

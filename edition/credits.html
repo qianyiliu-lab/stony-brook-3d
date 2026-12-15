@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12252f">
+<title>Credits · Courts of Light II | Stony Brook</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e39;--muted:#526569;--paper:#f8f6f0;--rust:#963e2c;--line:#d7d8ce;--serif:Georgia,"Songti SC","STSong","SimSun",serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.85 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{width:min(1060px,89%);margin:auto}
+a{color:var(--rust);text-decoration:underline;text-underline-offset:.26em;text-decoration-thickness:1px;text-decoration-color:#cb9e8e}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible{outline:3px solid #d77b41;outline-offset:4px}
+header,footer{background:#12252f;color:#fcf6e9}
+header{background:radial-gradient(ellipse at 82% 105%,#5f4e40 0,#223741 37%,#12252f 75%);overflow:hidden}
+header a,footer a{color:#ffe1bd;text-decoration:none}
+header a:hover,footer a:hover{color:white}
+.top,.foot{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:23px 0;font-size:14px}
+.top{border-bottom:1px solid #ffe6c82b}
+.caps,.key{font:600 11px/1.5 Arial,sans-serif;letter-spacing:.18em}
+.caps{display:flex;align-items:center;gap:12px}
+.caps:before{content:"";width:24px;height:3px;background:#ff8062}
+.intro{display:grid;grid-template-columns:1fr 46%;gap:12px;align-items:center}
+.titles{padding:58px 0 61px}
+.titles p{color:#f8dfb8;font:italic 23px/1.4 Georgia,serif;letter-spacing:.04em;margin:0 0 12px}
+h1,h2,h3,p{margin:0}
+h1{font:500 clamp(37px,6vw,68px)/1.29 var(--serif);letter-spacing:.085em}
+.titles small{display:block;margin-top:18px;color:#ebebe2;letter-spacing:.1em;font-size:15px}
+.intro svg{display:block;width:100%;align-self:end}
+nav{display:flex;gap:clamp(17px,4vw,57px);border-bottom:1px solid var(--line);padding:16px 0;align-items:center}
+nav a{font-size:14px;text-decoration:none;color:var(--ink)}
+nav b{font:italic 16px Georgia,serif;margin-right:7px;color:var(--rust)}
+nav a:hover{color:var(--rust)}
+.lead{max-width:890px;font:500 clamp(19px,2vw,23px)/1.88 var(--serif);padding:44px 0}
+.lead strong{font-weight:500;color:var(--rust)}
+section{display:grid;grid-template-columns:28% 1fr;border-top:1px solid var(--line);padding:45px 0 50px}
+.key{display:block;color:var(--rust);margin:6px 0 10px}
+h2{font:600 27px/1.38 var(--serif);letter-spacing:.05em}
+h3{font-size:18px;letter-spacing:.02em;margin-bottom:5px;font-weight:600}
+section p{color:var(--muted)}
+p+p{margin-top:12px}
+h3:not(:first-child){margin-top:28px}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:19px}
+.files a{display:grid;grid-template-columns:1fr auto;gap:4px;padding:13px 17px;background:#edeae0;border:1px solid #e2ded1;border-radius:5px;text-decoration:none;color:var(--ink)}
+.files a:hover{background:#e8e2d5;border-color:#bea894}
+.files b{font:600 17px/1.6 Consolas,monospace}
+.files i{font:23px/1 Georgia;color:var(--rust)}
+.files small{grid-column:1/-1;color:var(--muted);font-size:13px}
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin:20px 0 0;padding:0;list-style:none}
+.refs a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;padding:10px 0;border-top:1px solid #dfdfd5}
+.refs a:after{content:"↗";color:#937761}
+.refs a:hover:after{color:var(--rust)}
+details{margin-top:16px;padding:10px 0 0}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+summary::marker{color:var(--rust)}
+details p{margin-top:9px;font-size:15px}
+table{border-collapse:collapse;width:100%;margin-top:19px;text-align:left;font-size:15px;line-height:1.5}
+th,td{border-bottom:1px solid #dfdfd5;padding:12px 0}
+th{font-weight:500;font-size:13px;color:var(--muted)}
+td:first-child{width:22%;padding-right:7px}
+td:nth-child(2){width:38%;padding-right:8px}
+td:last-child{font-size:14px;color:var(--muted)}
+.score{background:#19343d;color:#fcf3df;padding:19px 22px;margin-bottom:17px;display:flex;align-items:center;gap:20px;justify-content:space-between;border-radius:5px}
+.score strong{font:500 21px/1.4 var(--serif);letter-spacing:.1em}
+.score em{display:block;color:#f4c391;font:italic 16px Georgia;margin-top:5px}
+audio{display:block;max-width:100%;width:315px;height:42px}
+.foot{padding:31px 0;font-size:14px;color:#c7d1d1;flex-wrap:wrap}
+@media(max-width:830px){
+ section{grid-template-columns:1fr;gap:20px;padding:32px 0}
+ .titles{padding:38px 0}
+ .titles small{font-size:13px;letter-spacing:.03em}
+ .lead{padding:32px 0}
+}
+@media(max-width:660px){
+ body{font-size:15px}
+ .top{padding:15px 0}
+ .caps{font-size:10px;gap:8px;letter-spacing:.09em}
+ .caps:before{width:15px}
+ .intro{display:block}
+ .titles{padding:29px 0 5px}
+ .titles p{font-size:18px;margin-bottom:6px}
+ .titles small{margin-top:7px}
+ .intro svg{width:min(100%,345px);margin:-12px 0 0 auto}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+ nav a{min-height:34px;display:flex;align-items:center}
+ .files{grid-template-columns:1fr;gap:8px}
+ .refs{grid-template-columns:1fr}
+ .score{display:block}
+ audio{margin-top:14px;width:100%}
+ .lead{font-size:18px;padding:25px 0}
+ h2{font-size:25px}
+ section{padding:25px 0 31px}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ tr{display:grid;grid-template-columns:29% 1fr;border-top:1px solid #dfdfd5;padding:11px 0;row-gap:4px}
+ td,td:first-child,td:nth-child(2){width:auto;border:0;padding:0}
+ td:last-child{grid-column:2;font-size:13px}
+ .foot{font-size:13px;gap:10px 20px}
+}
+@media print{
+ header,footer,.score{background:none;color:var(--ink)}
+ .titles p,.titles small,.score em,.foot{color:var(--ink)}
+ .top,.intro svg,nav,audio,.foot a{display:none}
+ .titles,section,.lead{padding:16px 0}
+ section{display:block}
+ h2{margin-bottom:10px}
+ tr,.files,.score{break-inside:avoid}
+}
+h1,h2,.score strong{letter-spacing:.01em}.top{flex-wrap:wrap}.top .caps{letter-spacing:.1em}body{line-height:1.65}</style>
+</head>
+<body id="top">
+<header>
+ <div class="wrap">
+  <div class="top"><a href="credits-zh.html" lang="zh-CN">中文</a><span class="caps" lang="en">STONY BROOK &nbsp;/&nbsp; NY</span><a href="index.html?lang=en">← Explore campus</a></div>
+  <div class="intro">
+   <div class="titles">
+    <p lang="en">Courts of Light II</p>
+    <h1>Credits</h1>
+    <small>Stony Brook University   /   West Campus</small>
+   </div>
+   <svg viewBox="0 0 450 266" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdda1"/><stop offset="1" stop-color="#cc6041"/></linearGradient>
+     <g id="ring" fill="#1b303a" stroke="#f2cf98" stroke-width="1.4">
+      <path d="M-41 0l21-10h40L41 0v9l-21-8h-40l-21 8z"/>
+      <path d="M-20-10v11m40-11v11" stroke-width=".9"/>
+     </g>
+     <g id="glass" stroke="#d3a97c" stroke-width="1" fill="#253b42">
+      <path d="M0 0h71v46H0zM14 0v46M28 0v46M43 0v46M57 0v46M0 19h71M0 25h71"/>
+     </g>
+     <g id="tree">
+      <path fill="currentColor" d="M-41-17q-17-7-9-20-9-15 8-23-2-13 10-15 1-10 12-9 4-10 15-8 10-8 17 3 14-3 16 13 10-2 14 9 13 5 7 16 12 13 2 19 4 13-10 19-8 17-28 9-6 7-19 6-14 8-19-5-12 4-16-14"/>
+      <path stroke="#1b3039" stroke-width="2" fill="none" d="M0 38L-1-19l-6-34M-1-11l17-19 6-21M-3-26l-19-8-9-14M16-30l18-7M-5-38l9-19"/>
+     </g>
+    </defs>
+    <circle fill="url(#sun)" cx="288" cy="123" r="94"/>
+    <g stroke="#e7d6af" stroke-width=".8" fill="none" opacity=".7">
+     <path d="M48 107h149M89 114h70M322 69h112M305 76h84M334 116h65M42 148h103M71 142h26"/>
+     <path d="M122 57q9-4 15 3 2-7 9-9M162 44q6-3 10 2 3-6 8-6"/>
+    </g>
+    <g transform="translate(237 70)">
+     <path d="M-17-57v158M-9-61v163M9-61v163M17-57v158" stroke="#1a303c" stroke-width="3.6"/>
+     <path d="M-17-57v158M-9-61v163M9-61v163M17-57v158" stroke="#ebdbb9" stroke-width="1"/>
+     <use href="#ring"/><use href="#ring" y="14"/><use href="#ring" y="28"/><use href="#ring" y="42"/>
+     <use href="#ring" y="56"/><use href="#ring" y="70"/><use href="#ring" y="84"/>
+    </g>
+    <path fill="#142934" stroke="#d3a97c" d="M36 267v-65h83v-34h60v6h119v-6h57v34h73v65"/>
+    <use href="#glass" x="42" y="212"/><use href="#glass" x="363" y="212"/>
+    <g fill="#eacf96"><path d="M131 182h34v75h-34zm180 0h32v75h-32z"/><path stroke="#d6a671" stroke-width="8" stroke-dasharray="7 9" d="M185 193h109"/></g>
+    <path stroke="#142934" fill="none" stroke-width="3" d="M148 182v75m179 0v-75M130 199h36m144 0h34M130 214h36m144 0h34M130 229h36m144 0h34M130 244h36m144 0h34"/>
+    <path stroke="#d7583c" fill="none" stroke-width="5" d="M183 261v-42h108v42m-87 0v-52h66v52m-48 0v-52m30 52v-52"/>
+    <path stroke="#d6a671" d="M0 260h450m-306 5h181"/>
+    <use href="#tree" transform="translate(85 231) scale(.76)" color="#b5603f"/>
+    <use href="#tree" transform="translate(42 230) scale(.9)" color="#883e31"/>
+    <use href="#tree" transform="translate(389 225) scale(.99)" color="#b95737"/>
+    <use href="#tree" transform="translate(355 239) scale(.55)" color="#d38745"/>
+   </svg>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <nav aria-label="Contents"><a href="#data"><b>01</b>Survey</a><a href="#reference"><b>02</b>References</a><a href="#textures"><b>03</b>Materials</a><a href="#studio"><b>04</b>Production</a></nav>
+<p class="lead"><strong>Courts of Light</strong> is an independent reconstruction by Qianyi Liu. Maps, laser scans and photographs from different years informed the geometry. The autumn light, foliage and people are artistic interpretations. Stony Brook University has no official affiliation with this project.</p>
+<section id="data"><div><span class="key">01 / SURVEY</span><h2>Maps and terrain</h2></div><div>
+<h3>Map data</h3><p>Footprints, roads and shorelines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The derived database is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL 1.0)</a>.</p>
+<div class="files"><a href="campus.json" download><b>campus.json</b><i>↓</i><small>Structured scene data</small></a><a href="data.js" download><b>data.js</b><i>↓</i><small>Scene data and base maps</small></a></div>
+<details><summary>Coordinates and contents</summary><p>The JSON includes terrain, building outlines and heights, water, trees and lights. The script defines the same data as D and includes the ground and overview maps. Coordinates are in meters from 40.915° N, 73.123° W. X points east, Z south and Y up.</p></details>
+<h3>Long Island, 2024</h3><p><a href="https://gis.ny.gov/elevation">NYS ITS Geospatial Services</a> and <a href="https://www.usgs.gov/3d-elevation-program">USGS</a> supplied the <a href="https://elevation.its.ny.gov/arcgis/rest/services/DEM_2024_Long_Island/ImageServer">one-meter elevation model</a> and <a href="https://elevation.its.ny.gov/arcgis/rest/services/LAS_Indexes/FeatureServer/1">LiDAR data</a>. Around 55 million points from 11 tiles fell inside the study area after filtering. Roof equipment and the offset between a crown and its trunk can affect estimates. <a href="https://orthos.its.ny.gov/arcgis/rest/services/wms/Latest/MapServer">New York State orthophotos</a> helped align buildings and paving.</p>
+<p>Some steps, paths and shorelines have been adjusted for the virtual walk. For directions, use the <a href="https://www.stonybrook.edu/about/maps-and-directions/">official university map</a>.</p></div></section>
+<section id="reference"><div><span class="key">02 / ARCHIVE</span><h2>Campus references</h2></div><div><p>Photographs helped establish proportions, sightlines and materials. The film uses rendered scenes and recordings of the modeling process. Only selected public interiors are represented.</p><ul class="refs"><li><a href="https://www.stonybrook.edu/commcms/studentaffairs/sac/_images/mall.jpg">Academic Mall fountain</a></li>
+<li><a href="https://www.stonybrook.edu/sasc/_images/Web_Ready-231027_Fall%20Mall_002.JPG">Mall in autumn</a></li>
+<li><a href="https://www.stonybrook.edu/pres/_images/fall-panorama.jpg">Campus panorama</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/spd/graduate/_images/spring3.jpg">Wang Center pool</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Melville_Library.jpg">Melville Library</a></li>
+<li><a href="https://www.stonybrook.edu/wang/about/our-mission.html">Wang Center tower</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/brookology/_pdf/SBUnique.pdf">Administration dinosaur exhibit</a></li>
+<li><a href="https://www.stonybrook.edu/arboretum/tree_collection.html">Campus tree collection</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/studentaffairs/for/building_highlights/student_activities_center.php">Student Activities Center</a></li>
+<li><a href="https://www.stallercenter.com/about/history">Staller Center</a></li>
+<li><a href="https://www.stonybrook.edu/commcms/conference-event-services/spaces/venues/lavalle-stadium.php">LaValle Stadium</a></li>
+<li><a href="https://www.math.stonybrook.edu/~tony/birds/stonybrook.html">Birds at Roth Pond</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Psych_Building_A,_Stony_Brook_University.jpg">Psychology A</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:01052013PsychologyB.jpg">Psychology B</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Humanities_Building,_Stony_Brook_University.jpg">Humanities</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Chavez_Hall,_Stony_Brook_University.jpg">Chávez Hall</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Tubman_Hall,_Stony_Brook_University.jpg">Tubman Hall</a></li>
+</ul></div></section><section id="textures"><div><span class="key">03 / MATERIALS</span><h2>Surfaces and light</h2></div><div><p>Selected <a href="https://polyhaven.com/license">Poly Haven assets</a> used for rendering or reference under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</p><table aria-label="Assets and artists">
+    <thead><tr><th scope="col">Use</th><th scope="col">Source</th><th scope="col">Artist</th></tr></thead>
+    <tbody>
+     <tr><td>Sky and light</td><td><a href="https://polyhaven.com/a/qwantani_late_afternoon_puresky">Qwantani Late Afternoon (Pure Sky)</a></td><td>Greg Zaal photo, Jarod Guest edit</td></tr>
+     <tr><td>Web environment</td><td><a href="https://polyhaven.com/a/autumn_park">Autumn Park</a></td><td>Sergej Majboroda</td></tr>
+     <tr><td>Early lighting study</td><td><a href="https://polyhaven.com/a/autumn_hill_view">Autumn Hill View</a></td><td>Grzegorz Wronkowski</td></tr>
+     <tr><td>Brick walls</td><td><a href="https://polyhaven.com/a/red_brick_03">Red Brick 03</a></td><td>Rob Tuytel</td></tr>
+     <tr><td>Concrete walls</td><td><a href="https://polyhaven.com/a/concrete_wall_004">Concrete Wall 004</a></td><td>Charlotte Baglioni, Dario Barresi</td></tr>
+     <tr><td>Roofs</td><td><a href="https://polyhaven.com/a/bitumen">Bitumen</a></td><td>Rob Tuytel</td></tr>
+     <tr><td>Bark</td><td><a href="https://polyhaven.com/a/jolcham_oak_bark_01">Jolcham Oak Bark 01</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Lawn</td><td><a href="https://polyhaven.com/a/leafy_grass">Leafy Grass</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Paths</td><td><a href="https://polyhaven.com/a/concrete_pavement_02">Concrete Pavement 02</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Pool edges</td><td><a href="https://polyhaven.com/a/granite_tile_03">Granite Tile 03</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>Plaza</td><td><a href="https://polyhaven.com/a/concrete_floor_03">Concrete Floor 03</a></td><td>Rob Tuytel, Matterfield</td></tr>
+     <tr><td>Roads</td><td><a href="https://polyhaven.com/a/asphalt_02">Asphalt 02</a></td><td>Rob Tuytel</td></tr>
+    </tbody>
+   </table><h3>Life on campus</h3><p>Tree studies by Rico Cilliers and Rob Tuytel include <a href="https://polyhaven.com/a/tree_small_02">Small Tree 02</a>, <a href="https://polyhaven.com/a/jacaranda_tree">Jacaranda Tree</a>, <a href="https://polyhaven.com/a/island_tree_01">Island Tree 01</a> and <a href="https://polyhaven.com/a/fir_tree_01">Fir Tree 01</a>. Bark scans by Rob Tuytel, Charlotte Baglioni and Dimitrios Savva. CC0 foliage textures by <a href="https://www.cgbookcase.com/textures">cgbookcase</a>.</p>
+<p>Fictional figures use <a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md">CC0 assets</a> from <a href="https://static.makehumancommunity.org/assets/assetpacks.html">MakeHuman Community</a>. The <a href="https://mint.gg/free-3d-models/mallard-duck">mallard</a> and <a href="https://mint.gg/free-3d-models/canada-goose">Canada goose</a> use Mint CC0 models with custom poses, paths and wakes. Source licenses apply to their respective assets.</p></div></section>
+<section id="studio"><div><span class="key">04 / STUDIO</span><h2>Sound and production</h2></div><div>
+<div class="score"><div><strong>Courts of Light II</strong><em>70-second web loop</em></div><audio preload="none" controls src="score.mp3" aria-label="Original score"><a href="score.mp3">Listen</a></audio></div>
+<p>The 90-second film features an original AI-assisted score. Piano, winds and strings use CC0 samples from <a href="https://github.com/sgossner/VCSL">VCSL</a> and <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a>. Recording and production credits include Sam Gossner, Simon Dalzell and Elan Hickler.</p>
+<p>CC0 field recordings made elsewhere include <a href="https://opengameart.org/content/park-ambiences">park ambience</a> by Thimras, <a href="https://opengameart.org/content/book-flip-sounds">page turns</a> by Voltiment555 and <a href="https://opengameart.org/content/40-cc0-water-splash-slime-sfx">splashes</a> by rubberduck. Footsteps were synthesized.</p>
+<h3>Rendering</h3><p>The film combines Blender screen recordings, Cycles sequences, moves over still renders and WebGL camera work at 24 fps. Both landscape and portrait versions are available in English and Chinese.</p>
+<p>The tour uses <a href="https://threejs.org/">Three.js</a> © 2010–2023 three.js authors. See the <a href="THREE-LICENSE.txt">MIT license</a>. The modeling approach draws on <a href="https://github.com/ZijiaZhang/ubc-blender">UBC Blender by Zijia Zhang</a> and the lighting studies in <a href="https://developers.openai.com/showcase/afterlight">OpenAI Afterlight</a>.</p>
+<p><a href="https://github.com/qianyiliu-lab/stony-brook-3d">Project on GitHub</a></p></div></section></main>
+<footer><div class="wrap foot"><a href="index.html?lang=en">← Explore campus</a><a href="#top">Back to top ↑</a></div></footer></body></html>

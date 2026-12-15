@@ -1,10 +1,57 @@
-# 光落庭间 · Stony Brook 3D
+# Courts of Light · Stony Brook 3D
 
-[直接漫游石溪大学西校区 / Enter the campus](https://qianyiliu-lab.github.io/stony-brook-3d/)
+[Explore West Campus](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en) · [中文漫游](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh) · [中文说明](#中文说明) · [Releases](https://github.com/qianyiliu-lab/stony-brook-3d/releases)
 
-[90 秒横版影片 · 1920 × 1080](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Courts-of-Light.mp4)　·　[竖版影片 · 1080 × 1920](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Vertical.mp4)　·　[全部下载](https://github.com/qianyiliu-lab/stony-brook-3d/releases/tag/v2.0.0)
+[![West Campus at sunset](Release/gallery/evening.jpg)](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en)
 
-[![Academic Mall](docs/cover.jpg)](https://qianyiliu-lab.github.io/stony-brook-3d/)
+An independent 3D reconstruction of Stony Brook University's West Campus by **Qianyi Liu**. Take a seat on the Staller Steps, explore the Melville Library Galleria or follow a mallard across Roth Pond. The tour has 46 viewpoints and selected public interiors in five buildings.
+
+**[Start the browser tour](https://qianyiliu-lab.github.io/stony-brook-3d/)** · No installation or account required. First load transfers about 142 MB of compressed scene data. A recent desktop browser with WebGL 2 and hardware acceleration is recommended. Memory and GPU limits may affect performance on mobile devices.
+
+The interface starts in English and remembers your choice. Select **中文** or **EN** to switch in place. You can also share deep links such as [Melville Library](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#melville-library-galleria) and [Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#roth-pond).
+
+| Control | Action |
+| --- | --- |
+| Places or M | Jump to campus, indoor and water views |
+| Drag, scroll or pinch | Look around or zoom |
+| F, WASD, arrows | Toggle walking and move |
+| Q / E, Shift | Change altitude in flight or speed up |
+| L, Space, H | Change lighting, toggle the tour or hide controls |
+| Trail | Collect five stamps and save a postcard |
+
+## Films and offline tour
+
+The two 90-second edits feature real Blender screen recordings, Cycles animation, camera moves over still renders and real-time WebGL shots. Both are 24 fps with a stereo mix. Development and the original score were AI-assisted.
+
+| Edition | Landscape · 1920 × 1080 | Portrait · 1080 × 1920 |
+| --- | --- | --- |
+| English | [Film](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.1.0/SBU-Courts-of-Light-EN.mp4) · [Cover](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.1.0/SBU-Courts-of-Light-EN-cover.jpg) | [Film](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.1.0/SBU-Vertical-EN.mp4) · [Cover](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.1.0/SBU-Vertical-EN-cover.jpg) |
+| 中文 | [横屏影片](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Courts-of-Light.mp4) | [竖屏影片](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Vertical.mp4) |
+
+[Download the bilingual offline tour](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.1.0/SBU-Web-Bilingual.zip). Extract the entire archive and open `index.html`. For static hosting, upload the extracted files with their original directory structure.
+
+## Studio files
+
+- [Blender 4.5 LTS scene, part 001](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook.blend.001) and [part 002](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook.blend.002). Join both files in order using 7-Zip or the restoration script.
+- [GLB exchange model](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook-GLB.zip) with embedded materials and simplified close-up vegetation.
+- [Original production sources and resources](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Source.zip) and [Chinese exhibition package](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Showcase.zip). The source archive excludes raw survey tiles, third-party reference photos, temporary renders and installed tools.
+- [Film mix](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/master.wav) · [Music only](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/score.wav) · [Tour loop](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/loop.wav)
+
+To restore the original v2.0 delivery, clone this repository and run `python restore.py` with Python 3.10+ and an authenticated GitHub CLI, or place the nine files listed in `assets.json` under `downloads/` first. Allow at least 14 GB free. The script writes to a new `Restored/` directory and checks all 128 files against their SHA-256 digests.
+
+The [bilingual edition](edition/) adds English graphics and live language switching. Run `python edition/build.py Restored` from the repository root after restoration to rebuild the offline tour and Pages bundle. The original v2.0 package and its checksums stay intact. Movie finishing requires the original uncaptioned ProRes clips and mix.
+
+## Sources and scope
+
+The map combines building footprints, a terrain grid and public LiDAR. At the Staller Steps, the median absolute residual fell from 1.28 m to 0.04 m for the 11,340 points used to fit that local surface. This is an in-sample result for that patch only. Some geometry, interiors, vegetation and lighting are artistic interpretations. This project is unaffiliated with the university and unsuitable for navigation.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [derived database](docs/campus.json) is distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Elevation and LiDAR data from NYS ITS and USGS. Individual assets retain their own licenses. See [full credits](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html) and the [Three.js license](docs/THREE-LICENSE.txt).
+
+## 中文说明
+
+[进入中文漫游](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh) · [中英文双语离线版](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.1.0/SBU-Web-Bilingual.zip) · [新版影片与封面](https://github.com/qianyiliu-lab/stony-brook-3d/releases/tag/v2.1.0)
+
+首次访问默认英文。点击顶部「中文」或「EN」即可切换，浏览器会记住你的选择。分享时可使用上方的中文直达链接。
 
 这是一份独立制作的石溪大学三维校园体验。通过「去哪里」切换 46 个视点，点击「室内漫游」进入图书馆、艺术中心、王嘉廉中心、行政楼或学生活动中心的部分公共空间。按 F 切换步行，按 L 改变光线，按 M 打开地点菜单。移动端可通过屏幕控件操作。
 
@@ -12,16 +59,16 @@
 
 This independent, unofficial 3D reconstruction includes estimated geometry and interiors. It is intended for visual exploration only. It is not a campus navigation service.
 
-## 数据与许可
+### 数据与许可
 
 地图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。[衍生地图数据库](docs/campus.json) 依照 ODbL 1.0 提供。航测资料来自 NYS ITS 与 USGS。三维资产、音乐、字体、引擎等采用各自的许可。参阅[资料来源和许可](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html)和 [Three.js MIT license](docs/THREE-LICENSE.txt)。
 
 
-## 光落庭间 II · 制作资料
+### 光落庭间 II · 制作资料
 
-[进入公开校园漫游](https://qianyiliu-lab.github.io/stony-brook-3d/) · [下载第二版](https://github.com/qianyiliu-lab/stony-brook-3d/releases/tag/v2.0.0) · [制作手记](Release/PROCESS.md) · [Blender 指南](Release/model/BLENDER.md)
+[进入公开校园漫游](https://qianyiliu-lab.github.io/stony-brook-3d/) · [下载中文原版](https://github.com/qianyiliu-lab/stony-brook-3d/releases/tag/v2.0.0) · [制作手记](Release/PROCESS.md) · [Blender 指南](Release/model/BLENDER.md)
 
-![Stony Brook](Release/gallery/evening.jpg)
+
 
 ### 发行文件
 
@@ -34,6 +81,6 @@ This independent, unofficial 3D reconstruction includes estimated geometry and i
 
 ### 恢复完整交付目录
 
-克隆本仓库，在仓库根目录使用已登录且有仓库访问权限的 GitHub CLI 和 Python 3.10+ 执行 `python restore.py`。脚本会下载缺少的附件并在 Restored 目录还原成品，按 SHA-256 校验全部 128 个文件。也可以先手动下载上面列出的九个附件至 downloads 子目录。请预留 14 GB 可用空间。已存在 Restored 时脚本会停止。
+克隆本仓库，在仓库根目录使用已登录的 GitHub CLI 和 Python 3.10+ 执行 `python restore.py`。脚本会下载缺少的附件并在 Restored 目录还原成品，按 SHA-256 校验全部 128 个文件。也可以先手动下载上面列出的九个附件至 downloads 子目录。请预留 14 GB 可用空间。已存在 Restored 时脚本会停止。
 
-本仓库使用 GitHub Pages 从 main 分支的 docs 目录发布漫游。将恢复的完整交付物置于 Release 后，运行 `python publish-v2/build.py` 可重新生成分块网站。人物和部分室内布局为艺术重建，不能用于实际导航和测量。
+本仓库使用 GitHub Pages 从 main 分支的 docs 目录发布漫游。还原后，运行 `python edition/build.py Restored` 可生成中英文离线版和在线版。人物和部分室内布局为艺术重建，不能用于实际导航和测量。
