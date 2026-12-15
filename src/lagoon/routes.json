@@ -1,0 +1,79 @@
+[
+  {
+    "id": 1,
+    "role": "drake",
+    "inBounds": true,
+    "minGapMetres": null,
+    "peakSpeed": 0.985
+  },
+  {
+    "id": 2,
+    "role": "hen",
+    "inBounds": true,
+    "minGapMetres": 0.294,
+    "peakSpeed": 0.985
+  },
+  {
+    "id": 3,
+    "role": "hen",
+    "inBounds": true,
+    "minGapMetres": 1.513,
+    "peakSpeed": 0.702
+  },
+  {
+    "id": 4,
+    "role": "drake",
+    "inBounds": true,
+    "minGapMetres": 3.001,
+    "peakSpeed": 0.766
+  },
+  {
+    "id": 5,
+    "role": "goose",
+    "inBounds": true,
+    "minGapMetres": 2.233,
+    "peakSpeed": 0.948
+  },
+  {
+    "id": 6,
+    "role": "goose",
+    "inBounds": true,
+    "minGapMetres": 0.084,
+    "peakSpeed": 0.948
+  },
+  {
+    "id": 7,
+    "role": "goose",
+    "inBounds": true,
+    "minGapMetres": 0.113,
+    "peakSpeed": 0.948
+  },
+  {
+    "id": 8,
+    "role": "hen",
+    "inBounds": true,
+    "minGapMetres": 37.669,
+    "peakSpeed": 0.954
+  },
+  {
+    "id": 9,
+    "role": "drake",
+    "inBounds": true,
+    "minGapMetres": 0.188,
+    "peakSpeed": 0.954
+  },
+  {
+    "id": 10,
+    "role": "goose",
+    "inBounds": true,
+    "minGapMetres": 2.115,
+    "peakSpeed": 1.162
+  },
+  {
+    "id": 11,
+    "role": "goose",
+    "inBounds": true,
+    "minGapMetres": 0.551,
+    "peakSpeed": 1.163
+  }
+]

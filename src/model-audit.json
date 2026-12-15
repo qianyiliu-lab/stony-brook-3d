@@ -1,0 +1,17 @@
+{
+  "size_bytes": 1639938572,
+  "meshes": 1889,
+  "materials": 766,
+  "images": 406,
+  "accessors": 7645,
+  "nonunit_normals": 0,
+  "triangles": 20330883,
+  "placed_triangles": 26401263,
+  "keyboard_pivots": 88,
+  "nodes_used": 5168,
+  "animation_channels": {
+    "translation": 11,
+    "rotation": 11,
+    "weights": 44
+  }
+}

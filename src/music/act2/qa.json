@@ -1,0 +1,204 @@
+{
+  "title": "Courts of Light II · 光落庭间",
+  "meter": "4/4",
+  "bars": 36,
+  "bpm_nominal": 96,
+  "fps": 24,
+  "reference_seconds": 90.0,
+  "frames": 2160,
+  "samples_per_video_frame": 2000,
+  "key": "D major",
+  "web_bars": 28,
+  "web_seconds": 70.0,
+  "score_events": 1192,
+  "web_events": 845,
+  "piano_attacks": 338,
+  "solo_attacks": 30,
+  "git_commits": {
+    "VCSL": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "VSCO-2-CE": "440300901dfe9275fd84e0b7763af1f8443ae62e"
+  },
+  "source_note_files": 189,
+  "field_files": 4,
+  "source_bytes": 544069441,
+  "sample_manifest_sha256": "743923d0ff10aa3a13190dbf891776581d647e06b46d3428de9328f5610800ce",
+  "field_manifest_sha256": "7cc7a2c21241112bcb3a5c2f2dc3551b467cccf23b5748340d7b0d3331ca31ef",
+  "dry_performance_sha256": "49899200a7f37428f9832dac382a30de418e7d758dab6160e10dbe4fd69698c0",
+  "software": {
+    "python": "3.10.19",
+    "numpy": "1.26.4",
+    "scipy": "1.15.2",
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "outputs": {
+    "score.wav": {
+      "sha256": "a1c4ade494c68348cfd7754263727d6ced53a81f44368f71c265597b447b28d0",
+      "sample_rate": 48000,
+      "channels": 2,
+      "pcm_bits": 24,
+      "sample_frames": 4320000,
+      "seconds": 90.0,
+      "video_frames": 2160,
+      "LUFS_I": -14.65,
+      "dBTP_4x": -2.127,
+      "sample_peak_dBFS": -2.157,
+      "stereo_correlation": 0.6028,
+      "left_minus_right_dB": -0.405,
+      "by_5s_LUFS_I": [
+        -17.07,
+        -16.93,
+        -15.97,
+        -15.39,
+        -16.56,
+        -14.75,
+        -14.52,
+        -17.63,
+        -15.04,
+        -14.66,
+        -14.64,
+        -14.03,
+        -13.51,
+        -17.3,
+        -12.62,
+        -11.67,
+        -12.65,
+        -15.72
+      ],
+      "ffmpeg_ebur128": {
+        "LUFS_I": -14.7,
+        "LRA_LU": 5.5,
+        "dBTP": -2.1
+      },
+      "dual_mono_LUFS_I": -15.711,
+      "last_10ms_peak_dBFS": -128.931,
+      "normalization_gain_dB": 5.8972,
+      "safety_gain_dB": 0.0,
+      "limiter_max_dB": 2.745,
+      "fraction_limited_over_0p25dB": 0.005566
+    },
+    "master.wav": {
+      "sha256": "f4a31b8582825582307ad7829a443bff17934ab5616a615dc8d1cca0b4fb3113",
+      "sample_rate": 48000,
+      "channels": 2,
+      "pcm_bits": 24,
+      "sample_frames": 4320000,
+      "seconds": 90.0,
+      "video_frames": 2160,
+      "LUFS_I": -14.65,
+      "dBTP_4x": -2.122,
+      "sample_peak_dBFS": -2.156,
+      "stereo_correlation": 0.6038,
+      "left_minus_right_dB": -0.395,
+      "by_5s_LUFS_I": [
+        -16.98,
+        -16.94,
+        -16.01,
+        -15.42,
+        -16.43,
+        -14.8,
+        -14.59,
+        -17.67,
+        -15.1,
+        -14.73,
+        -14.61,
+        -14.07,
+        -13.35,
+        -17.16,
+        -12.63,
+        -11.73,
+        -12.69,
+        -15.76
+      ],
+      "ffmpeg_ebur128": {
+        "LUFS_I": -14.7,
+        "LRA_LU": 5.5,
+        "dBTP": -2.1
+      },
+      "dual_mono_LUFS_I": -15.708,
+      "last_10ms_peak_dBFS": -128.931,
+      "normalization_gain_dB": 5.8178,
+      "safety_gain_dB": 0.0,
+      "limiter_max_dB": 2.97,
+      "fraction_limited_over_0p25dB": 0.005332
+    },
+    "loop.wav": {
+      "sha256": "76017ce471a535b3881c072acac03cb7f54639c567757be12011bf45deb15e5a",
+      "sample_rate": 48000,
+      "channels": 2,
+      "pcm_bits": 24,
+      "sample_frames": 3360000,
+      "seconds": 70.0,
+      "video_frames": 1680,
+      "LUFS_I": -14.664,
+      "dBTP_4x": -2.379,
+      "sample_peak_dBFS": -2.388,
+      "stereo_correlation": 0.6015,
+      "left_minus_right_dB": -0.547,
+      "by_5s_LUFS_I": [
+        -15.43,
+        -16.25,
+        -15.3,
+        -14.53,
+        -15.14,
+        -14.74,
+        -14.3,
+        -15.97,
+        -12.87,
+        -13.84,
+        -14.11,
+        -13.68,
+        -15.52,
+        -14.88
+      ],
+      "ffmpeg_ebur128": {
+        "LUFS_I": -14.7,
+        "LRA_LU": 2.9,
+        "dBTP": -2.4
+      },
+      "dual_mono_LUFS_I": -15.689,
+      "seam": {
+        "boundary_step_LR": [
+          0.0043589,
+          0.001669
+        ],
+        "step_rms_in_200ms": 0.0036837,
+        "max_relative_step": 0.2508
+      },
+      "normalization_gain_dB": 8.1232,
+      "safety_gain_dB": 0.0,
+      "limiter_max_dB": 2.161,
+      "fraction_limited_over_0p25dB": 0.003624
+    },
+    "loop.mp3": {
+      "LUFS_I": -14.7,
+      "LRA_LU": 2.9,
+      "dBTP": -2.2,
+      "decoded_frames": 3360000,
+      "decoded_s": 70.0,
+      "bytes": 1121036,
+      "sha256": "3c679996f199cb3cab23b8c3115065cee6ce3afc9c86a99c3228657090bcd425",
+      "seam_step_LR": [
+        0.0010926,
+        0.0011232
+      ],
+      "bitrate_kbps": 128
+    }
+  },
+  "edit_data": {
+    "piano_cues.json": "8268f86e6acde9d365809a80be3cfb5671981ca6909cf9376cda9a9f04d86c9d",
+    "cuts.csv": "98fa5eda874adf27bfa7cf3d7e2f06b965c31e89d74708a1bc8824a26dd8e334"
+  },
+  "effects": {
+    "LUFS_I_before_master": -36.91,
+    "relative_to_unmastered_score_LU": -16.472
+  },
+  "master_aac_256k_test": {
+    "LUFS_I": -14.7,
+    "LRA_LU": 5.4,
+    "dBTP": -2.1,
+    "decoded_frames": 4320000,
+    "decoded_s": 90.0,
+    "bytes": 2923135,
+    "sha256": "9306aceb1445cf40d4fbebe38ccbe2e09b7881dba1baf62c88ead391d717758a"
+  }
+}

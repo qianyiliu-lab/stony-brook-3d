@@ -1,0 +1,29 @@
+{
+  "title": "Courts of Light",
+  "bpm": 96,
+  "bars": 24,
+  "meter": "4/4",
+  "key": "D major",
+  "sample_rate": 48000,
+  "channels": 2,
+  "pcm_bits": 24,
+  "frames": 2880000,
+  "duration_s": 60.0,
+  "LUFS_I": -15.0,
+  "dBTP_4x": -2.08,
+  "stereo_correlation": 0.654,
+  "loudness_by_5s": [
+    -16.81,
+    -20.25,
+    -18.03,
+    -16.25,
+    -16.26,
+    -14.69,
+    -14.25,
+    -13.85,
+    -13.56,
+    -13.03,
+    -13.22,
+    -16.49
+  ]
+}

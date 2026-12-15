@@ -1,0 +1,200 @@
+{
+  "pairs": 19,
+  "size": [
+    896,
+    560
+  ],
+  "totalBytes": 20345593,
+  "files": [
+    {
+      "file": "source-read67@109-window.png",
+      "bytes": 515134,
+      "sha256": "7499202d1c3a47da62229d2b416eba50769d0070c8b528d323c7095f6620a775"
+    },
+    {
+      "file": "source-face67-window.png",
+      "bytes": 519587,
+      "sha256": "761cff8efd2322beb7518c796066cbf556675d1b72a092984eb60d8aefe53f2c"
+    },
+    {
+      "file": "source-face67-frontsun.png",
+      "bytes": 513390,
+      "sha256": "628ae5cfb71ba9872eeafd0f398a61d67d8b7d312fc0cae9f3a49c085df5ab8d"
+    },
+    {
+      "file": "source-face68-frontsun.png",
+      "bytes": 531429,
+      "sha256": "500f62e2a24fe3a8a4b1e02bf49bb4c1ad0e1ea71bd78b25eb56c6a19352f876"
+    },
+    {
+      "file": "source-eyes68-studio.png",
+      "bytes": 605002,
+      "sha256": "5ff01f20595e883944277107eba28fa91865d43dd768691c9bb5df7e806d89aa"
+    },
+    {
+      "file": "source-lip116-studio.png",
+      "bytes": 615820,
+      "sha256": "e811a917a92b7af2c6e17ff528e8806bb052605b58a46a7e7117a46dc7b67c77"
+    },
+    {
+      "file": "source-hairback116-studio.png",
+      "bytes": 595247,
+      "sha256": "3f337de812575f229a0a8ea6d149e380730321187f9dddce50e33668c5d55b5b"
+    },
+    {
+      "file": "source-face116-frontsun.png",
+      "bytes": 534306,
+      "sha256": "b355b46bc8f95d67ab6d5d5844d4b387b6e2a7cfb7c269eb0fae6bbb003859ed"
+    },
+    {
+      "file": "source-hairback115-studio.png",
+      "bytes": 566636,
+      "sha256": "d2e4d0c4cf8f76ce304d156ca9b61f7227e8f2ee9386b334ce2f712e99c7a795"
+    },
+    {
+      "file": "source-nailinside68-studio.png",
+      "bytes": 455371,
+      "sha256": "b955660804236fd88a89880f46e8c794f95e169b869ba0f00c705efcf724a8da"
+    },
+    {
+      "file": "source-button67-studio.png",
+      "bytes": 414292,
+      "sha256": "144b58ee7b378ffec570c3c8b375a8a7427958b1837bc192423bed3f72101a63"
+    },
+    {
+      "file": "source-ear67-rim.png",
+      "bytes": 602306,
+      "sha256": "cd838f87d961a864be2a4d97b275025d6ff6376a9503a510556126518a18481c"
+    },
+    {
+      "file": "source-read32@40-frontsun.png",
+      "bytes": 479969,
+      "sha256": "09bd009f18fcaac06c60b3ab8bff79f8eddd1832baf3bfb185700c41ea625160"
+    },
+    {
+      "file": "source-face33-frontsun.png",
+      "bytes": 539259,
+      "sha256": "718f6e575737316de987f5a8667c8f7a7e77b296f004802d553fa810129acfc4"
+    },
+    {
+      "file": "source-face34-frontsun.png",
+      "bytes": 528605,
+      "sha256": "e2011e5be046f17613269da41ca5568c5d8de55721db40867cafb4d2e6b9efc6"
+    },
+    {
+      "file": "source-face82-window.png",
+      "bytes": 512823,
+      "sha256": "8d90b7ad062141cbece5262b16230678991b530e1bef767499012a216e9942ce"
+    },
+    {
+      "file": "source-face147-window.png",
+      "bytes": 529261,
+      "sha256": "93dab7b0d471a6a03d61886e39940bd1e1400287eb51793c100e563ee26846c8"
+    },
+    {
+      "file": "source-face151-window.png",
+      "bytes": 531197,
+      "sha256": "53922637a33d22b425ce68d8c4404e1f41f64274881d4fe942335344a745a60f"
+    },
+    {
+      "file": "source-eyes67@84-studio.png",
+      "bytes": 534911,
+      "sha256": "d39c1b2fe6e339c035bd5c40be545406d6153f0442e6b6e16d09e39400be47e8"
+    },
+    {
+      "file": "cycles-read67@109-window.png",
+      "bytes": 513760,
+      "sha256": "ee17cb0b2db443a24939f22dd6a53efe88e910b23a166385fb6f3a3346fbcf12"
+    },
+    {
+      "file": "cycles-face67-window.png",
+      "bytes": 519030,
+      "sha256": "1e98fcc2666b3d68a2b9eab756ee158dae32021f1e6e90f0ab0d1ec06a2bdfef"
+    },
+    {
+      "file": "cycles-face67-frontsun.png",
+      "bytes": 510446,
+      "sha256": "82ba6576963da1c35fc76611a441abc29f4d49b4f9011b5a9796fa965fbd3f8c"
+    },
+    {
+      "file": "cycles-face68-frontsun.png",
+      "bytes": 532195,
+      "sha256": "cfd1d0c2e2e872542c2ccd3e3fac4e2dbb3ae8d477ed896a3238a29ea4c82540"
+    },
+    {
+      "file": "cycles-eyes68-studio.png",
+      "bytes": 663772,
+      "sha256": "92512edbaf3da4f04ba4afbb6c0c105adcfaca24aebb305baf39ad7b7128466b"
+    },
+    {
+      "file": "cycles-lip116-studio.png",
+      "bytes": 594319,
+      "sha256": "c3b767e6db4e6761184344b0c809e31ca8bf204f88105a630d64e82c9766534d"
+    },
+    {
+      "file": "cycles-hairback116-studio.png",
+      "bytes": 507156,
+      "sha256": "cea97668acb36ab8e64a84790735a174281c3f0c6f5be25ac90aeb7470d5703a"
+    },
+    {
+      "file": "cycles-face116-frontsun.png",
+      "bytes": 518098,
+      "sha256": "3358bf9281adfed8dad06e8b6bd59008d601f95ef97416404e2f230d013e486a"
+    },
+    {
+      "file": "cycles-hairback115-studio.png",
+      "bytes": 486313,
+      "sha256": "9355c6992369d28b2dc090cdca38a2f13168688f235059b1ab821885fe48d250"
+    },
+    {
+      "file": "cycles-nailinside68-studio.png",
+      "bytes": 486179,
+      "sha256": "caa95d279b7303b9c9664de72d6f7ca1cdeabb60f23b9d7046d6acf608df0b1b"
+    },
+    {
+      "file": "cycles-button67-studio.png",
+      "bytes": 567345,
+      "sha256": "f0a4f5ac09f6a7e48624b9d06f0e770eba455a2cb0a604cc60e5f707e721224a"
+    },
+    {
+      "file": "cycles-ear67-rim.png",
+      "bytes": 626311,
+      "sha256": "ee49732a36caeee06be56b24ff79afe09ccbd132616baa68e79ff3550235cacc"
+    },
+    {
+      "file": "cycles-read32@40-frontsun.png",
+      "bytes": 473648,
+      "sha256": "984937a8a9c2518b683940b8280f81d4e61c95508afc07bdf72e71ef320c10dc"
+    },
+    {
+      "file": "cycles-face33-frontsun.png",
+      "bytes": 529572,
+      "sha256": "4ec4c92e314e9b5b6f9eb1cff585babf65999f6ad0bd82de0efa0618fba199e9"
+    },
+    {
+      "file": "cycles-face34-frontsun.png",
+      "bytes": 523334,
+      "sha256": "98513c1b5e8f3f01fb282344e9343498e3c8e277bb53d72ae9624870a8fe55b5"
+    },
+    {
+      "file": "cycles-face82-window.png",
+      "bytes": 520514,
+      "sha256": "60f50f6d5a42d43d4ab0bb40b6f9b7ee37e825d173b70e21cc2082c3195b8ec2"
+    },
+    {
+      "file": "cycles-face147-window.png",
+      "bytes": 527812,
+      "sha256": "797a2155a832d86dc94b3f28ff44755c3d728efd97918244d500d3dd9deb4d26"
+    },
+    {
+      "file": "cycles-face151-window.png",
+      "bytes": 540700,
+      "sha256": "5b24a66e9aacfdbd3e3a016d65579ab00a402740acff9363992ccd5f1ea5aac5"
+    },
+    {
+      "file": "cycles-eyes67@84-studio.png",
+      "bytes": 580544,
+      "sha256": "458ce23f78ce914db5ea46f1df1b38c5794e8211394d0b144782c69e0b08a2a1"
+    }
+  ]
+}

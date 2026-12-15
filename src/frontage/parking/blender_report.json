@@ -1,0 +1,20 @@
+{
+  "cars": 2966,
+  "mesh_instances": 2972,
+  "objects": 2974,
+  "reused_meshes": 274,
+  "unique_faces": 804423,
+  "effective_faces": 2356591,
+  "materials": 54,
+  "slots": {
+    "5": 101,
+    "4": 2865
+  },
+  "max_reuse": 99,
+  "packed_images": 5,
+  "zero_triangles": 0,
+  "alpha_glass": [
+    0.7459999918937683
+  ],
+  "clearcoats": 12
+}

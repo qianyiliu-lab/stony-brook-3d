@@ -1,0 +1,113 @@
+{
+  "total_points": 115151454,
+  "used": 54954079,
+  "occupied_fraction": 0.9872727195945946,
+  "filled_nearest_fraction": 0.009886148648648648,
+  "filled_terrain_fraction": 0.002841131756756757,
+  "ground_m": [
+    -0.9300000071525574,
+    75.0920639038086
+  ],
+  "max_dsm_m": 148.52999877929688,
+  "tiles": [
+    {
+      "tile": "u_6570053300.las",
+      "all_points": 11024742,
+      "used": 64437,
+      "ground_abs_delta_m_p50_p95": [
+        0.019,
+        0.119
+      ]
+    },
+    {
+      "tile": "u_6555053000.las",
+      "all_points": 11988484,
+      "used": 3074786,
+      "ground_abs_delta_m_p50_p95": [
+        0.025,
+        0.122
+      ]
+    },
+    {
+      "tile": "u_6570052850.las",
+      "all_points": 11863742,
+      "used": 6085789,
+      "ground_abs_delta_m_p50_p95": [
+        0.019,
+        0.082
+      ]
+    },
+    {
+      "tile": "u_6570053150.las",
+      "all_points": 11825032,
+      "used": 11816688,
+      "ground_abs_delta_m_p50_p95": [
+        0.018,
+        0.094
+      ]
+    },
+    {
+      "tile": "u_6585053150.las",
+      "all_points": 10128981,
+      "used": 8112458,
+      "ground_abs_delta_m_p50_p95": [
+        0.019,
+        0.098
+      ]
+    },
+    {
+      "tile": "u_6570053000.las",
+      "all_points": 9267615,
+      "used": 9263552,
+      "ground_abs_delta_m_p50_p95": [
+        0.019,
+        0.095
+      ]
+    },
+    {
+      "tile": "u_6555053150.las",
+      "all_points": 6660123,
+      "used": 2387975,
+      "ground_abs_delta_m_p50_p95": [
+        0.023,
+        0.11
+      ]
+    },
+    {
+      "tile": "u_6585053000.las",
+      "all_points": 11682248,
+      "used": 9863753,
+      "ground_abs_delta_m_p50_p95": [
+        0.018,
+        0.089
+      ]
+    },
+    {
+      "tile": "u_6585053300.las",
+      "all_points": 10835134,
+      "used": 317802,
+      "ground_abs_delta_m_p50_p95": [
+        0.022,
+        0.095
+      ]
+    },
+    {
+      "tile": "u_6555052850.las",
+      "all_points": 10526288,
+      "used": 980457,
+      "ground_abs_delta_m_p50_p95": [
+        0.023,
+        0.13
+      ]
+    },
+    {
+      "tile": "u_6585052850.las",
+      "all_points": 9349065,
+      "used": 2986382,
+      "ground_abs_delta_m_p50_p95": [
+        0.019,
+        0.082
+      ]
+    }
+  ]
+}

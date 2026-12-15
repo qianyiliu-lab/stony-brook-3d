@@ -1,0 +1,92 @@
+[
+  {
+    "id": 60911995,
+    "name": "Chemistry",
+    "count": 10878,
+    "missing": 0,
+    "median_absolute": 0.083,
+    "p90_absolute": 1.913,
+    "mean_signed": 0.295,
+    "within_50cm_percent": 77.7
+  },
+  {
+    "id": 60912003,
+    "name": "Physics",
+    "count": 7421,
+    "missing": 0,
+    "median_absolute": 0.05,
+    "p90_absolute": 2.615,
+    "mean_signed": 0.303,
+    "within_50cm_percent": 85.5
+  },
+  {
+    "id": 60912002,
+    "name": "Math Tower",
+    "count": 2939,
+    "missing": 0,
+    "median_absolute": 0.078,
+    "p90_absolute": 0.914,
+    "mean_signed": 0.315,
+    "within_50cm_percent": 83.1
+  },
+  {
+    "id": 289263333,
+    "name": "Simons Center for Geometry and Physics",
+    "count": 2260,
+    "missing": 0,
+    "median_absolute": 0.07,
+    "p90_absolute": 3.183,
+    "mean_signed": 0.519,
+    "within_50cm_percent": 71.0
+  },
+  {
+    "id": 60911996,
+    "name": "Frey Hall",
+    "count": 9611,
+    "missing": 0,
+    "median_absolute": 0.064,
+    "p90_absolute": 1.196,
+    "mean_signed": 0.202,
+    "within_50cm_percent": 83.3
+  },
+  {
+    "id": 54722289,
+    "name": "Earth & Space Sciences",
+    "count": 8124,
+    "missing": 0,
+    "median_absolute": 0.032,
+    "p90_absolute": 1.541,
+    "mean_signed": 0.302,
+    "within_50cm_percent": 87.6
+  },
+  {
+    "id": 60912004,
+    "name": "Harriman Hall",
+    "count": 4601,
+    "missing": 0,
+    "median_absolute": 0.026,
+    "p90_absolute": 0.1,
+    "mean_signed": 0.079,
+    "within_50cm_percent": 95.5
+  },
+  {
+    "id": 551685386,
+    "name": "Walter J. Hawrys Campus Recreation Center",
+    "count": 12330,
+    "missing": 0,
+    "median_absolute": 0.063,
+    "p90_absolute": 0.217,
+    "mean_signed": 0.154,
+    "within_50cm_percent": 91.1
+  },
+  {
+    "id": 60912005,
+    "name": "Van de Graaf Accelerator",
+    "count": 1656,
+    "missing": 0,
+    "median_absolute": 0.049,
+    "p90_absolute": 0.129,
+    "mean_signed": -0.009,
+    "within_50cm_percent": 93.7
+  }
+]

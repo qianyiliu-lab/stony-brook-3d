@@ -1,0 +1,17 @@
+{
+  "pairs": 19,
+  "panels": [
+    {
+      "width": 1280,
+      "height": 820,
+      "slider": 53,
+      "bodyWidth": 1280
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "slider": 53,
+      "bodyWidth": 390
+    }
+  ]
+}

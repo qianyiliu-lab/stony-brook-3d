@@ -1,0 +1,6 @@
+/downloads/
+/Restored/
+__pycache__/
+*.pyc
+/publish-v2/web/
+/publish-v2/resources.gz

@@ -1,0 +1,43 @@
+{
+  "title": "Courts of Light • Cinema",
+  "source_sha256": "8d11ae33beea37676235e12c9f54e6c96ba9ac6a88606cd77e4151654fd90a05",
+  "master_sha256": "6a39a5bf9763b4a5e5996de4ce9c5d2731610daabefdd62b967b6ab2fdf87871",
+  "sample_rate": 48000,
+  "channels": 2,
+  "pcm_bits": 24,
+  "frames": 2880000,
+  "duration_s": 60.0,
+  "LUFS_I": -15.0,
+  "dBTP_4x": -1.66,
+  "FX_LUFS_I": -32.96,
+  "stereo_correlation": 0.654,
+  "final_20ms_peak_dBFS": -106.22,
+  "by_5s_LUFS_I": [
+    -16.7,
+    -20.28,
+    -18.04,
+    -16.28,
+    -16.27,
+    -14.72,
+    -14.17,
+    -13.89,
+    -13.6,
+    -13.09,
+    -13.19,
+    -16.47
+  ],
+  "FX_by_5s_LUFS_I": [
+    -30.67,
+    -41.98,
+    -38.52,
+    -37.77,
+    -35.74,
+    -36.11,
+    -29.2,
+    -36.79,
+    -36.19,
+    -36.26,
+    -30.09,
+    -31.91
+  ]
+}

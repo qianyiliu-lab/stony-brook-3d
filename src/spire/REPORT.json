@@ -1,0 +1,502 @@
+{
+  "scope": "Isolated Wang GLB and campus integration. Vertical residuals in m against 2024 single returns used in fitting.",
+  "sources": {
+    "woodland/wang.js": "a7ee91f24352980aace072345999cd90a7c80cb9eee16be5a8039913337b915e",
+    "spire/exterior.js": "027435cff7de82bc1a76d6ecce05c7eee7652cfe12092ece369c31ccf4a15fef",
+    "spire/finish.py": "59abe53f2fd0fbbfd2f1c889200191719a97f6b21518318eec1d51dcfb020ab5"
+  },
+  "baseline": {
+    "tri": 466819,
+    "verts": 704156,
+    "mesh": 99,
+    "gltf": {
+      "bytes": 41984540,
+      "meshes": 99,
+      "images": 38,
+      "ext": [
+        "EXT_materials_bump",
+        "KHR_materials_emissive_strength",
+        "KHR_lights_punctual",
+        "KHR_materials_unlit"
+      ]
+    },
+    "ao": {
+      "matched": 38,
+      "total": 38,
+      "vertices": 252544,
+      "floors": 2
+    }
+  },
+  "current": {
+    "tri": 603538,
+    "verts": 926504,
+    "mesh": 114,
+    "gltf": {
+      "bytes": 57306776,
+      "meshes": 114,
+      "images": 47,
+      "ext": [
+        "EXT_materials_bump",
+        "KHR_materials_emissive_strength",
+        "KHR_lights_punctual",
+        "KHR_materials_unlit",
+        "KHR_materials_clearcoat",
+        "KHR_materials_iridescence"
+      ]
+    },
+    "ao": {
+      "matched": 38,
+      "total": 38,
+      "vertices": 252544,
+      "floors": 2
+    },
+    "random": {
+      "before": 3926689332,
+      "after": 3926689332
+    }
+  },
+  "campus": {
+    "contact": {
+      "wang": {
+        "expected": 38,
+        "floorsExpected": 2,
+        "matched": 38,
+        "total": 38,
+        "vertices": 252544,
+        "floors": 2
+      },
+      "admin": {
+        "expected": 44,
+        "floorsExpected": 2,
+        "matched": 44,
+        "total": 44,
+        "vertices": 118992,
+        "floors": 2
+      },
+      "sac": {
+        "expected": 31,
+        "floorsExpected": 7,
+        "matched": 31,
+        "total": 31,
+        "vertices": 267234,
+        "floors": 7
+      },
+      "theatre": {
+        "expected": 41,
+        "floorsExpected": 29,
+        "matched": 41,
+        "total": 41,
+        "vertices": 370373,
+        "floors": 29
+      },
+      "library": {
+        "expected": 37,
+        "floorsExpected": 2,
+        "matched": 37,
+        "total": 37,
+        "vertices": 1064092,
+        "floors": 2
+      }
+    },
+    "random": {
+      "before": 1975561042,
+      "after": 1975561042
+    },
+    "views": [
+      0,
+      1,
+      2,
+      7,
+      8,
+      9,
+      14,
+      19,
+      21,
+      22,
+      24,
+      29,
+      30,
+      32,
+      33,
+      36,
+      37,
+      38,
+      42,
+      43,
+      52,
+      53,
+      54,
+      55,
+      56,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86
+    ],
+    "film_frames": [
+      "spire0",
+      "spire59",
+      "arch0",
+      "arch59"
+    ]
+  },
+  "blender": {
+    "triangles": 603538,
+    "meshes": 114,
+    "images": 47,
+    "bad": [],
+    "pack": [],
+    "foil": {
+      "Metallic": 0.442,
+      "Roughness": 0.285,
+      "Alpha": 1.0,
+      "Coat Weight": 0.109,
+      "Thin Film Thickness": 361.0,
+      "Thin Film IOR": 1.358
+    },
+    "normalMaps": 3,
+    "pools": 4
+  },
+  "tower": {
+    "returns": 47332,
+    "tower": 441,
+    "per_band": [
+      11,
+      15,
+      15,
+      19,
+      24,
+      24,
+      30
+    ],
+    "outer_frame_medians": [
+      11.53,
+      13.38,
+      15.27,
+      17.11,
+      19.04,
+      20.88,
+      22.705
+    ],
+    "fitted_pitch": 1.867678571428571,
+    "intercept": 11.527678571428577,
+    "maximum_absolute_residual": 0.04160714285713851,
+    "estimated_center": [
+      1.5031359577527823,
+      -0.655912368324368
+    ],
+    "center_adjustment": -1.6400118116679085,
+    "peak": 30.54,
+    "top_median": 30.380000000000003,
+    "comparable_top_frame_mae_before": 0.39371428571428424,
+    "comparable_top_frame_mae_after": 0.018514285714286465
+  },
+  "south_view": {
+    "landmarks": 26,
+    "rms_px": 4.613565344613341,
+    "median_px": 2.2682789740791893
+  },
+  "clearance": {
+    "lantern": 0,
+    "gate": 0,
+    "water wall": 0,
+    "lecture stair": 0,
+    "east stair": 0,
+    "gallery": 0,
+    "upper gallery": 0,
+    "lower gallery": 0,
+    "Jasmine seating": 0,
+    "southern approach": 0,
+    "southern treads": 0,
+    "paving": 0,
+    "west garden path": 0
+  },
+  "roofs": {
+    "baseline": {
+      "east flat": {
+        "samples": 336,
+        "hit": 336,
+        "median_abs": 0.076,
+        "mae": 0.309,
+        "p90": 0.868,
+        "bias": -0.234,
+        "frac_25cm": 0.655
+      },
+      "lecture": {
+        "samples": 374,
+        "hit": 374,
+        "median_abs": 1.36,
+        "mae": 1.977,
+        "p90": 3.548,
+        "bias": 1.643,
+        "frac_25cm": 0.283
+      },
+      "east low": {
+        "samples": 674,
+        "hit": 674,
+        "median_abs": 1.445,
+        "mae": 1.183,
+        "p90": 1.552,
+        "bias": 0.834,
+        "frac_25cm": 0.22
+      },
+      "east tower": {
+        "samples": 111,
+        "hit": 111,
+        "median_abs": 0.449,
+        "mae": 0.864,
+        "p90": 2.271,
+        "bias": 0.193,
+        "frac_25cm": 0.027
+      },
+      "east hall": {
+        "samples": 160,
+        "hit": 160,
+        "median_abs": 0.062,
+        "mae": 0.092,
+        "p90": 0.112,
+        "bias": 0.085,
+        "frac_25cm": 0.938
+      },
+      "west mechanical": {
+        "samples": 311,
+        "hit": 311,
+        "median_abs": 2.78,
+        "mae": 3.027,
+        "p90": 3.92,
+        "bias": 3.027,
+        "frac_25cm": 0.0
+      },
+      "north west": {
+        "samples": 298,
+        "hit": 298,
+        "median_abs": 1.434,
+        "mae": 1.239,
+        "p90": 2.149,
+        "bias": 0.428,
+        "frac_25cm": 0.027
+      },
+      "west spine": {
+        "samples": 219,
+        "hit": 219,
+        "median_abs": 1.335,
+        "mae": 1.4,
+        "p90": 2.805,
+        "bias": 0.796,
+        "frac_25cm": 0.046
+      },
+      "west gates": {
+        "samples": 88,
+        "hit": 88,
+        "median_abs": 0.219,
+        "mae": 1.319,
+        "p90": 5.515,
+        "bias": 0.878,
+        "frac_25cm": 0.58
+      },
+      "south terrace": {
+        "samples": 154,
+        "hit": 154,
+        "median_abs": 0.13,
+        "mae": 0.281,
+        "p90": 0.648,
+        "bias": -0.01,
+        "frac_25cm": 0.747
+      },
+      "central plateau": {
+        "samples": 381,
+        "hit": 381,
+        "median_abs": 0.592,
+        "mae": 1.403,
+        "p90": 3.192,
+        "bias": 1.031,
+        "frac_25cm": 0.446
+      },
+      "overall": {
+        "samples": 3106,
+        "hit": 3106,
+        "median_abs": 0.918,
+        "mae": 1.308,
+        "p90": 3.488,
+        "bias": 0.916,
+        "frac_25cm": 0.316
+      }
+    },
+    "current": {
+      "east flat": {
+        "samples": 336,
+        "hit": 336,
+        "median_abs": 0.031,
+        "mae": 0.084,
+        "p90": 0.11,
+        "bias": 0.031,
+        "frac_25cm": 0.92
+      },
+      "lecture": {
+        "samples": 374,
+        "hit": 374,
+        "median_abs": 0.048,
+        "mae": 0.166,
+        "p90": 0.139,
+        "bias": 0.069,
+        "frac_25cm": 0.917
+      },
+      "east low": {
+        "samples": 674,
+        "hit": 674,
+        "median_abs": 0.042,
+        "mae": 0.319,
+        "p90": 1.051,
+        "bias": -0.073,
+        "frac_25cm": 0.858
+      },
+      "east tower": {
+        "samples": 111,
+        "hit": 111,
+        "median_abs": 0.039,
+        "mae": 0.504,
+        "p90": 1.781,
+        "bias": 0.333,
+        "frac_25cm": 0.748
+      },
+      "east hall": {
+        "samples": 160,
+        "hit": 160,
+        "median_abs": 0.062,
+        "mae": 0.088,
+        "p90": 0.113,
+        "bias": 0.085,
+        "frac_25cm": 0.931
+      },
+      "west mechanical": {
+        "samples": 311,
+        "hit": 311,
+        "median_abs": 0.065,
+        "mae": 0.331,
+        "p90": 1.146,
+        "bias": -0.063,
+        "frac_25cm": 0.743
+      },
+      "north west": {
+        "samples": 298,
+        "hit": 298,
+        "median_abs": 0.051,
+        "mae": 0.243,
+        "p90": 0.737,
+        "bias": 0.004,
+        "frac_25cm": 0.876
+      },
+      "west spine": {
+        "samples": 219,
+        "hit": 219,
+        "median_abs": 0.069,
+        "mae": 0.271,
+        "p90": 1.119,
+        "bias": -0.123,
+        "frac_25cm": 0.799
+      },
+      "west gates": {
+        "samples": 88,
+        "hit": 88,
+        "median_abs": 0.039,
+        "mae": 0.628,
+        "p90": 2.746,
+        "bias": 0.55,
+        "frac_25cm": 0.841
+      },
+      "south terrace": {
+        "samples": 154,
+        "hit": 154,
+        "median_abs": 0.043,
+        "mae": 0.214,
+        "p90": 0.648,
+        "bias": 0.193,
+        "frac_25cm": 0.805
+      },
+      "central plateau": {
+        "samples": 381,
+        "hit": 381,
+        "median_abs": 0.836,
+        "mae": 1.393,
+        "p90": 3.084,
+        "bias": 0.983,
+        "frac_25cm": 0.409
+      },
+      "overall": {
+        "samples": 3106,
+        "hit": 3106,
+        "median_abs": 0.051,
+        "mae": 0.395,
+        "p90": 1.49,
+        "bias": 0.143,
+        "frac_25cm": 0.799
+      }
+    }
+  },
+  "north_edges": {
+    "baseline": {
+      "east_bank": {
+        "available": 681,
+        "hit": 681,
+        "ground": 654,
+        "median": -7.92,
+        "median_abs": 0.932,
+        "mae": 0.979,
+        "frac_25cm": 0.004
+      },
+      "west_walk": {
+        "available": 341,
+        "hit": 341,
+        "ground": 0,
+        "median": -5.34,
+        "median_abs": 5.824,
+        "mae": 5.265,
+        "frac_25cm": 0.0
+      }
+    },
+    "current": {
+      "east_bank": {
+        "available": 681,
+        "hit": 681,
+        "ground": 654,
+        "median": -7.92,
+        "median_abs": 0.024,
+        "mae": 0.038,
+        "frac_25cm": 1.0
+      },
+      "west_walk": {
+        "available": 341,
+        "hit": 341,
+        "ground": 0,
+        "median": -5.34,
+        "median_abs": 0.035,
+        "mae": 0.098,
+        "frac_25cm": 0.85
+      }
+    }
+  }
+}

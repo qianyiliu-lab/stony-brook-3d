@@ -1,0 +1,34 @@
+[
+  {
+    "name": "BookFlip_SFX.zip",
+    "page": "https://opengameart.org/content/book-flip-sounds",
+    "src": "https://opengameart.org/sites/default/files/BookFlip_SFX.zip",
+    "license": "CC0",
+    "size": 3677801,
+    "sha256": "aa59a4f7a1f0aa1d1cbcb9561cf1120f2cc66a07ff49b7cc7dc8810ccb9646fe"
+  },
+  {
+    "name": "park_ambience_river.wav",
+    "page": "https://opengameart.org/content/park-ambiences",
+    "src": "https://opengameart.org/sites/default/files/park_ambience_river.wav",
+    "license": "CC0",
+    "size": 99072736,
+    "sha256": "da0c0c9b1249a83a1611cc116d5737b0864a8db9f45f1ae8dcc079d0f7c0bbbf"
+  },
+  {
+    "name": "park_ambience_wind.wav",
+    "page": "https://opengameart.org/content/park-ambiences",
+    "src": "https://opengameart.org/sites/default/files/park_ambience_wind.wav",
+    "license": "CC0",
+    "size": 73960096,
+    "sha256": "5c381856745b4706e7eba55eb9271a61a530e90c05df8126adb2db89ecfa6c5a"
+  },
+  {
+    "name": "water-splash-slime-sfx.zip",
+    "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "src": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip",
+    "license": "CC0",
+    "size": 2259262,
+    "sha256": "7cd39abb49d4362a37ba18dc0e454c7dc1d08029d4e5b683149046bc237b2eba"
+  }
+]

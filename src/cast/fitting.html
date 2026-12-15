@@ -1,0 +1,68 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Campus wardrobe fitting</title>
+<style>body,canvas{margin:0;display:block}</style>
+<script src="../three.min.js"></script><script src="people-data.js"></script><script src="people-dev.js"></script>
+<body><script>
+const T=THREE,scene=new T.Scene(),V=(...p)=>new T.Vector3(...p);
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+document.body.appendChild(renderer.domElement);
+const camera=new T.OrthographicCamera(-2.1,2.1,1.05,-1.05,.1,100);
+const key=new T.DirectionalLight(0xffedd7,2.42);key.castShadow=true;key.position.set(3,5,4);
+Object.assign(key.shadow.camera,{left:-8,right:8,top:5,bottom:-5,near:.5,far:16});key.shadow.camera.updateProjectionMatrix();
+key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.0012;key.shadow.bias=-.00008;
+const rim=new T.DirectionalLight(0xffead4,1.63);rim.position.set(-1,2,-3);
+scene.add(new T.HemisphereLight(0xd6e5ff,0xffebd2,1.7),key,rim);
+const base=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshStandardMaterial({color:0x929998}));base.rotation.x=-Math.PI/2;base.receiveShadow=true;scene.add(base);
+scene.background=new T.Color(0xcbd1d4);
+const furniture=new T.Group();scene.add(furniture);
+function box(x,y,z,w,h,d,rgb){
+  const o=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:rgb}));
+  o.position.set(x,y,z);o.receiveShadow=o.castShadow=true;furniture.add(o)
+}
+const extras=Array.from({length:window.SBU_CAST.characters.length},(_,i)=>({x:(i-5.5)*1.04,z:0,yaw:0,floor:0,avatar:i,activity:'stand'}));
+const test={interiorPeople:extras,castPreview:true},cast=addPeople(T,scene,test);
+function frame({count=4,focus=0,pose='stand',t=0,face=false,angle=0,tilt=0,blink=0,raise=0}){
+  furniture.clear();
+  const mid=focus+(count-1)*.5,w=face?count*.45:count*1.04,h=w*innerHeight/innerWidth;
+  camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix();
+  const target=V(0,raise||(face?1.56:.94),0);
+  camera.position.copy(target).add(V(0,tilt,9));camera.lookAt(target);
+  for(let p of cast.actors){
+    p.mesh.visible=p.id>=focus&&p.id<focus+count;
+    p.path.x=(p.id-mid)*(face?.45:1.04);p.path.z=0;p.path.yaw=angle;
+    p.path.len=0;p.path.blink=blink;
+    p.path.grass=['cross','relax'].includes(pose)?pose:null;p.sit=['sit','read','type','study','meal'].includes(pose)||!!p.path.grass;p.path.activity=pose;
+    p.read=pose==='read'||pose==='cross'&&p.id%2===0;p.phone=pose==='phone'||pose==='relax'&&p.id%2===0;p.talk=pose==='talk';
+    p.path.h=p.sit&&!p.path.grass?.46:0;
+    if(p.mesh.visible&&['meal','study','type'].includes(pose)){
+      const x=p.path.x,z=p.path.z,h=pose==='meal'?.754:.779;
+      const desk=new T.Group();furniture.add(desk);desk.rotation.y=angle;desk.position.set(x,0,z);
+      const n=furniture.children.length;
+      box(0,h-.025,.52,.907,.05,.62,0xa77449);
+      box(0,.431,0,.42,.054,.41,0x68523d);
+      if(pose==='type'){
+        box(0,h+.011,.42,.324,.02,.214,0x494f5a);
+        box(0,h+.102,.53,.322,.208,.011,0x92959a);
+      }else if(pose==='study')box(0,h+.008,.438,.322,.017,.203,0xeee4cb);
+      else box(0,h+.008,.52,.32,.018,.21,0x706357);
+      for(const o of furniture.children.slice(n))desk.add(o)
+    }
+    if(p.path.grass)target.y=.54;
+    if((p.read&&!p.book)||(p.phone&&!p.mobile))test.dressActor(p);
+    if(p.book)p.book.visible=p.read;
+    if(p.mobile)p.mobile.visible=p.phone;
+    if(pose==='walk'){
+      p.path.a=angle;p.path.start=.5;p.path.len=100;
+      p.path.x-=(50+t*p.speed)*Math.sin(angle);p.path.z-=(50+t*p.speed)*Math.cos(angle);
+    }
+    if(face)p.scale=1.73/p.model.row.height;
+  }
+  camera.position.copy(target).add(V(0,tilt,9));camera.lookAt(target);
+  cast.update(t,0);
+  renderer.render(scene,camera);
+  return renderer.domElement.toDataURL('image/png');
+}
+cast.ready.then(()=>window.ready=true);
+</script>

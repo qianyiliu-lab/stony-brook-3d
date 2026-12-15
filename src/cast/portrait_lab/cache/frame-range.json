@@ -1,0 +1,175 @@
+{
+  "report": {
+    "actors": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      67,
+      68,
+      115,
+      116,
+      151,
+      165,
+      166
+    ],
+    "profiles": 13,
+    "objects": 151,
+    "strands": 404885,
+    "points": 3114195,
+    "features": [
+      "brows",
+      "complexion",
+      "contour",
+      "hair",
+      "lashes",
+      "nails",
+      "optics",
+      "tailoring",
+      "vellus"
+    ]
+  },
+  "cast": {
+    "actors": 19,
+    "walkers": 9,
+    "props": 2,
+    "actions": 26,
+    "curves": 3768,
+    "keys": 1104857,
+    "examples": 5
+  },
+  "frames": [
+    1,
+    17,
+    39,
+    58,
+    79,
+    116,
+    121,
+    513,
+    939,
+    1440
+  ],
+  "blender": "4.5.17 LTS",
+  "rate": 24,
+  "originalMeshUVAndRigSHA256": "5c89575e4c16ea4ebb97bf282c24e781424eef30fbb31cdc54c703f130b2b9c7",
+  "originalActionCoordinatesSHA256": "00081fdd1e0e8e8295e61ca9a520da68ce74477aea7fc798057f1cbe8240e885",
+  "tests": {
+    "originalTopology": true,
+    "originalAnimation": true,
+    "materialToggle": true,
+    "hideAndIsolate": true,
+    "sharedSkinning": true,
+    "buttonHoles": 4
+  },
+  "checks": {
+    "Combed hair": 190,
+    "Eyebrow fibres": 190,
+    "Fine facial hair": 190,
+    "Nail plates": 7030,
+    "Lid lashes": 7030,
+    "Tear film R": 190,
+    "Tear film L": 190,
+    "Jaw stubble": 3330,
+    "Placket stitching": 3330
+  },
+  "maximumMillimetres": {
+    "Combed hair": 0.015847,
+    "Eyebrow fibres": 0.015847,
+    "Fine facial hair": 0.015847,
+    "Nail plates": 0.024803,
+    "Lid lashes": 0.00588,
+    "Tear film R": 0.019344,
+    "Tear film L": 0.021201,
+    "Jaw stubble": 0.005845,
+    "Placket stitching": 0.003607
+  },
+  "allocationSeconds": 4.657,
+  "bodyVertexCounts": {
+    "0": [
+      32786,
+      71739
+    ],
+    "1": [
+      36338,
+      78855
+    ],
+    "2": [
+      32487,
+      73139
+    ],
+    "3": [
+      43906,
+      86423
+    ],
+    "4": [
+      39772,
+      79453
+    ],
+    "5": [
+      42281,
+      82119
+    ],
+    "6": [
+      39276,
+      83492
+    ],
+    "7": [
+      40423,
+      81806
+    ],
+    "8": [
+      36017,
+      74970
+    ],
+    "9": [
+      36340,
+      74475
+    ],
+    "10": [
+      48231,
+      87184
+    ],
+    "11": [
+      36730,
+      75683
+    ],
+    "67": [
+      36340,
+      74475
+    ],
+    "68": [
+      40423,
+      81806
+    ],
+    "115": [
+      42281,
+      82119
+    ],
+    "116": [
+      43906,
+      81273
+    ],
+    "151": [
+      33371,
+      74025
+    ],
+    "165": [
+      32487,
+      73139
+    ],
+    "166": [
+      43906,
+      86423
+    ]
+  },
+  "totalSeconds": 27.203
+}

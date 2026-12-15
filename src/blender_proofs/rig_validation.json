@@ -1,0 +1,51 @@
+{
+  "blender": "4.5.17 LTS",
+  "device": "CPU",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "botanical_trees": 580,
+  "measured_crowns": 492,
+  "outer_transplants": 67,
+  "shrubs": 76,
+  "normal_map_check": [
+    "Brick bond",
+    "Roof membrane",
+    "Precast panels",
+    "Campus ground"
+  ],
+  "world_environments": [
+    "qwantani_late_afternoon_puresky-hdri-4k.hdr"
+  ],
+  "packed_bytes": 621643398,
+  "droplets": 81391,
+  "droplet_motion_check": [
+    [
+      1.4047337770462036,
+      -0.13813716173171997,
+      2.1493189334869385
+    ],
+    [
+      2.5173380374908447,
+      -0.3527884781360626,
+      1.0576680898666382
+    ],
+    [
+      1.807349681854248,
+      -0.21581263840198517,
+      2.517364740371704
+    ]
+  ],
+  "19   Autumn flight \u2022 12 s": {
+    "keyframes": 288,
+    "arc_m": 159.309,
+    "max_step_m": 0.762
+  },
+  "20   Fountain \u2022 2.5 s opening": {
+    "keyframes": 60,
+    "arc_m": 3.512,
+    "max_step_m": 0.062
+  }
+}

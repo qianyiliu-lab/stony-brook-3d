@@ -1,0 +1,252 @@
+{
+  "file": "SBU-Courts-of-Light.mp4",
+  "size": 339518765,
+  "res": [
+    1920,
+    1080
+  ],
+  "fps": 24,
+  "frames": 2160,
+  "duplicated": [],
+  "duration": 90.0,
+  "sha256": "0a54fb54a2ceedb22dcb2fb600523d7a7afdcbb5db94b3eaefaee4a3d3648b56",
+  "loudness_LUFS": -14.7,
+  "true_peak_dBTP": -2.1,
+  "interior_blackouts": [],
+  "chapters": [
+    {
+      "at": 0,
+      "end": 42,
+      "shot": "bronze",
+      "method": "realtime"
+    },
+    {
+      "at": 42,
+      "end": 120,
+      "shot": "aperture",
+      "method": "realtime"
+    },
+    {
+      "at": 120,
+      "end": 240,
+      "shot": "returns",
+      "method": "realtime"
+    },
+    {
+      "at": 240,
+      "end": 360,
+      "shot": "survey",
+      "method": "realtime"
+    },
+    {
+      "at": 360,
+      "end": 420,
+      "shot": "relief",
+      "method": "realtime"
+    },
+    {
+      "at": 420,
+      "end": 480,
+      "shot": "stoops",
+      "method": "realtime"
+    },
+    {
+      "at": 480,
+      "end": 522,
+      "shot": "wind",
+      "method": "desk"
+    },
+    {
+      "at": 522,
+      "end": 555,
+      "shot": "meadow",
+      "method": "realtime"
+    },
+    {
+      "at": 555,
+      "end": 600,
+      "shot": "pastoral",
+      "method": "release"
+    },
+    {
+      "at": 600,
+      "end": 660,
+      "shot": "panels",
+      "method": "desk"
+    },
+    {
+      "at": 660,
+      "end": 696,
+      "shot": "brick",
+      "method": "desk"
+    },
+    {
+      "at": 696,
+      "end": 732,
+      "shot": "brickfield",
+      "method": "release"
+    },
+    {
+      "at": 732,
+      "end": 780,
+      "shot": "threshold",
+      "method": "realtime"
+    },
+    {
+      "at": 780,
+      "end": 840,
+      "shot": "mezzanine",
+      "method": "slow"
+    },
+    {
+      "at": 840,
+      "end": 887,
+      "shot": "red",
+      "method": "release"
+    },
+    {
+      "at": 887,
+      "end": 927,
+      "shot": "reading",
+      "method": "release"
+    },
+    {
+      "at": 927,
+      "end": 960,
+      "shot": "rail",
+      "method": "scene"
+    },
+    {
+      "at": 960,
+      "end": 1005,
+      "shot": "assemble",
+      "method": "clay"
+    },
+    {
+      "at": 1005,
+      "end": 1060,
+      "shot": "cycles",
+      "method": "desk"
+    },
+    {
+      "at": 1060,
+      "end": 1080,
+      "shot": "result",
+      "method": "release"
+    },
+    {
+      "at": 1080,
+      "end": 1125,
+      "shot": "cabinet",
+      "method": "scene"
+    },
+    {
+      "at": 1125,
+      "end": 1155,
+      "shot": "wire",
+      "method": "scene"
+    },
+    {
+      "at": 1155,
+      "end": 1200,
+      "shot": "grand",
+      "method": "scene"
+    },
+    {
+      "at": 1200,
+      "end": 1244,
+      "shot": "spire",
+      "method": "realtime"
+    },
+    {
+      "at": 1244,
+      "end": 1283,
+      "shot": "arch",
+      "method": "realtime"
+    },
+    {
+      "at": 1283,
+      "end": 1320,
+      "shot": "lantern",
+      "method": "release"
+    },
+    {
+      "at": 1320,
+      "end": 1380,
+      "shot": "offices",
+      "method": "realtime"
+    },
+    {
+      "at": 1380,
+      "end": 1440,
+      "shot": "lobbyY",
+      "method": "realtime"
+    },
+    {
+      "at": 1440,
+      "end": 1500,
+      "shot": "heart",
+      "method": "realtime"
+    },
+    {
+      "at": 1500,
+      "end": 1560,
+      "shot": "nappe",
+      "method": "realtime"
+    },
+    {
+      "at": 1560,
+      "end": 1608,
+      "shot": "plumage",
+      "method": "desk"
+    },
+    {
+      "at": 1608,
+      "end": 1650,
+      "shot": "wake",
+      "method": "desk"
+    },
+    {
+      "at": 1650,
+      "end": 1695,
+      "shot": "willow",
+      "method": "release"
+    },
+    {
+      "at": 1695,
+      "end": 1740,
+      "shot": "northwind",
+      "method": "realtime"
+    },
+    {
+      "at": 1740,
+      "end": 1800,
+      "shot": "skimming",
+      "method": "realtime"
+    },
+    {
+      "at": 1800,
+      "end": 1860,
+      "shot": "athletic",
+      "method": "realtime"
+    },
+    {
+      "at": 1860,
+      "end": 1920,
+      "shot": "southquad",
+      "method": "realtime"
+    },
+    {
+      "at": 1920,
+      "end": 2040,
+      "shot": "orbit",
+      "method": "realtime"
+    },
+    {
+      "at": 2040,
+      "end": 2160,
+      "shot": "dawn",
+      "method": "realtime"
+    }
+  ]
+}

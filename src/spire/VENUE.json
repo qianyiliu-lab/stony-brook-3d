@@ -1,0 +1,309 @@
+{
+  "source": "https://www.nyetwg.com/2026-workshop/travel-and-venue",
+  "plan": "https://www.nyetwg.com/_files/ugd/78f0c4_e7907dd42c72483da42c58dcfbebfd43.pdf",
+  "page_size_px": [
+    1440,
+    960
+  ],
+  "assumptions": "Axonometric level with room 201. Nominal floor-to-roof correspondences, not a survey of interior clearances.",
+  "model": "[u, v, 1] @ matrix = [pixel x, pixel y]",
+  "matrix": [
+    [
+      9.3332002,
+      -1.0529901
+    ],
+    [
+      3.5522585,
+      4.9419638
+    ],
+    [
+      791.7549934,
+      482.7422945
+    ]
+  ],
+  "in_sample": {
+    "count": 15,
+    "median_m": 1.023,
+    "rms_m": 1.375,
+    "max_m": 2.247
+  },
+  "leave_one_region_out": {
+    "count": 15,
+    "median_m": 1.942,
+    "rms_m": 2.269,
+    "max_m": 4.672
+  },
+  "control_points": [
+    {
+      "region": "west",
+      "feature": "screen north",
+      "u": -74.71,
+      "v": -8.01,
+      "pixel": [
+        68,
+        522
+      ],
+      "error_m": 0.199,
+      "region_excluded_error_m": 2.452
+    },
+    {
+      "region": "west",
+      "feature": "screen south",
+      "u": -74.31,
+      "v": 10.98,
+      "pixel": [
+        139,
+        618
+      ],
+      "error_m": 0.552,
+      "region_excluded_error_m": 1.929
+    },
+    {
+      "region": "west",
+      "feature": "service bay",
+      "u": -67.74,
+      "v": -17.09,
+      "pixel": [
+        84,
+        461
+      ],
+      "error_m": 2.106,
+      "region_excluded_error_m": 4.672
+    },
+    {
+      "region": "lobby",
+      "feature": "lobby NW",
+      "u": -18.54,
+      "v": -9.52,
+      "pixel": [
+        587,
+        451
+      ],
+      "error_m": 0.902,
+      "region_excluded_error_m": 0.922
+    },
+    {
+      "region": "lobby",
+      "feature": "lobby NE",
+      "u": 14.788,
+      "v": -10.7,
+      "pixel": [
+        903,
+        421
+      ],
+      "error_m": 1.623,
+      "region_excluded_error_m": 1.828
+    },
+    {
+      "region": "lobby",
+      "feature": "lobby SW",
+      "u": -18.54,
+      "v": 9.87,
+      "pixel": [
+        667,
+        556
+      ],
+      "error_m": 1.541,
+      "region_excluded_error_m": 1.849
+    },
+    {
+      "region": "lectures",
+      "feature": "lecture one NW",
+      "u": 16.811,
+      "v": 6.219,
+      "pixel": [
+        964,
+        498
+      ],
+      "error_m": 0.871,
+      "region_excluded_error_m": 1.847
+    },
+    {
+      "region": "lectures",
+      "feature": "lecture one SW",
+      "u": 16.815,
+      "v": 20.889,
+      "pixel": [
+        1019,
+        570
+      ],
+      "error_m": 0.564,
+      "region_excluded_error_m": 2.01
+    },
+    {
+      "region": "lectures",
+      "feature": "lecture two east",
+      "u": 49.26,
+      "v": 8.75,
+      "pixel": [
+        1269,
+        466
+      ],
+      "error_m": 1.963,
+      "region_excluded_error_m": 2.806
+    },
+    {
+      "region": "lectures",
+      "feature": "lecture two south",
+      "u": 33.75,
+      "v": 23.85,
+      "pixel": [
+        1196,
+        570
+      ],
+      "error_m": 1.023,
+      "region_excluded_error_m": 1.942
+    },
+    {
+      "region": "theater",
+      "feature": "theater NW",
+      "u": 27.136,
+      "v": -34.513,
+      "pixel": [
+        917,
+        285
+      ],
+      "error_m": 0.653,
+      "region_excluded_error_m": 0.893
+    },
+    {
+      "region": "theater",
+      "feature": "theater NE",
+      "u": 42.948,
+      "v": -34.513,
+      "pixel": [
+        1072,
+        269
+      ],
+      "error_m": 0.428,
+      "region_excluded_error_m": 0.417
+    },
+    {
+      "region": "theater",
+      "feature": "theater SW",
+      "u": 27.135,
+      "v": -7.359,
+      "pixel": [
+        1014,
+        408
+      ],
+      "error_m": 1.949,
+      "region_excluded_error_m": 2.506
+    },
+    {
+      "region": "theater",
+      "feature": "theater SE",
+      "u": 42.948,
+      "v": -7.359,
+      "pixel": [
+        1170,
+        394
+      ],
+      "error_m": 1.529,
+      "region_excluded_error_m": 2.135
+    },
+    {
+      "region": "east hall",
+      "feature": "east hall NW",
+      "u": 14.788,
+      "v": -26.944,
+      "pixel": [
+        843,
+        345
+      ],
+      "error_m": 2.247,
+      "region_excluded_error_m": 2.679
+    }
+  ],
+  "mapped_outlines": {
+    "west light well and adjacent setback": [
+      [
+        -74.526,
+        -7.936
+      ],
+      [
+        -67.502,
+        -7.248
+      ],
+      [
+        -67.245,
+        11.22
+      ],
+      [
+        -74.328,
+        11.532
+      ]
+    ],
+    "bench pictogram": [
+      [
+        -70.649,
+        0.175
+      ]
+    ],
+    "room 201": [
+      [
+        -67.502,
+        -7.248
+      ],
+      [
+        -59.102,
+        -7.077
+      ],
+      [
+        -58.477,
+        11.267
+      ],
+      [
+        -67.245,
+        11.22
+      ]
+    ],
+    "Jasmine region, approximate": [
+      [
+        -45.958,
+        -32.606
+      ],
+      [
+        -34.272,
+        -32.342
+      ],
+      [
+        -17.734,
+        -10.202
+      ],
+      [
+        -45.651,
+        -10.889
+      ]
+    ],
+    "east upper landing": [
+      [
+        57.625,
+        -4.667
+      ],
+      [
+        58.266,
+        0.124
+      ]
+    ],
+    "lobby extent": [
+      [
+        -18.031,
+        -10.265
+      ],
+      [
+        15.424,
+        -9.207
+      ],
+      [
+        15.857,
+        6.264
+      ],
+      [
+        -17.583,
+        11.077
+      ]
+    ]
+  },
+  "separate_Jasmine_SW_offset_m": 5.099
+}

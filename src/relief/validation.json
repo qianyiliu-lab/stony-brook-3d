@@ -1,0 +1,170 @@
+{
+  "region": "Melville Library and Staller Steps",
+  "data": "NY public LAS, class 2, in-sample",
+  "units": "metre",
+  "vertical_datum": "NAVD88",
+  "origin_m": 43.375736236572266,
+  "sites": {
+    "central": {
+      "uv_bounds": [
+        14,
+        32,
+        -46,
+        26
+      ],
+      "n": 3404,
+      "revised": {
+        "mean signed": -0.0128,
+        "mean absolute": 0.0353,
+        "median absolute": 0.0267,
+        "p95 absolute": 0.084,
+        "maximum absolute": 0.4807
+      },
+      "first": {
+        "mean signed": 2.5934,
+        "mean absolute": 2.5934,
+        "median absolute": 2.8477,
+        "p95 absolute": 4.9317,
+        "maximum absolute": 5.5417
+      }
+    },
+    "old_lawn_footprint": {
+      "uv_bounds": [
+        14,
+        32,
+        -28,
+        0
+      ],
+      "n": 1314,
+      "revised": {
+        "mean signed": -0.0329,
+        "mean absolute": 0.0524,
+        "median absolute": 0.0449,
+        "p95 absolute": 0.0986,
+        "maximum absolute": 0.4337
+      },
+      "first": {
+        "mean signed": 3.4676,
+        "mean absolute": 3.4676,
+        "median absolute": 3.8447,
+        "p95 absolute": 5.4617,
+        "maximum absolute": 5.5417
+      }
+    },
+    "west_bank": {
+      "uv_bounds": [
+        -10,
+        10,
+        -26,
+        26
+      ],
+      "n": 2586,
+      "revised": {
+        "mean signed": -0.0194,
+        "mean absolute": 0.084,
+        "median absolute": 0.0597,
+        "p95 absolute": 0.2426,
+        "maximum absolute": 0.7136
+      },
+      "first": {
+        "mean signed": 0.907,
+        "mean absolute": 1.2024,
+        "median absolute": 0.7607,
+        "p95 absolute": 2.8857,
+        "maximum absolute": 3.2157
+      }
+    },
+    "east_walk": {
+      "uv_bounds": [
+        37,
+        45,
+        -38,
+        27
+      ],
+      "n": 1000,
+      "revised": {
+        "mean signed": -0.0555,
+        "mean absolute": 0.0785,
+        "median absolute": 0.0322,
+        "p95 absolute": 0.3687,
+        "maximum absolute": 0.9033
+      },
+      "first": {
+        "mean signed": 1.7781,
+        "mean absolute": 1.8135,
+        "median absolute": 1.3907,
+        "p95 absolute": 4.9217,
+        "maximum absolute": 5.3617
+      }
+    },
+    "library_stairs": {
+      "uv_bounds": [
+        -22,
+        -14,
+        -43,
+        -25
+      ],
+      "n": 293,
+      "revised": {
+        "mean signed": -0.0496,
+        "mean absolute": 0.0716,
+        "median absolute": 0.0551,
+        "p95 absolute": 0.1863,
+        "maximum absolute": 0.2794
+      },
+      "first": {
+        "mean signed": 2.3291,
+        "mean absolute": 2.3678,
+        "median absolute": 2.5676,
+        "p95 absolute": 4.0031,
+        "maximum absolute": 4.0602
+      }
+    },
+    "lower_bank": {
+      "uv_bounds": [
+        -13.6,
+        9.47,
+        -45.6,
+        -26.7
+      ],
+      "n": 779,
+      "revised": {
+        "mean signed": 0.0072,
+        "mean absolute": 0.0738,
+        "median absolute": 0.0381,
+        "p95 absolute": 0.2634,
+        "maximum absolute": 0.7773
+      },
+      "first": {
+        "mean signed": 3.0752,
+        "mean absolute": 3.0817,
+        "median absolute": 3.2157,
+        "p95 absolute": 4.1967,
+        "maximum absolute": 4.3057
+      }
+    },
+    "whole": {
+      "uv_bounds": [
+        -23,
+        45,
+        -44,
+        28
+      ],
+      "n": 11340,
+      "revised": {
+        "mean signed": -0.0199,
+        "mean absolute": 0.0617,
+        "median absolute": 0.0388,
+        "p95 absolute": 0.1887,
+        "maximum absolute": 0.9033
+      },
+      "first": {
+        "mean signed": 1.7197,
+        "mean absolute": 1.9091,
+        "median absolute": 1.2757,
+        "p95 absolute": 4.4752,
+        "maximum absolute": 5.5817
+      }
+    }
+  }
+}

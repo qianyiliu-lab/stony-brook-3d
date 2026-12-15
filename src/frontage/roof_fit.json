@@ -1,0 +1,142 @@
+[
+  {
+    "id": 60912001,
+    "name": "Humanities",
+    "count": 6196,
+    "missing": 0,
+    "median_absolute": 0.155,
+    "p90_absolute": 2.944,
+    "mean_signed": -0.09,
+    "within_50cm_percent": 72.0
+  },
+  {
+    "id": 55675447,
+    "name": "Psychology A",
+    "count": 1603,
+    "missing": 0,
+    "median_absolute": 0.173,
+    "p90_absolute": 2.55,
+    "mean_signed": -0.458,
+    "within_50cm_percent": 57.5
+  },
+  {
+    "id": 55675448,
+    "name": "Psychology B",
+    "count": 485,
+    "missing": 0,
+    "median_absolute": 0.046,
+    "p90_absolute": 0.359,
+    "mean_signed": 0.151,
+    "within_50cm_percent": 91.1
+  },
+  {
+    "id": 60911990,
+    "name": "Social and Behavioral Sciences",
+    "count": 1318,
+    "missing": 0,
+    "median_absolute": 0.126,
+    "p90_absolute": 2.191,
+    "mean_signed": 0.021,
+    "within_50cm_percent": 72.9
+  },
+  {
+    "id": 54719246,
+    "name": "Jacob K. Javits Lecture Center",
+    "count": 3240,
+    "missing": 0,
+    "median_absolute": 0.245,
+    "p90_absolute": 1.837,
+    "mean_signed": 0.02,
+    "within_50cm_percent": 64.3
+  },
+  {
+    "id": 835679665,
+    "name": "Educational Communications Center",
+    "count": 5699,
+    "missing": 0,
+    "median_absolute": 0.048,
+    "p90_absolute": 1.152,
+    "mean_signed": -0.013,
+    "within_50cm_percent": 86.0
+  },
+  {
+    "id": 60922575,
+    "name": "Roth Cafe",
+    "count": 2119,
+    "missing": 0,
+    "median_absolute": 0.191,
+    "p90_absolute": 1.386,
+    "mean_signed": -0.046,
+    "within_50cm_percent": 78.9
+  },
+  {
+    "id": 60922576,
+    "name": "Whitman College",
+    "count": 2722,
+    "missing": 0,
+    "median_absolute": 0.044,
+    "p90_absolute": 0.314,
+    "mean_signed": 0.037,
+    "within_50cm_percent": 90.4
+  },
+  {
+    "id": 60922577,
+    "name": "Mount College",
+    "count": 1483,
+    "missing": 0,
+    "median_absolute": 0.044,
+    "p90_absolute": 0.134,
+    "mean_signed": -0.204,
+    "within_50cm_percent": 94.5
+  },
+  {
+    "id": 60922579,
+    "name": "Cardozo College",
+    "count": 2601,
+    "missing": 0,
+    "median_absolute": 0.044,
+    "p90_absolute": 0.127,
+    "mean_signed": 0.012,
+    "within_50cm_percent": 92.0
+  },
+  {
+    "id": 60922584,
+    "name": "Gershwin College",
+    "count": 2633,
+    "missing": 0,
+    "median_absolute": 0.046,
+    "p90_absolute": 0.146,
+    "mean_signed": 0.089,
+    "within_50cm_percent": 92.3
+  },
+  {
+    "id": 60922585,
+    "name": "Hendrix College",
+    "count": 3281,
+    "missing": 0,
+    "median_absolute": 0.034,
+    "p90_absolute": 0.124,
+    "mean_signed": 0.022,
+    "within_50cm_percent": 93.8
+  },
+  {
+    "id": 529707497,
+    "name": "New Computer Science",
+    "count": 6041,
+    "missing": 0,
+    "median_absolute": 0.051,
+    "p90_absolute": 2.539,
+    "mean_signed": 0.141,
+    "within_50cm_percent": 76.8
+  },
+  {
+    "id": 54719325,
+    "name": "Computer Science",
+    "count": 3319,
+    "missing": 0,
+    "median_absolute": 0.426,
+    "p90_absolute": 2.185,
+    "mean_signed": -0.359,
+    "within_50cm_percent": 51.3
+  }
+]

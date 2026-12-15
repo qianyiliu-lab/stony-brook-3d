@@ -1,0 +1,22 @@
+光落庭间 II｜石溪大学西校区，秋日里的九十秒
+
+从纽约长岛上空看下去，树冠之间有一圈喷泉。穿过石溪大学的草阶，光线从图书馆天窗落下。再往前，观众席还空着，舞台上的钢琴响了。等到绿头鸭在水面划出两条波纹，楼里的灯也开始亮了。
+
+这次，我们把校园三维重建的过程剪进了短片。激光点云逐渐长出屋顶与楼梯，剧场白模铺上木色，镜头从 Blender 的操作界面走入校园。也欢迎打开网页漫游，自己选一段路，走进五处公共内景节选。
+
+影片《光落庭间》Courts of Light
+90 秒 · 24 帧/秒 · 横版 1920 × 1080 · 竖版 1080 × 1920
+两种画幅同步剪辑，分别取景。画面结合实际 Blender 操作、Cycles 原生动画、静帧推镜与 WebGL 运镜。
+
+原创配乐《光落庭间 II》Courts of Light II · AI 辅助编曲与声音设计
+声景由拟音与异地录音制作。
+
+独立三维创作，非校方出品，非校园实拍。建筑尺度、室内布局与植被含估测，仅供视觉体验。
+
+地图数据 © OpenStreetMap contributors，衍生数据库按 ODbL 1.0 提供。
+https://www.openstreetmap.org/copyright
+高程与激光资料来自 NYS ITS Geospatial Services 和 USGS。
+部分模型与纹理来自 Poly Haven、cgbookcase 等。完整署名、数据与许可见作品附带的 site/credits.html。
+
+#石溪大学 #StonyBrookUniversity #三维重建 #Blender #WebGL #光落庭间
+

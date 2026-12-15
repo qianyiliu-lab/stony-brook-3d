@@ -1,0 +1,63 @@
+/* The media viewer and its unobtrusive place finder. */
+#picker{display:flex;flex-direction:column;bottom:125px;overflow:hidden;width:min(390px,100vw - 2 * var(--edge));max-height:min(670px,100dvh - 153px);padding:20px 12px 12px;background:#0e1a27f4}
+#picker .eyebrow{margin-bottom:14px;font-size:10px;color:#d7dbd7}
+.kinds{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#09111cd1;border-radius:9px;padding:3px;margin:0 6px 9px}
+.kinds button{padding:8px 5px;font-size:14px}
+.kinds small{color:#b0b8bc;margin-left:4px;font-size:11px}
+.kinds [aria-pressed=true]{background:#384957;box-shadow:inset 0 0 0 1px #fbfff01f}
+.kinds [aria-pressed=true] small{color:#ffd9ae}
+.options{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d5e1de55 transparent}
+.loc{display:flex;gap:15px;text-align:left;padding:10px 12px;border-radius:8px;align-items:center;line-height:1.36}
+.loc b{color:#d6b995;min-width:18px}
+.loc span{font-weight:500;letter-spacing:.046em}
+.loc small{font-weight:400;display:block;text-align:left;margin:2px 0 0;font:italic 13px Georgia;letter-spacing:.024em;color:#a3b6c4}
+.loc i{margin-left:auto;width:7px;height:7px;border-top:1px solid #d0dbe1a8;border-right:1px solid #d0dbe1a8;transform:rotate(45deg)}
+.cur{background:#403735}
+.cur i{background:#ffcd99;width:8px;height:8px;border-radius:50%;border:none}
+.cur small{color:#ebcaaa}
+.subgroup{position:sticky;top:0;padding:10px 12px 8px;font:500 12px "Microsoft YaHei",sans-serif;color:#f2cc9e;letter-spacing:.13em;background:#162536;z-index:1;border-radius:5px}
+#hud:has(#picker:not([hidden])) #place{visibility:hidden}
+#shortcut{font-size:13px;font-weight:500;letter-spacing:.045em;padding:7px 13px 8px;color:#fff6e6;background:#122537db;box-shadow:0 2px 21px #07101d33;border:1px solid #ffebc774;border-radius:30px;backdrop-filter:blur(15px)}
+#shortcut:hover,#shortcut:focus-visible{background:#9b3c32}
+#light[data-mode=blue]:before{background:#8ec4ff;box-shadow:0 0 12px #426ca0}
+#light[data-mode=day]:before{background:#fff9d1}
+#mini span{pointer-events:none}
+#walk.walking{color:#ffe1b5}
+button:focus-visible{outline:2px solid #f6b892;outline-offset:-2px}
+#splash{position:relative;isolation:isolate;background:#101e28;letter-spacing:.195em;text-align:center;padding:0 12px}
+#splash:before{position:absolute;content:'';inset:0;background:linear-gradient(#0b16208c,#07111def),url('cover.jpg') center/cover;z-index:-1}
+#splash span{color:#efdfca;font:12px/1.2 Georgia;letter-spacing:.25em}
+#splash strong{font:500 clamp(34px,6vw,74px)/1.34 "Songti SC","STSong","SimSun",serif;letter-spacing:.21em;text-indent:.21em}
+#splash progress{width:min(220px,49vw);height:2px;border:none;appearance:none;accent-color:#f0d6b7;background:#f0f3f42e}
+#splash progress::-webkit-progress-bar{background:#f0f3f42e}
+#splash progress::-webkit-progress-value{background:#f0d6b7;transition:width .4s}
+#splash small{margin-top:-2px;font-size:12px;color:#d3dfe6;letter-spacing:.1em}
+#splash a{font-size:12px;color:#f3d4b3}
+@media(max-width:870px){
+  #place{gap:11px}
+  #place small{display:none}
+}
+@media(max-width:759px){
+  #picker{bottom:max(106px,env(safe-area-inset-bottom) + 97px);max-height:calc(100dvh - 2 * var(--edge) - 155px);padding:15px 9px 9px}
+  #place{gap:8px;max-width:calc(100vw - var(--edge) * 2)}
+  #place span{font-size:clamp(15px,4.41vw,19px);max-width:61vw;line-height:1.4}
+  #shortcut{font-size:12px;padding:6px 10px}
+  .loc{padding:9px 11px;gap:12px;font-size:14px}
+  .kinds button{padding:7px 5px}
+}
+@media(max-width:354px){
+  #place b{display:none}
+  #shortcut{font-size:11px;padding:5px 8px}
+  .kinds small{margin-left:1px}
+}
+@media(max-height:520px){
+  #picker{bottom:89px;max-height:calc(100dvh - 98px);padding:9px 8px}
+  #picker .eyebrow{margin:3px 9px 8px}
+  #picker button.close{top:0}
+  #picker .kinds{margin-bottom:3px}
+  #picker .kinds button{padding:6px}
+  .loc{padding:8px}
+  #place span{font-size:17px}
+  #shortcut{padding:5px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

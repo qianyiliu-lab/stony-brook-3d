@@ -1,0 +1,58 @@
+﻿1
+00:00:01,917 --> 00:00:04,958
+COURTS OF LIGHT
+Stony Brook University  /  West Campus in 3D
+
+2
+00:00:06,042 --> 00:00:09,500
+Two million LiDAR points
+New York State aerial survey, 2024
+
+3
+00:00:10,458 --> 00:00:14,208
+Building up the campus
+from 164 sets of footprints
+
+4
+00:00:14,833 --> 00:00:19,500
+Staller Steps, by Melville Library
+Fitting the slope to 11,340 ground points
+
+5
+00:00:20,125 --> 00:00:22,875
+Growing grass blades with Geometry Nodes
+
+6
+00:00:25,083 --> 00:00:27,375
+Building the Melville Library façade
+
+7
+00:00:27,542 --> 00:00:30,208
+Side light reveals the brickwork
+
+8
+00:00:40,000 --> 00:00:41,750
+Staller Center  /  The untextured stage
+
+9
+00:00:41,875 --> 00:00:44,958
+Blender Cycles  /  Path tracing
+The rendering process is sped up.
+
+10
+00:01:05,167 --> 00:01:06,917
+Feather patterns and posture
+
+11
+00:01:07,042 --> 00:01:09,667
+Tracing a wake along the swimming path
+
+12
+00:01:23,625 --> 00:01:26,708
+COURTS OF LIGHT
+Stony Brook University  /  West Campus in 3D
+
+13
+00:01:26,792 --> 00:01:29,917
+Independent 3D reconstruction  /  AI-assisted score
+NYS GIS  /  © OpenStreetMap contributors

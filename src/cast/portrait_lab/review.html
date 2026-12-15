@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人物近景试光 · SBU</title>
+<style>
+:root{color-scheme:dark;--paper:#efeae3;--gold:#e9c483;--line:#ffffff23;--bg:#15191b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1228px;margin:auto;padding:15px clamp(12px,4vw,54px) 28px}
+header,.split,.controls,.meta,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:0 0 12px;border-bottom:1px solid var(--line)}
+header small{text-align:right}
+h1{font-size:clamp(21px,3vw,27px);margin:0;font-weight:550;letter-spacing:.05em}
+b{font-size:11px;letter-spacing:.19em;color:var(--gold);font-weight:550}
+small,footer,.hint{font-size:13px;color:#b3b7b6}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 203px;gap:25px}
+figure{margin:14px 0 10px}
+.stage{aspect-ratio:1.6;position:relative;background:#232628;overflow:hidden;cursor:ew-resize;touch-action:pan-y;--cut:40%;outline:1px solid var(--line)}
+.stage:focus-visible,button:focus-visible{outline:2px solid var(--gold)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none;object-fit:contain}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.divider{position:absolute;left:var(--cut);height:100%;width:1px;background:#fffbf0cc;pointer-events:none}
+.divider:after{content:"↔";position:absolute;bottom:15px;left:-14px;width:29px;text-align:center;background:var(--paper);border-radius:30px;color:#131516}
+.split{font-size:12px;margin-bottom:7px;color:#d3d0cc;letter-spacing:.05em}
+.controls{margin-top:8px}input{accent-color:var(--gold);width:100%;min-width:62px}
+button{border:1px solid var(--line);background:none;color:inherit;padding:8px 14px;cursor:pointer;border-radius:4px;font:inherit;white-space:nowrap}
+button:hover{background:#ffffff0c}
+button[aria-current=true]{color:var(--gold);border-color:#dfc08361;background:#e9c4830c}
+nav{display:flex;flex-direction:column;gap:4px;margin:40px 0 0;max-height:max(520px,min(62vw,690px));overflow:auto;padding-right:5px}
+nav button{display:flex;gap:15px;align-items:center;text-align:left;font-size:13px;padding:4px 10px;min-height:31px}
+nav small{font-variant-numeric:tabular-nums;font-weight:400;color:#979d9d}
+h2{font-size:21px;font-weight:500;margin:10px 0 0}
+#caption{margin:3px 0 12px}
+.meta{align-items:flex-end;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);margin-top:21px;padding-top:15px;align-items:flex-start}
+footer span{max-width:900px}
+a{color:inherit;text-underline-offset:3px}#counter{display:block;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:790px){
+.view{display:flex;flex-direction:column-reverse;gap:0}
+nav{flex-direction:row;overflow:auto;margin-top:13px;padding-bottom:7px;scroll-snap-type:x proximity}
+nav button{flex-shrink:0;font-size:13px;padding:6px 8px;gap:7px;scroll-snap-align:start}
+figure{margin:8px 0}.hint{display:none}.controls{gap:5px}button{font-size:12px;padding:8px}
+footer{flex-wrap:wrap}
+}
+</style>
+<main>
+<header><div><b>SBU &nbsp; / &nbsp; CAMERA TESTS</b><h1>人物近景试光</h1></div><small>Blender 4.5 · Cycles<span id="counter"></span></small></header>
+<div class="view">
+<article>
+<figure>
+<div class="split"><span>原版人物</span><span class="hint">拖动分界线或按左右键比较　·　上下键选图</span><span>近景细节</span></div>
+<div class="stage" id="stage" tabindex="0" role="slider" aria-label="原版占比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+<img id="after" draggable="false" alt="添加近景细节后">
+<img id="before" draggable="false" alt="原版人物">
+<div class="divider"></div>
+</div>
+<div class="controls"><button id="previous" aria-label="上一张">←</button><button id="a">原版</button>
+<input type="range" min="0" max="100" value="40" id="range" aria-label="原版占比">
+<button id="b">细节</button><button id="next" aria-label="下一张">→</button></div>
+</figure>
+<div class="meta"><h2 id="title"></h2><small id="info"></small></div>
+<p id="caption" aria-live="polite"></p>
+</article>
+<nav id="tabs" aria-label="选择人物局部"></nav>
+</div>
+<footer><span>使用同一套人物动作、机位和照明在独立场景中渲染。灰色背景用于检查轮廓。书本按成品尺寸搭建，页内线条只用于试光。人物编号从零开始。</span>
+</footer>
+</main>
+<script>
+const shots=[["read67@109","window",true,"草地阅读","朝下阅读时的头发、袖口和书页反光"],["face67","window",true,"转头交谈","同一位读者抬头后，观察眉弓与衣领"],["face67","frontsun",true,"正面日照","暖色日光下的发际线和面部高光"],["face68","frontsun",false,"草地同伴","卷发轮廓、镜框与面部阴影"],["eyes68","studio",false,"眼睛与镜片","观察睫毛、眼球反射与光学镜片的高光"],["lip116","studio",false,"说话口型","剧场观众说话时的唇纹和门牙边缘"],["hairback116","studio",false,"剧场后排","背面观察分缝、鬓角及发束亮部"],["face116","frontsun",false,"剧场观众试光","在同一盏阳光下观察发梢遮挡和衣领"],["hairback115","studio",false,"相邻观众","较深色头发在侧逆光下的发梢形状"],["nailinside68","studio",false,"手指与甲面","十指的甲床、游离缘与甲半月"],["button67","studio",false,"衬衫细节","四孔纽扣、穿线及沿门襟的机缝针脚"],["ear67","rim",false,"耳缘与鬓角","观察耳廓透光、短碎发和面颊绒毛"],["read32@40","frontsun",true,"林荫道阅读","长凳读者的双手接触及向下的视线"],["face33","frontsun",false,"长凳同学","阳光下的短发、下颌胡茬和服装"],["face34","frontsun",false,"长凳同伴","束发和侧面细碎发丝"],["face82","window",false,"王中心","室内窗边的短卷发与肤质"],["face147","window",false,"阅览室","阅读灯下的额头及领口"],["face151","window",false,"教师","浅色发束与镜框轮廓"],["eyes67@84","studio",false,"眨眼瞬间","第 84 帧的上下眼皮接触和睫毛弧度，原有骨骼关键帧保持不变"]];
+const $=id=>document.getElementById(id), stage=$("stage");
+let current=0;
+const labels={studio:"柔光箱",window:"窗光与阅读灯",frontsun:"正面斜射日光",rim:"侧逆光"};
+const tabs=shots.map(([key,light,book,name],i)=>{
+ const n=document.createElement('button');
+ n.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+name;
+ n.onclick=()=>show(i);$("tabs").append(n);return n;
+});
+function show(i) {
+ current=(i+shots.length)%shots.length;
+ const [key,light,book,title,caption]=shots[current];
+ const tag=key+'-'+light+'.png';
+ $("before").src='cache/source-'+tag;$("after").src='cache/cycles-'+tag;
+ $("title").textContent=title;$("caption").textContent=caption;
+ $("info").textContent=labels[light]+'　·　人物 '+key.match(/[0-9]+/)[0]+'　·　第 '+(key.split('@')[1]||39)+' 帧';
+ $("counter").textContent=String(current+1).padStart(2,'0')+' / '+shots.length;
+ tabs.forEach((b,k)=>b.setAttribute('aria-current',String(k===current)));
+ tabs[current].scrollIntoView({block:'nearest',inline:'nearest'});
+ try {history.replaceState(null,'','#'+(current+1))}catch(e){}
+}
+function split(v) {
+ v=Math.max(0,Math.min(100,v));$("range").value=v;
+ stage.style.setProperty('--cut',v+'%');stage.setAttribute('aria-valuenow',String(Math.round(v)));
+}
+function drag(e){const b=stage.getBoundingClientRect();split((e.clientX-b.left)*100/b.width)}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+stage.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){split(+$("range").value+(e.key==='ArrowLeft'?-4:4));e.preventDefault()}
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){show(current+(e.key==='ArrowDown'?1:-1));e.preventDefault()}
+};
+$("range").oninput=e=>split(+e.target.value);
+$("previous").onclick=()=>show(current-1);$("next").onclick=()=>show(current+1);
+$("a").onclick=()=>split(100);$("b").onclick=()=>split(0);
+show(Math.max(0,(parseInt(location.hash.slice(1),10)||1)-1));
+</script>
+</html>

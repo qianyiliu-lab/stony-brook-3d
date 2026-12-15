@@ -1,0 +1,162 @@
+[
+ {
+  "asset": "brown_mud_leaves_01",
+  "channel": "Diffuse",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg",
+  "file": "brown_mud_leaves_01-Diffuse-1k.jpg",
+  "sha256": "c598c555f13cd5328409fd5e2a45496a26e319e52299e3959042f1449c2f1b06"
+ },
+ {
+  "asset": "brown_mud_leaves_01",
+  "channel": "nor_gl",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_1k.jpg",
+  "file": "brown_mud_leaves_01-nor_gl-1k.jpg",
+  "sha256": "8dd5166ddcc293cefd331d491ce6b9162bc9202ddd999ac1e4141697560d38e0"
+ },
+ {
+  "asset": "brown_mud_leaves_01",
+  "channel": "Rough",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_rough_1k.jpg",
+  "file": "brown_mud_leaves_01-Rough-1k.jpg",
+  "sha256": "9f84b7e7b5fdd2ff9798645fdec243b994fced05e543692761994b793211b5d0"
+ },
+ {
+  "asset": "brown_mud_leaves_01",
+  "channel": "Displacement",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_disp_1k.jpg",
+  "file": "brown_mud_leaves_01-Displacement-1k.jpg",
+  "sha256": "8b0974a73980650d4c365734b823ecb37853511c7f0a7a39e10f4809bdcca888"
+ },
+ {
+  "asset": "brown_mud_02",
+  "channel": "Diffuse",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_02/brown_mud_02_diff_1k.jpg",
+  "file": "brown_mud_02-Diffuse-1k.jpg",
+  "sha256": "058b6f12493305ec6b47cb5ea77f013c9e7e58216b34af3700a3d3d7d821732d"
+ },
+ {
+  "asset": "brown_mud_02",
+  "channel": "nor_gl",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_02/brown_mud_02_nor_gl_1k.jpg",
+  "file": "brown_mud_02-nor_gl-1k.jpg",
+  "sha256": "9ca6f68d25599c98ba5e594df221f5653d93faceda1ba26a0babb1143e8c615f"
+ },
+ {
+  "asset": "brown_mud_02",
+  "channel": "Rough",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_02/brown_mud_02_rough_1k.jpg",
+  "file": "brown_mud_02-Rough-1k.jpg",
+  "sha256": "c6d5891f090554c8f51172b2c4056f490ab1ed1a69127f1f876f9d58c46f0f23"
+ },
+ {
+  "asset": "brown_mud_02",
+  "channel": "Displacement",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_02/brown_mud_02_disp_1k.jpg",
+  "file": "brown_mud_02-Displacement-1k.jpg",
+  "sha256": "9b67555e1a95954b496de3c993c92304d36f198cd310f73a0532b10e54c177d2"
+ },
+ {
+  "asset": "mossy_rock",
+  "channel": "Diffuse",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+  "file": "mossy_rock-Diffuse-1k.jpg",
+  "sha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540"
+ },
+ {
+  "asset": "mossy_rock",
+  "channel": "nor_gl",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+  "file": "mossy_rock-nor_gl-1k.jpg",
+  "sha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df"
+ },
+ {
+  "asset": "mossy_rock",
+  "channel": "Rough",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_rough_1k.jpg",
+  "file": "mossy_rock-Rough-1k.jpg",
+  "sha256": "0a18bdeb08444b730170b0477f13940ce6cd4d82d06137df661f96d1e2a6a66e"
+ },
+ {
+  "asset": "mossy_rock",
+  "channel": "Displacement",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_disp_1k.jpg",
+  "file": "mossy_rock-Displacement-1k.jpg",
+  "sha256": "593ed7b5d842d1306e8d6094ac9f509af7616bed69af5ad26a5d46c651230149"
+ },
+ {
+  "asset": "river_small_rocks",
+  "channel": "Diffuse",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/river_small_rocks/river_small_rocks_diff_1k.jpg",
+  "file": "river_small_rocks-Diffuse-1k.jpg",
+  "sha256": "adbcaae1f1445d5b49797c71ea2c3f43ccaf7b109f933a427f0d0993d1dbbc51"
+ },
+ {
+  "asset": "river_small_rocks",
+  "channel": "nor_gl",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/river_small_rocks/river_small_rocks_nor_gl_1k.jpg",
+  "file": "river_small_rocks-nor_gl-1k.jpg",
+  "sha256": "983f99bd61cdcdeb3d2ebe0cbba851fd58f249d38f9e76a25084a558ee56e8e6"
+ },
+ {
+  "asset": "river_small_rocks",
+  "channel": "Rough",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/river_small_rocks/river_small_rocks_rough_1k.jpg",
+  "file": "river_small_rocks-Rough-1k.jpg",
+  "sha256": "c5cd1953e559339c588f01d21509eff8894cd49f03da193b1dbb3161483a8113"
+ },
+ {
+  "asset": "river_small_rocks",
+  "channel": "Displacement",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/river_small_rocks/river_small_rocks_disp_1k.jpg",
+  "file": "river_small_rocks-Displacement-1k.jpg",
+  "sha256": "6752a6beff2d59fdeb9a62aeb443f01d1c7549e8f3a7196980695b183402713c"
+ },
+ {
+  "asset": "leafy_grass",
+  "channel": "Diffuse",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+  "file": "leafy_grass-Diffuse-1k.jpg",
+  "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a"
+ },
+ {
+  "asset": "leafy_grass",
+  "channel": "nor_gl",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+  "file": "leafy_grass-nor_gl-1k.jpg",
+  "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6"
+ },
+ {
+  "asset": "leafy_grass",
+  "channel": "Rough",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_rough_1k.jpg",
+  "file": "leafy_grass-Rough-1k.jpg",
+  "sha256": "0c2a1d91aacb8e54a496051b59854e51e456fe858abeade778e308359ef16463"
+ },
+ {
+  "asset": "leafy_grass",
+  "channel": "Displacement",
+  "size": "1k",
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_disp_1k.jpg",
+  "file": "leafy_grass-Displacement-1k.jpg",
+  "sha256": "3c78000885796046cc90cec2a61abea0f65cd8fb6585ac2a7b5987f73c5aa98e"
+ }
+]

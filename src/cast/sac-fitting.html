@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><title>Student Activities Center • public rooms</title>
+<style>body{margin:0;background:#363638}canvas{display:block}</style>
+<script src="../three.min.js"></script><script src="../data.js"></script><script src="../relief/grade.js"></script>
+<script src="../fabric.js"></script><script src="../interiors/rooms.js"></script><script src="indoor-ao.js"></script><script src="sac-ambient.js"></script>
+<script src="people-data.js"></script><script src="../people.js"></script>
+<script src="sac-room.js"></script><script src="../sac.js"></script></head><body><script>
+const T=THREE,V=(...p)=>new T.Vector3(...p),scene=new T.Scene(),camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.09,900);
+D.g=D.groundAt;D.castPreview=true;
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.background=new T.Color(0xd7e6f2);
+const light=new T.DirectionalLight(0xffe7d0,3.13);light.position.set(-185,103,-67);
+light.target.position.set(-64,0,50);light.castShadow=true;light.shadow.mapSize.set(2048,2048);
+Object.assign(light.shadow.camera,{left:-58,right:58,top:39,bottom:-39,far:400});
+light.shadow.camera.updateProjectionMatrix();light.shadow.normalBias=.019;light.shadow.bias=-.000063;
+scene.add(light,light.target,new T.HemisphereLight(0xd5e5ff,0xf8d8b6,1.73));
+const mix=new T.Mesh(new T.PlaneGeometry(540,540),new T.MeshStandardMaterial({color:0x829064}));
+mix.rotation.x=-Math.PI/2;mix.position.y=-.65;mix.receiveShadow=true;scene.add(mix);
+const sac=addSAC(T,scene,D),people=addPeople(T,scene,D);
+function pose(from,to,fov){camera.position.set(...from);camera.lookAt(...to);camera.fov=fov;camera.updateProjectionMatrix()}
+function draw(t){people.update(t);D.rooms.frame(camera,0);renderer.render(scene,camera)}
+people.ready.then(()=>window.ready=true);
+</script>
