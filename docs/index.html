@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>光落庭间 · Stony Brook University 3D</title><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="trail.css"><link rel="stylesheet" href="explore.css"><meta name="description" content="漫游石溪大学西校区，探访梅尔维尔图书馆、王嘉廉中心和罗斯池塘。独立三维重建作品。"><meta property="og:title" content="光落庭间 · Stony Brook 3D"><meta property="og:image" content="cover.jpg"></head><body style="margin:0;background:#101e27;color:white"><canvas id="view" style="width:100vw;height:100dvh;display:block"></canvas>
+<main id="hud"><div id="splash"><span>STONY BROOK &nbsp; / &nbsp; NEW YORK</span><strong>光落庭间</strong><progress max="8" value="0" aria-label="载入进度"></progress><small id="status" aria-live="polite">载入地形与建筑数据</small></div></main>
+<script>(async()=>{
+ const msg=document.querySelector('#status'),bar=document.querySelector('#splash progress');
+ function announce(text){msg.textContent=text}
+ try{
+   if(!window.DecompressionStream||!window.crypto.subtle)throw Error('请使用新版 Chrome、Edge、Safari 或 Firefox 打开网页');
+   const entries=[["chunks/df24220afea3b50a386e.bin", 6291456, "df24220afea3b50a386eb85fe89275ad0f283dbd7ec8652d809375ebf34dff06"], ["chunks/418e1e5a81fb5d0aba45.bin", 6291456, "418e1e5a81fb5d0aba45b0f06ac9a73cc4e48ded2cb7a9372e6453734a9e5b03"], ["chunks/faf6d6810d0962f8f61e.bin", 6291456, "faf6d6810d0962f8f61eb59843d3c5f5255007a36c1b9ced0aaeba7a1b2e0395"], ["chunks/7e92d6db2ec942ad88eb.bin", 6291456, "7e92d6db2ec942ad88ebc5bdacfb7d44f3a360b5252a480dd5e048139524356f"], ["chunks/eaeca4c94d4162648530.bin", 6291456, "eaeca4c94d41626485304bbcad0c114128ec24f0e6d84b0ced071e81c86bbd97"], ["chunks/a040600a80767349297d.bin", 6291456, "a040600a80767349297d77ea5acaae5626743e4200400f54f8d5a618e31160c7"], ["chunks/4edc09b37aa28c21b7bc.bin", 6291456, "4edc09b37aa28c21b7bccce1b3d94513b857d663f87b0fc9caaa0364b43ac935"], ["chunks/3e92cf633dc31270f0c0.bin", 6291456, "3e92cf633dc31270f0c0434333aff15398a0ef12db9df39b7b2f47bd4b5a2bc3"], ["chunks/b8fe00eab4009867ce89.bin", 6291456, "b8fe00eab4009867ce89677594027916e22e195205698593dcde9de7c46d85a3"], ["chunks/85f95ac9444668616228.bin", 6291456, "85f95ac9444668616228c9312225c64a7819577a8959cb49365d8a50d54fb941"], ["chunks/cbe5fae6b0e625502daa.bin", 6291456, "cbe5fae6b0e625502daa6efa7e3eacc365aa202b552b426c5ec77c93845f6ec8"], ["chunks/9dcd2f1064ab72fca8a3.bin", 6291456, "9dcd2f1064ab72fca8a3161198352714b39d5d05cf162b34adf4de1c1152a8fe"], ["chunks/b24df5b8348f23d330bc.bin", 6291456, "b24df5b8348f23d330bcddf814f555b92bb2c056fe4e67972bf5ef7897f0b208"], ["chunks/90405c5fbb138f97401f.bin", 6291456, "90405c5fbb138f97401f6caef0854369fcd7e02690c57acb692bba9fbe3a8a67"], ["chunks/bafbbd4057e04f80bd16.bin", 6291456, "bafbbd4057e04f80bd16a6b08ca91ec761e7cdd04acb66af529e91310c46ae62"], ["chunks/caa973191547b679d510.bin", 6291456, "caa973191547b679d510c57481e96080e1812c8333d8fe2a9828727c1a7c2568"], ["chunks/8d279f02b542e433e6df.bin", 6291456, "8d279f02b542e433e6df7853d31fdc30f17adbadcdd79e4471846b81f085a7d4"], ["chunks/3d4a583b32c991c8dda7.bin", 6291456, "3d4a583b32c991c8dda70066d68d9e93d5dfffbf86b4667b1018a1ecb98544df"], ["chunks/21ff95c38f5a921d43d0.bin", 6291456, "21ff95c38f5a921d43d0f5c66ff7b0ce682609e7709a69e0deb20882d7c09d67"], ["chunks/5d0dacbcea4d9547b9b8.bin", 6291456, "5d0dacbcea4d9547b9b8383a30f1dc2446afdb6b4dabb4cddb0fce0e505c1d8c"], ["chunks/4516f53cbc5d9f8173e6.bin", 6291456, "4516f53cbc5d9f8173e6e198b66520921ce4c081b21a7f2ad49b094b3f80b482"], ["chunks/1847a93f6c3621323183.bin", 6291456, "1847a93f6c36213231839030e05d163ce8c6b55dbc3230391b4e261a8f423a47"], ["chunks/1dd7f58a67115f838fcf.bin", 3505843, "1dd7f58a67115f838fcf02f3fb82ef0a49e68b206a2e0d79ee63975b5ca26040"]], sizes=new Array(entries.length).fill(0);
+   const total=entries.reduce((n,[p,len])=>n+len,0);
+   function update(){
+     const n=sizes.reduce((a,b)=>a+b,0);
+     bar.value=n/total*6;
+     announce('下载校园模型  '+(n/1000000).toFixed(1)+' / '+Math.ceil(total/1000000)+' MB');
+   }
+   async function get(i){
+     const [file,len,sha]=entries[i];
+     for(let retry=0;retry<3;retry++){
+       const abort=new AbortController();
+       let timer;
+       function extend(){clearTimeout(timer);timer=setTimeout(()=>abort.abort(),45000)}
+       try{
+         extend();sizes[i]=0;
+         const r=await fetch(file,{signal:abort.signal,cache:retry?'reload':'default'});
+         if(!r.ok)throw Error('HTTP '+r.status);
+         const reader=r.body.getReader(),parts=[];
+         while(true){
+           const {value,done}=await reader.read();if(done)break;
+           extend();parts.push(value);sizes[i]+=value.byteLength;update()
+         }
+         const data=await new Blob(parts).arrayBuffer();
+         const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+         if(actual!==sha||data.byteLength!==len)throw Error('文件不完整');
+         return data
+       }catch(e){
+         if(retry===2)throw Error('校园资源加载中断，请刷新重试。'+e.message);
+         await new Promise(ok=>setTimeout(ok,900*(retry+1)));
+       }finally{clearTimeout(timer)}
+     }
+   }
+   const buffers=[];let next=0;
+   async function worker(){while(next<entries.length){let i=next++;buffers[i]=await get(i)}}
+   await Promise.all(Array.from({length:4},worker));
+   announce('展开校园模型与材质');bar.value=6.4;
+   const stream=new Blob(buffers).stream().pipeThrough(new DecompressionStream('gzip'));buffers.length=0;
+   const source=await new Response(stream,{headers:{'Content-Type':'text/javascript'}}).blob();
+   for(const [start,end] of [[0, 669884], [669884, 21430357], [21430357, 21437565], [21437565, 21452978], [21452978, 21457303], [21457303, 21463282], [21463282, 26540906], [26540906, 26547599], [26547599, 26553139], [26553139, 26626339], [26626339, 26656894], [26656894, 27224674], [27224674, 27314849], [27314849, 27676376], [27676376, 27741405], [27741405, 28875273], [28875273, 28877775], [28877775, 28902017], [28902017, 29930224], [29930224, 29937579], [29937579, 29971993], [29971993, 29976486], [29976486, 29985124], [29985124, 29989692], [29989692, 29993125], [29993125, 30002918], [30002918, 31552307], [31552307, 32244372], [32244372, 32332260], [32332260, 34640176], [34640176, 34735050], [34735050, 34745945], [34745945, 34756908], [34756908, 34761666], [34761666, 34776443], [34776443, 34792365], [34792365, 34803654], [34803654, 34973996], [34973996, 39155357], [39155357, 46520321], [46520321, 52429512], [52429512, 52434227], [52434227, 52455435], [52455435, 52472242], [52472242, 52478394], [52478394, 52525009], [52525009, 52527410], [52527410, 52542287], [52542287, 52571074], [52571074, 52574046], [52574046, 52585898], [52585898, 52599678], [52599678, 52705027], [52705027, 52708781], [52708781, 90638246], [90638246, 90767678], [90767678, 90835065], [90835065, 90855883], [90855883, 116109536], [116109536, 116175014], [116175014, 127170909], [127170909, 192021438], [192021438, 196043741], [196043741, 197268348], [197268348, 197277212], [197277212, 197286099], [197286099, 208146165], [208146165, 208160534], [208160534, 208167988], [208167988, 208175424], [208175424, 208181155], [208181155, 208187344], [208187344, 208206918]]){
+   const url=URL.createObjectURL(source.slice(start,end,'text/javascript'));
+   try{
+    await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(Error('场景加载失败'));document.head.appendChild(s)})
+   }finally{URL.revokeObjectURL(url)}
+   }
+   const descriptor=Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,'value');
+   Object.defineProperty(bar,'value',{set(v){descriptor.set.call(this,6.5+1.5*v/8)},get(){return descriptor.get.call(this)}});
+   await init()
+ }catch(e){
+   console.error(e);
+   const pane=document.getElementById('splash');
+   if(pane){
+     const reload=document.createElement('a');reload.href=location.href;reload.onclick=()=>{location.reload();return false};
+     reload.style.pointerEvents='auto';reload.textContent='重新载入';pane.appendChild(reload);
+     announce('无法进入漫游。请检查网络并启用 WebGL 2。'+e.message);
+   }
+ }
+})();</script></body></html>

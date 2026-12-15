@@ -1,0 +1,30 @@
+#trail{font-variant-numeric:tabular-nums;color:#ffdbb5}
+#hud:has(#journey:not([hidden])) #trail{background:#ffffff22}
+#journey{right:var(--edge);top:calc(var(--edge) + 62px);width:min(348px,100vw - 2 * var(--edge));padding:21px;max-height:calc(100dvh - 2 * var(--edge) - 68px);z-index:12;display:flex;flex-direction:column;background:#0c1927f2}
+#journey h3{margin:.43em 0 .15em}
+#journey p{font-size:13px;margin:0 0 .69em;color:#c4d2da}
+#journey .stops{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#journey [data-stop]{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:9px 6px;white-space:normal}
+#journey [data-stop] b{font:21px/1.1 Arial;color:#edb78b;width:22px;text-align:center}
+#journey [data-stop].visited b{background:#f6c994;color:#412112;font-size:15px;border-radius:50%;line-height:22px}
+#journey [data-stop] small{display:block;font-size:12px}
+#postcard{background:#f6e8ce;color:#13202c;padding:11px 6px;margin-top:12px;width:100%;font-weight:600}
+#postcard:hover,#postcard:focus-visible{background:white}
+#stamp,#guide{position:absolute;bottom:185px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;border-radius:25px;color:#fff5e5;background:#8d3428ee;padding:10px 21px;text-align:center;font-size:14px;box-shadow:0 4px 22px #13203044}
+#guide{background:#0c1927dc;font-variant-numeric:tabular-nums}
+#hud:has(.pane:not([hidden])) :is(#guide,#stamp,.pad){display:none}
+@media(max-width:759px){
+ #journey{top:calc(var(--edge) + 53px);max-height:calc(100dvh - 2 * var(--edge) - 53px);padding:17px}
+ #stamp,#guide{bottom:168px;font-size:13px;padding:9px 14px}
+}
+@media(pointer:coarse) and (max-width:759px) and (min-height:521px){
+ #stamp,#guide{bottom:272px}
+}
+@media(max-height:585px){
+ #journey h3,#journey .eyebrow{display:none}
+ #journey{padding:12px 14px}
+ #journey p{font-size:12px;padding:4px 16px 0 0}
+ #postcard{margin-top:8px;padding:8px}
+ #journey [data-stop]{padding:6px}
+ #stamp,#guide{top:93px;bottom:auto;font-size:13px}
+}

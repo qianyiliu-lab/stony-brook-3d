@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12252f">
+<title>创作与来源 · 光落庭间 II | Stony Brook</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e39;--muted:#526569;--paper:#f8f6f0;--rust:#963e2c;--line:#d7d8ce;--serif:Georgia,"Songti SC","STSong","SimSun",serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.85 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{width:min(1060px,89%);margin:auto}
+a{color:var(--rust);text-decoration:underline;text-underline-offset:.26em;text-decoration-thickness:1px;text-decoration-color:#cb9e8e}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible{outline:3px solid #d77b41;outline-offset:4px}
+header,footer{background:#12252f;color:#fcf6e9}
+header{background:radial-gradient(ellipse at 82% 105%,#5f4e40 0,#223741 37%,#12252f 75%);overflow:hidden}
+header a,footer a{color:#ffe1bd;text-decoration:none}
+header a:hover,footer a:hover{color:white}
+.top,.foot{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:23px 0;font-size:14px}
+.top{border-bottom:1px solid #ffe6c82b}
+.caps,.key{font:600 11px/1.5 Arial,sans-serif;letter-spacing:.18em}
+.caps{display:flex;align-items:center;gap:12px}
+.caps:before{content:"";width:24px;height:3px;background:#ff8062}
+.intro{display:grid;grid-template-columns:1fr 46%;gap:12px;align-items:center}
+.titles{padding:58px 0 61px}
+.titles p{color:#f8dfb8;font:italic 23px/1.4 Georgia,serif;letter-spacing:.04em;margin:0 0 12px}
+h1,h2,h3,p{margin:0}
+h1{font:500 clamp(37px,6vw,68px)/1.29 var(--serif);letter-spacing:.085em}
+.titles small{display:block;margin-top:18px;color:#ebebe2;letter-spacing:.1em;font-size:15px}
+.intro svg{display:block;width:100%;align-self:end}
+nav{display:flex;gap:clamp(17px,4vw,57px);border-bottom:1px solid var(--line);padding:16px 0;align-items:center}
+nav a{font-size:14px;text-decoration:none;color:var(--ink)}
+nav b{font:italic 16px Georgia,serif;margin-right:7px;color:var(--rust)}
+nav a:hover{color:var(--rust)}
+.lead{max-width:890px;font:500 clamp(19px,2vw,23px)/1.88 var(--serif);padding:44px 0}
+.lead strong{font-weight:500;color:var(--rust)}
+section{display:grid;grid-template-columns:28% 1fr;border-top:1px solid var(--line);padding:45px 0 50px}
+.key{display:block;color:var(--rust);margin:6px 0 10px}
+h2{font:600 27px/1.38 var(--serif);letter-spacing:.05em}
+h3{font-size:18px;letter-spacing:.02em;margin-bottom:5px;font-weight:600}
+section p{color:var(--muted)}
+p+p{margin-top:12px}
+h3:not(:first-child){margin-top:28px}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:19px}
+.files a{display:grid;grid-template-columns:1fr auto;gap:4px;padding:13px 17px;background:#edeae0;border:1px solid #e2ded1;border-radius:5px;text-decoration:none;color:var(--ink)}
+.files a:hover{background:#e8e2d5;border-color:#bea894}
+.files b{font:600 17px/1.6 Consolas,monospace}
+.files i{font:23px/1 Georgia;color:var(--rust)}
+.files small{grid-column:1/-1;color:var(--muted);font-size:13px}
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin:20px 0 0;padding:0;list-style:none}
+.refs a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;padding:10px 0;border-top:1px solid #dfdfd5}
+.refs a:after{content:"↗";color:#937761}
+.refs a:hover:after{color:var(--rust)}
+details{margin-top:16px;padding:10px 0 0}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+summary::marker{color:var(--rust)}
+details p{margin-top:9px;font-size:15px}
+table{border-collapse:collapse;width:100%;margin-top:19px;text-align:left;font-size:15px;line-height:1.5}
+th,td{border-bottom:1px solid #dfdfd5;padding:12px 0}
+th{font-weight:500;font-size:13px;color:var(--muted)}
+td:first-child{width:22%;padding-right:7px}
+td:nth-child(2){width:38%;padding-right:8px}
+td:last-child{font-size:14px;color:var(--muted)}
+.score{background:#19343d;color:#fcf3df;padding:19px 22px;margin-bottom:17px;display:flex;align-items:center;gap:20px;justify-content:space-between;border-radius:5px}
+.score strong{font:500 21px/1.4 var(--serif);letter-spacing:.1em}
+.score em{display:block;color:#f4c391;font:italic 16px Georgia;margin-top:5px}
+audio{display:block;max-width:100%;width:315px;height:42px}
+.foot{padding:31px 0;font-size:14px;color:#c7d1d1;flex-wrap:wrap}
+@media(max-width:830px){
+ section{grid-template-columns:1fr;gap:20px;padding:32px 0}
+ .titles{padding:38px 0}
+ .titles small{font-size:13px;letter-spacing:.03em}
+ .lead{padding:32px 0}
+}
+@media(max-width:660px){
+ body{font-size:15px}
+ .top{padding:15px 0}
+ .caps{font-size:10px;gap:8px;letter-spacing:.09em}
+ .caps:before{width:15px}
+ .intro{display:block}
+ .titles{padding:29px 0 5px}
+ .titles p{font-size:18px;margin-bottom:6px}
+ .titles small{margin-top:7px}
+ .intro svg{width:min(100%,345px);margin:-12px 0 0 auto}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+ nav a{min-height:34px;display:flex;align-items:center}
+ .files{grid-template-columns:1fr;gap:8px}
+ .refs{grid-template-columns:1fr}
+ .score{display:block}
+ audio{margin-top:14px;width:100%}
+ .lead{font-size:18px;padding:25px 0}
+ h2{font-size:25px}
+ section{padding:25px 0 31px}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ tr{display:grid;grid-template-columns:29% 1fr;border-top:1px solid #dfdfd5;padding:11px 0;row-gap:4px}
+ td,td:first-child,td:nth-child(2){width:auto;border:0;padding:0}
+ td:last-child{grid-column:2;font-size:13px}
+ .foot{font-size:13px;gap:10px 20px}
+}
+@media print{
+ header,footer,.score{background:none;color:var(--ink)}
+ .titles p,.titles small,.score em,.foot{color:var(--ink)}
+ .top,.intro svg,nav,audio,.foot a{display:none}
+ .titles,section,.lead{padding:16px 0}
+ section{display:block}
+ h2{margin-bottom:10px}
+ tr,.files,.score{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<header>
+ <div class="wrap">
+  <div class="top"><span class="caps" lang="en">STONY BROOK &nbsp;/&nbsp; NY</span><a href="index.html">← 返回校园漫游</a></div>
+  <div class="intro">
+   <div class="titles">
+    <p lang="en">Courts of Light II</p>
+    <h1>光落庭间 II</h1>
+    <small>石溪大学主校区三维漫游 &nbsp; / &nbsp; 创作与来源</small>
+   </div>
+   <svg viewBox="0 0 450 266" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdda1"/><stop offset="1" stop-color="#cc6041"/></linearGradient>
+     <g id="ring" fill="#1b303a" stroke="#f2cf98" stroke-width="1.4">
+      <path d="M-41 0l21-10h40L41 0v9l-21-8h-40l-21 8z"/>
+      <path d="M-20-10v11m40-11v11" stroke-width=".9"/>
+     </g>
+     <g id="glass" stroke="#d3a97c" stroke-width="1" fill="#253b42">
+      <path d="M0 0h71v46H0zM14 0v46M28 0v46M43 0v46M57 0v46M0 19h71M0 25h71"/>
+     </g>
+     <g id="tree">
+      <path fill="currentColor" d="M-41-17q-17-7-9-20-9-15 8-23-2-13 10-15 1-10 12-9 4-10 15-8 10-8 17 3 14-3 16 13 10-2 14 9 13 5 7 16 12 13 2 19 4 13-10 19-8 17-28 9-6 7-19 6-14 8-19-5-12 4-16-14"/>
+      <path stroke="#1b3039" stroke-width="2" fill="none" d="M0 38L-1-19l-6-34M-1-11l17-19 6-21M-3-26l-19-8-9-14M16-30l18-7M-5-38l9-19"/>
+     </g>
+    </defs>
+    <circle fill="url(#sun)" cx="288" cy="123" r="94"/>
+    <g stroke="#e7d6af" stroke-width=".8" fill="none" opacity=".7">
+     <path d="M48 107h149M89 114h70M322 69h112M305 76h84M334 116h65M42 148h103M71 142h26"/>
+     <path d="M122 57q9-4 15 3 2-7 9-9M162 44q6-3 10 2 3-6 8-6"/>
+    </g>
+    <g transform="translate(237 70)">
+     <path d="M-17-57v158M-9-61v163M9-61v163M17-57v158" stroke="#1a303c" stroke-width="3.6"/>
+     <path d="M-17-57v158M-9-61v163M9-61v163M17-57v158" stroke="#ebdbb9" stroke-width="1"/>
+     <use href="#ring"/><use href="#ring" y="14"/><use href="#ring" y="28"/><use href="#ring" y="42"/>
+     <use href="#ring" y="56"/><use href="#ring" y="70"/><use href="#ring" y="84"/>
+    </g>
+    <path fill="#142934" stroke="#d3a97c" d="M36 267v-65h83v-34h60v6h119v-6h57v34h73v65"/>
+    <use href="#glass" x="42" y="212"/><use href="#glass" x="363" y="212"/>
+    <g fill="#eacf96"><path d="M131 182h34v75h-34zm180 0h32v75h-32z"/><path stroke="#d6a671" stroke-width="8" stroke-dasharray="7 9" d="M185 193h109"/></g>
+    <path stroke="#142934" fill="none" stroke-width="3" d="M148 182v75m179 0v-75M130 199h36m144 0h34M130 214h36m144 0h34M130 229h36m144 0h34M130 244h36m144 0h34"/>
+    <path stroke="#d7583c" fill="none" stroke-width="5" d="M183 261v-42h108v42m-87 0v-52h66v52m-48 0v-52m30 52v-52"/>
+    <path stroke="#d6a671" d="M0 260h450m-306 5h181"/>
+    <use href="#tree" transform="translate(85 231) scale(.76)" color="#b5603f"/>
+    <use href="#tree" transform="translate(42 230) scale(.9)" color="#883e31"/>
+    <use href="#tree" transform="translate(389 225) scale(.99)" color="#b95737"/>
+    <use href="#tree" transform="translate(355 239) scale(.55)" color="#d38745"/>
+   </svg>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <nav aria-label="页内目录">
+  <a href="#data"><b>01</b>地图与高程</a>
+  <a href="#reference"><b>02</b>校园影像</a>
+  <a href="#textures"><b>03</b>材质与光照</a>
+  <a href="#studio"><b>04</b>配乐与制作</a>
+ </nav>
+ <p class="lead">从学术广场喷泉的花岗岩池沿，到王嘉廉中心的七层塔环，这座<strong>非官方三维校园</strong>由地图、激光点云和多时期的公开影像共同勾勒。窗格、树色、灯光和行人经过艺术化处理，画面呈现的是一个想象中的秋日。</p>
+
+ <section id="data">
+  <div><span class="key">01 &nbsp; / &nbsp; SURVEY</span><h2>地图与高程</h2></div>
+  <div>
+   <h3>校园平面与场景数据</h3>
+   <p>建筑轮廓、道路与水岸等地图数据来自 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。下列两个文件中的衍生数据库按 <a href="https://opendatacommons.org/licenses/odbl/1-0/">开放数据库许可协议（ODbL 1.0）</a>提供，可直接下载。</p>
+   <div class="files">
+    <a href="campus.json" download="campus.json"><b>campus.json</b><i aria-hidden="true">↓</i><small>下载结构化数据</small></a>
+    <a href="data.js" download="data.js"><b>data.js</b><i aria-hidden="true">↓</i><small>下载网页数据与底图</small></a>
+   </div>
+   <details>
+    <summary>如何读取这两份数据</summary>
+    <p>JSON 文件包含建筑轮廓与高度、地形网格、水面、树木和路灯等字段。JavaScript 文件将这组数据定义为对象 <code>D</code>，另附地表图与小地图。文件中的局部坐标以米为单位，平面原点位于北纬 40.915°、西经 73.123°，X 向东，Z 向南，Y 向上。</p>
+   </details>
+   <h3>长岛测区 · 2024</h3>
+   <p>高程数据由 <a href="https://gis.ny.gov/elevation">NYS ITS Geospatial Services</a> 与 <a href="https://www.usgs.gov/3d-elevation-program">USGS</a> 提供。场景以<a href="https://elevation.its.ny.gov/arcgis/rest/services/DEM_2024_Long_Island/ImageServer">长岛 1 米数字高程模型（DEM）</a>为地形依据，再用<a href="https://elevation.its.ny.gov/arcgis/rest/services/LAS_Indexes/FeatureServer/1">激光雷达点云（LiDAR）</a>估计屋顶和树冠高度。<a href="https://orthos.its.ny.gov/arcgis/rest/services/wms/Latest/MapServer">纽约州正射影像</a>用于核对建筑走向与铺装位置。</p>
+   <p>项目从 11 个相交图幅中筛出约 5,495 万个测区内回波。草阶、罗斯池塘和运动区按局部地形加密，台阶与水岸为通行和衔接做了调整。树冠顶点可能偏离实际树干，楼顶设备也可能影响估高。模型用于观赏，实地出行请查看<a href="https://www.stonybrook.edu/about/maps-and-directions/">石溪大学官方校园地图</a>。</p>
+  </div>
+ </section>
+
+ <section id="reference">
+  <div><span class="key">02 &nbsp; / &nbsp; ARCHIVE</span><h2>校园影像</h2></div>
+  <div>
+   <p>校方照片与场馆资料帮助辨认喷泉的水弧、草坪阶梯、玻璃中庭和球场看台。校园照片用于核对比例、材质与视线。模型没有把这些照片投到立面上，影片也未混入校园实拍片段。</p>
+   <p>可进入五栋建筑的部分公共空间，包括梅尔维尔图书馆阅览室、斯托勒艺术中心剧场、王嘉廉中心画廊、行政楼展厅和学生活动中心餐厅。未见全貌的连接处、家具及照明按可见线索推断。照片拍摄年份不同，现场布局、开放范围请以校方为准。</p>
+   <ul class="refs">
+    <li><a href="https://www.stonybrook.edu/commcms/studentaffairs/sac/_images/mall.jpg">学术广场与喷泉</a></li>
+    <li><a href="https://www.stonybrook.edu/sasc/_images/Web_Ready-231027_Fall%20Mall_002.JPG">秋天的中央步道</a></li>
+    <li><a href="https://www.stonybrook.edu/pres/_images/fall-panorama.jpg">校园秋景全景照</a></li>
+    <li><a href="https://www.stonybrook.edu/commcms/spd/graduate/_images/spring3.jpg">王嘉廉中心前水池</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Melville_Library.jpg">梅尔维尔图书馆东侧</a></li>
+    <li><a href="https://www.stonybrook.edu/wang/about/our-mission.html">王嘉廉中心与八角塔</a></li>
+    <li><a href="https://www.stonybrook.edu/commcms/brookology/_pdf/SBUnique.pdf">行政楼恐龙展陈</a></li>
+    <li><a href="https://www.stonybrook.edu/arboretum/tree_collection.html">校方植物园树种目录</a></li>
+    <li><a href="https://www.stonybrook.edu/commcms/studentaffairs/for/building_highlights/student_activities_center.php">学生活动中心</a></li>
+    <li><a href="https://www.stallercenter.com/about/history">斯托勒艺术中心</a></li>
+    <li><a href="https://www.stonybrook.edu/commcms/conference-event-services/spaces/venues/lavalle-stadium.php">拉瓦勒体育场</a></li>
+    <li><a href="https://www.math.stonybrook.edu/~tony/birds/stonybrook.html">罗斯池塘的鸟类观察记录</a></li>
+   </ul>
+   <details>
+    <summary>更多建筑外观参考</summary>
+    <p>维基共享资源上的<a href="https://commons.wikimedia.org/wiki/File:Psych_Building_A,_Stony_Brook_University.jpg">心理学 A 楼</a>、<a href="https://commons.wikimedia.org/wiki/File:01052013PsychologyB.jpg">心理学 B 楼</a>、<a href="https://commons.wikimedia.org/wiki/File:Humanities_Building,_Stony_Brook_University.jpg">人文楼</a>、<a href="https://commons.wikimedia.org/wiki/File:Chavez_Hall,_Stony_Brook_University.jpg">Chávez Hall</a> 与 <a href="https://commons.wikimedia.org/wiki/File:Tubman_Hall,_Stony_Brook_University.jpg">Tubman Hall</a> 照片用于核对入口形状、墙面分色与窗组排列。部分门窗尺寸、标识、屋顶设施及遮挡处的构造由可见细节推断。</p>
+   </details>
+  </div>
+ </section>
+
+ <section id="textures">
+  <div><span class="key">03 &nbsp; / &nbsp; MATERIALS</span><h2>材质与光照</h2></div>
+  <div>
+   <p>下表列出网页与 Blender 工程使用或对照过的部分素材。它们来自 <a href="https://polyhaven.com/license">Poly Haven 开放素材</a>，均采用 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>。材质按模型尺度重新铺设，颜色与反射随场景光线变化。</p>
+   <table aria-label="部分开放素材与作者">
+    <thead><tr><th scope="col">使用位置</th><th scope="col">素材原页</th><th scope="col">创作者</th></tr></thead>
+    <tbody>
+     <tr><td>新版天空与环境光</td><td><a href="https://polyhaven.com/a/qwantani_late_afternoon_puresky">Qwantani Late Afternoon (Pure Sky)</a></td><td>Greg Zaal 摄影、Jarod Guest 后期</td></tr>
+     <tr><td>网页基础环境</td><td><a href="https://polyhaven.com/a/autumn_park">Autumn Park</a></td><td>Sergej Majboroda</td></tr>
+     <tr><td>早期环境光参考</td><td><a href="https://polyhaven.com/a/autumn_hill_view">Autumn Hill View</a></td><td>Grzegorz Wronkowski</td></tr>
+     <tr><td>砖墙</td><td><a href="https://polyhaven.com/a/red_brick_03">Red Brick 03</a></td><td>Rob Tuytel</td></tr>
+     <tr><td>混凝土墙</td><td><a href="https://polyhaven.com/a/concrete_wall_004">Concrete Wall 004</a></td><td>Charlotte Baglioni、Dario Barresi</td></tr>
+     <tr><td>屋面</td><td><a href="https://polyhaven.com/a/bitumen">Bitumen</a></td><td>Rob Tuytel</td></tr>
+     <tr><td>树干</td><td><a href="https://polyhaven.com/a/jolcham_oak_bark_01">Jolcham Oak Bark 01</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>草坪</td><td><a href="https://polyhaven.com/a/leafy_grass">Leafy Grass</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>人行道</td><td><a href="https://polyhaven.com/a/concrete_pavement_02">Concrete Pavement 02</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>石材池沿</td><td><a href="https://polyhaven.com/a/granite_tile_03">Granite Tile 03</a></td><td>Charlotte Baglioni</td></tr>
+     <tr><td>广场铺面</td><td><a href="https://polyhaven.com/a/concrete_floor_03">Concrete Floor 03</a></td><td>Rob Tuytel、Matterfield</td></tr>
+     <tr><td>车行道</td><td><a href="https://polyhaven.com/a/asphalt_02">Asphalt 02</a></td><td>Rob Tuytel</td></tr>
+    </tbody>
+   </table>
+   <h3>树木、人物和水鸟</h3>
+   <p>树形参考 Rico Cilliers 与 Rob Tuytel 的 <a href="https://polyhaven.com/a/tree_small_02">Small Tree 02</a>、<a href="https://polyhaven.com/a/jacaranda_tree">Jacaranda Tree</a>、<a href="https://polyhaven.com/a/island_tree_01">Island Tree 01</a> 和 <a href="https://polyhaven.com/a/fir_tree_01">Fir Tree 01</a>。树皮还采用 Rob Tuytel、Charlotte Baglioni 和 Dimitrios Savva 的扫描。叶脉与轮廓取材自 <a href="https://www.cgbookcase.com/textures">cgbookcase 的 CC0 叶片纹理</a>。每棵树的色相和树种外观属于艺术设定。</p>
+   <p>虚构行人采用 <a href="https://static.makehumancommunity.org/assets/assetpacks.html">MakeHuman Community 资源包</a>中的 <a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md">CC0 资产</a>。湖上的<a href="https://mint.gg/free-3d-models/mallard-duck">绿头鸭</a>与<a href="https://mint.gg/free-3d-models/canada-goose">加拿大雁</a>以 Mint 的 CC0 模型为基础，按池面重做姿态、游线和尾波。</p>
+   <p>上述授权适用于各项原素材。校园照片、地图数据、程序和本片分别遵循各自的权利与许可。本项目与石溪大学无官方隶属关系。</p>
+  </div>
+ </section>
+
+ <section id="studio">
+  <div><span class="key">04 &nbsp; / &nbsp; STUDIO</span><h2>配乐与制作</h2></div>
+  <div>
+   <div class="score">
+    <div><strong>光落庭间 II</strong><em lang="en">Courts of Light II</em></div>
+    <audio controls preload="none" src="score.mp3" aria-label="试听 70 秒网页循环版"><a href="score.mp3">试听网页配乐</a></audio>
+   </div>
+   <p>这里可试听配乐《光落庭间 II》的 70 秒网页循环版。影片用 90 秒完整混音，原创旋律与配器由 AI 辅助创作。钢琴、木管和弦乐采用 <a href="https://github.com/sgossner/VCSL">VCSL</a> 和 <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a> 的 CC0 单音采样。录音与制作人员包括 Sam Gossner、Simon Dalzell 和 Elan Hickler。</p>
+   <p>异地环境录音和拟音包括 Thimras 的<a href="https://opengameart.org/content/park-ambiences">公园声景</a>、Voltiment555 的<a href="https://opengameart.org/content/book-flip-sounds">翻页声</a>与 rubberduck 的<a href="https://opengameart.org/content/40-cc0-water-splash-slime-sfx">水声</a>，均按 CC0 取用。脚步等声音由程序合成。影片没有在校园现场收音。</p>
+   <h3>场景与渲染</h3>
+   <p>影片《光落庭间》横版 1920 × 1080，竖版 1080 × 1920，两版均为每秒 24 帧。制作过程包含实际软件操作、Blender Cycles 原生动画序列、静帧推镜和 WebGL 运镜。摄影写实是创作方向，未进行照片级盲测。</p>
+   <p>网页使用 <a href="https://threejs.org/">Three.js</a> 实时渲染。© 2010–2023 three.js authors，详见随附的 <a href="THREE-LICENSE.txt">MIT 许可全文</a>。</p>
+   <p>组织独立楼宇与共享地表时参考了 <a href="https://github.com/ZijiaZhang/ubc-blender">ZijiaZhang 的 UBC Blender 项目</a>，区分湿石、玻璃和干混凝土的反射时受到 <a href="https://developers.openai.com/showcase/afterlight">OpenAI Afterlight</a> 的启发。</p>
+  </div>
+ </section>
+</main>
+<footer>
+ <div class="wrap foot"><a href="index.html">← 返回校园漫游</a><span>本页可离线阅读，外部资料链接需联网。</span><a href="#top">回到页首 ↑</a></div>
+</footer>
+</body>
+</html>
