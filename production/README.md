@@ -1,0 +1,9 @@
+# Browser and studio builds
+
+Run at the repository root. The checked-in site under `docs/` is ready to serve over HTTPS or localhost. No external API or login is needed. The room and its local check-in are available at `/#isc` relative to the tour root.
+
+* Use Node.js, Playwright and Chrome for `node production/check.cjs ../test-output`. Add the published base URL as a second argument for live checks. Set environment variable `TEST_ALL=1` for all 46 views and `TEST_HD=1` to include the large archive and its room link. Set `EXPORT=1` for local export of the unbatched GLB.
+* Run `blender -b --factory-startup --python-exit-code 1 -P production/studio.py -- --proof ../proof.png` in Blender 4.5 to build and reopen the packed scene, then make the poster still. The real-time room uses merged materials and soft contact shadows. The studio uses separate meshes, area lights and Cycles.
+* Generate QR artwork with `python production/codes.py`, then `node production/posters.cjs ../proof.png` and `python production/codes.py --verify`. Python dependencies are qrcode, Pillow and zxing-cpp. The posters are 1800 by 2400 pixels, with a 3:4 aspect ratio. Keep the white margin around the code when printing.
+* The fast edition uses pre-rendered views from the bilingual offline edition. To refresh them run `node production/cubemaps.cjs Restored/English/site/index.html` after building the offline edition. Then run `python production/build-walk.py` to restore the spawn points and generate the outdoor script. The terrain texture is a WebP derivative of the original campus atlas. The courtyard image comes from the Melville view. The existing HD loader is published as `docs/hd.html`.
+* The pin board uses generalized Natural Earth land outlines. Its approximate markers illustrate the room. No student images, visitor database, GPS or third-party QR service are required.

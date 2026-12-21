@@ -1,145 +1,34 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Courts of Light · Stony Brook 3D</title><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="trail.css"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="locale.css"><link rel="icon" href="data:,"><meta name="description" content="Explore Stony Brook University’s West Campus in an independent, interactive 3D reconstruction by Qianyi Liu."><meta property="og:title" content="Courts of Light · Stony Brook 3D"><meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/cover.jpg"></head><body style="margin:0;background:#101e27;color:white"><canvas id="view" style="width:100vw;height:100dvh;display:block"></canvas>
-<main id="hud"><div id="splash"><span>STONY BROOK &nbsp; / &nbsp; NEW YORK</span><strong>光落庭间</strong><progress max="8" value="0" aria-label="载入进度"></progress><small id="status" aria-live="polite">载入地形与建筑数据</small></div><button id="langStart"></button></main><script>// Language changes stay in this WebGL session. URL preference overrides the saved choice.
-const campusLanguage=(()=>{
- const names={
- '载入进度':'Loading progress','光落庭间':'Courts of Light','载入地形与建筑数据':'Loading terrain and buildings',
- '石溪大学主校区 · 非官方三维漫游':'West Campus · Independent 3D tour',
- '画面与声音':'View and sound','切换时段 · L':'Change lighting · L','夕照':'Sunset','蓝调':'Dusk','日光':'Day',
- '原创配乐 · 光落庭间':'Original score · Courts of Light II','配乐 关':'Music off','配乐 开':'Music on','音频不可用':'No audio',
- '操作说明':'Tour controls','操作':'Help','全屏':'Full screen','关闭':'Close','探索校园':'Explore West Campus',
- '选择地点':'Choose a place','关闭地点列表':'Close places','去哪里 ⌃':'Places ⌃','上一个':'Previous view','下一个':'Next view',
- '进入步行':'Walk','切到飞行':'Fly','上岸步行':'Walk ashore','▶ 导览':'▶ Tour','Ⅱ 停止':'Ⅱ Stop',
- '校园鸟瞰图，点击可前往该区域':'Campus map. Select a location to view it from above.','来源':'Credits','显示界面':'Show controls',
- '自由探索':'Free camera','到室外 ↗':'Go outside ↗','进楼看看 ↗':'Go inside ↗','跟拍水鸟 ↗':'Follow birds ↗','回到岸上':'Pond bank',
- '室内漫游 ↗':'Interiors ↗','水景特写 ↗':'Water views ↗','校园':'Campus','室内':'Indoors','水景':'Water',
- '在「去哪里」选择室内、校园或水景。进入室内后可沿走廊和楼梯走动。选择池塘水鸟会贴近水面跟拍，拖动画面能改变跟拍角度。':'Open Places to visit a building, explore campus or follow waterbirds on Roth Pond. Indoors, walk along corridors and up the stairs.',
- '拖动旋转视线，滚轮或双指缩放。使用 WASD、箭头键或触屏方向键移动，按 Shift 加速。飞行时 Q / E 控制高度。点小地图可俯瞰校园。':'Drag to look around. Scroll or pinch to zoom. Move with WASD, the arrow keys or the touch pad. Hold Shift to speed up. Use Q and E to change altitude in flight. Tap the map for an aerial view.',
- '双击画面回到当前机位。按 H 隐藏界面，空格切换导览，F 切换步行，L 更改光线。打卡面板内可保存当前视角的明信片。':'Double-click to reset the camera. Press H to hide controls, Space for a tour, F to walk, L for lighting and M for places. Open Trail to save a postcard.',
- '室内仅覆盖部分公共空间。高程、地图和公开影像的年代不同，局部为艺术推演。请勿用于现实导航。':'Interiors cover selected public areas. Source dates vary and some details are estimated. For virtual exploration only.',
- '走近喷泉，看看水弧与落叶。':'Walk up to the fountain among the autumn leaves.',
- '从南广场步入图书馆长廊。':'Enter the library gallery from the south plaza.',
- '沿草坪阶梯走向艺术中心。':'Take the lawn steps toward the arts center.',
- '走近红色门廊，抬头看八角塔。':'Look up at the tower from the red gateway.',
- '到池边找一找加拿大雁。':'Look for Canada geese along the shore.',
- '秋日五站':'Five stops in fall','关闭打卡面板':'Close the trail',
- '选一站，向前走进目标 8 米内即可盖章。':'Pick a stop. Walk to within 8 m to earn a stamp.',
- '保存当前视角的明信片 ↗':'Save this view as a postcard ↗','明信片生成失败，请重试':'Please try saving your postcard again.',
- '五站集齐 · 在打卡面板保存纪念明信片':'All five stops visited. Save a postcard in Trail.',
- '铺设地形与道路':'Shaping the terrain and roads','搭建地标、剧院与阅览室':'Building the theater and reading rooms',
- '载入乔木与湖岸植被':'Planting the campus and pond edges','绑定人物与水鸟动作':'Animating people and waterbirds',
- '加载石材、砖墙与玻璃':'Applying stone, brick and glass','计算天光与立面反射':'Lighting the campus',
- '绘制第一帧':'Rendering the first view','进入石溪大学':'Entering West Campus','展开校园模型与材质':'Unpacking geometry and materials',
- '重新载入':'Reload','场景加载失败':'Scene could not load','文件不完整':'Incomplete file',
- '请使用新版 Chrome、Edge、Safari 或 Firefox 打开网页':'Please use a current version of Chrome, Edge, Safari or Firefox.'
- };
- const config=new URL(location.href);let pref=config.searchParams.get('lang');
- if(!pref)try{pref=localStorage.getItem('sbu-tour-language')}catch{}
- let en=!['zh','zh-CN'].includes(pref);
- const t=s=>en?names[s.replace(/\s+/g,' ').trim()]||s:s;
- const choose=(english,zh)=>en?english:zh;
- function apply(){
-   document.documentElement.lang=en?'en':'zh-CN';
-   document.title=choose('Courts of Light · Stony Brook 3D','光落庭间 · 石溪大学三维漫游');
- }
- function button(btn,draw){
-   const paint=()=>{
-     btn.textContent=choose('中文','EN');btn.lang=choose('zh-CN','en');
-     btn.setAttribute('aria-label',choose('Switch to Chinese','切换到英文'));btn.title=btn.getAttribute('aria-label');
-   };
-   paint();
-   btn.onclick=()=>{
-    en=!en;apply();paint();
-    try{localStorage.setItem('sbu-tour-language',en?'en':'zh')}catch{}
-    const u=new URL(location.href);u.searchParams.set('lang',en?'en':'zh');
-    try{history.replaceState(null,'',u.href)}catch{}
-    draw();
-   };
- }
- function staticLabels(root,selector){
-   const setters=[];
-   for(const e of root.querySelectorAll(selector)){
-    for(const key of ['aria-label','title'])if(e.hasAttribute(key)){
-     const value=e.getAttribute(key);setters.push(()=>e.setAttribute(key,t(value)))
-    }
-    for(const node of e.childNodes)if(node.nodeType===3){
-     const s=node.data;if(names[s.replace(/\s+/g,' ').trim()])setters.push(()=>node.data=t(s))
-    }
-   }
-   const draw=()=>setters.forEach(f=>f());draw();return draw
- }
- apply();
- return {t,choose,button,staticLabels,get en(){return en}};
-})();
-
-
-{
- const refresh=campusLanguage.staticLabels(document,'#splash strong,#status,#splash progress');
- campusLanguage.button(document.querySelector('#langStart'),()=>{
-  refresh();const message=document.querySelector('#status');
-  if(message.dataset.step)message.textContent=campusLanguage.t(message.dataset.step).replace(/^(Loading campus|下载校园模型)/,campusLanguage.choose('Loading campus','下载校园模型'));
- });
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Courts of Light · Stony Brook 3D</title>
+<meta name="description" content="A walk around Stony Brook’s West Campus, from Melville Library to Roth Pond. Independent work by Qianyi Liu.">
+<meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/cover.jpg">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="tour/tour.css">
+<link rel="preload" href="tour/places.json" as="fetch" crossorigin>
+<script>
+const initialView=location.hash.slice(1);
+for(const [file,as] of ['isc','s-1450','international-student-center'].includes(initialView)?
+ [['land.js','script'],['room.js','script'],['court.webp','image']]:
+ (!initialView||initialView==='west-campus'?[['views/west-campus.webp','image']]:[])){
+ const link=document.createElement('link');link.rel='preload';link.as=as;link.href='tour/'+file;document.head.append(link)
 }
 </script>
-<script>(async()=>{
- const msg=document.querySelector('#status'),bar=document.querySelector('#splash progress');
- const {choose,t}=campusLanguage;
- function announce(text){msg.dataset.step=text;msg.textContent=t(text)}
- try{
-   if(!window.DecompressionStream||!window.crypto.subtle)throw Error(t('请使用新版 Chrome、Edge、Safari 或 Firefox 打开网页'));
-   const entries=[["chunks/df24220afea3b50a386e.bin", 6291456, "df24220afea3b50a386eb85fe89275ad0f283dbd7ec8652d809375ebf34dff06"], ["chunks/418e1e5a81fb5d0aba45.bin", 6291456, "418e1e5a81fb5d0aba45b0f06ac9a73cc4e48ded2cb7a9372e6453734a9e5b03"], ["chunks/faf6d6810d0962f8f61e.bin", 6291456, "faf6d6810d0962f8f61eb59843d3c5f5255007a36c1b9ced0aaeba7a1b2e0395"], ["chunks/7e92d6db2ec942ad88eb.bin", 6291456, "7e92d6db2ec942ad88ebc5bdacfb7d44f3a360b5252a480dd5e048139524356f"], ["chunks/eaeca4c94d4162648530.bin", 6291456, "eaeca4c94d41626485304bbcad0c114128ec24f0e6d84b0ced071e81c86bbd97"], ["chunks/a040600a80767349297d.bin", 6291456, "a040600a80767349297d77ea5acaae5626743e4200400f54f8d5a618e31160c7"], ["chunks/4edc09b37aa28c21b7bc.bin", 6291456, "4edc09b37aa28c21b7bccce1b3d94513b857d663f87b0fc9caaa0364b43ac935"], ["chunks/3e92cf633dc31270f0c0.bin", 6291456, "3e92cf633dc31270f0c0434333aff15398a0ef12db9df39b7b2f47bd4b5a2bc3"], ["chunks/b8fe00eab4009867ce89.bin", 6291456, "b8fe00eab4009867ce89677594027916e22e195205698593dcde9de7c46d85a3"], ["chunks/85f95ac9444668616228.bin", 6291456, "85f95ac9444668616228c9312225c64a7819577a8959cb49365d8a50d54fb941"], ["chunks/cbe5fae6b0e625502daa.bin", 6291456, "cbe5fae6b0e625502daa6efa7e3eacc365aa202b552b426c5ec77c93845f6ec8"], ["chunks/9dcd2f1064ab72fca8a3.bin", 6291456, "9dcd2f1064ab72fca8a3161198352714b39d5d05cf162b34adf4de1c1152a8fe"], ["chunks/b24df5b8348f23d330bc.bin", 6291456, "b24df5b8348f23d330bcddf814f555b92bb2c056fe4e67972bf5ef7897f0b208"], ["chunks/90405c5fbb138f97401f.bin", 6291456, "90405c5fbb138f97401f6caef0854369fcd7e02690c57acb692bba9fbe3a8a67"], ["chunks/bafbbd4057e04f80bd16.bin", 6291456, "bafbbd4057e04f80bd16a6b08ca91ec761e7cdd04acb66af529e91310c46ae62"], ["chunks/caa973191547b679d510.bin", 6291456, "caa973191547b679d510c57481e96080e1812c8333d8fe2a9828727c1a7c2568"], ["chunks/8d279f02b542e433e6df.bin", 6291456, "8d279f02b542e433e6df7853d31fdc30f17adbadcdd79e4471846b81f085a7d4"], ["chunks/3d4a583b32c991c8dda7.bin", 6291456, "3d4a583b32c991c8dda70066d68d9e93d5dfffbf86b4667b1018a1ecb98544df"], ["chunks/21ff95c38f5a921d43d0.bin", 6291456, "21ff95c38f5a921d43d0f5c66ff7b0ce682609e7709a69e0deb20882d7c09d67"], ["chunks/5d0dacbcea4d9547b9b8.bin", 6291456, "5d0dacbcea4d9547b9b8383a30f1dc2446afdb6b4dabb4cddb0fce0e505c1d8c"], ["chunks/4516f53cbc5d9f8173e6.bin", 6291456, "4516f53cbc5d9f8173e6e198b66520921ce4c081b21a7f2ad49b094b3f80b482"], ["chunks/1847a93f6c3621323183.bin", 6291456, "1847a93f6c36213231839030e05d163ce8c6b55dbc3230391b4e261a8f423a47"], ["chunks/6d3e65346a53c5d6cc7b.bin", 3506402, "6d3e65346a53c5d6cc7bc6db0c4ed6b5f0dff921e7e9077f846eb6c9f72aa815"]], sizes=new Array(entries.length).fill(0);
-   const total=entries.reduce((n,[p,len])=>n+len,0);
-   function update(){
-     const n=sizes.reduce((a,b)=>a+b,0);
-     bar.value=n/total*6;
-     announce(choose('Loading campus  ','下载校园模型  ')+(n/1000000).toFixed(1)+' / '+Math.ceil(total/1000000)+' MB');
-   }
-   async function get(i){
-     const [file,len,sha]=entries[i];
-     for(let retry=0;retry<3;retry++){
-       const abort=new AbortController();
-       let timer;
-       function extend(){clearTimeout(timer);timer=setTimeout(()=>abort.abort(),45000)}
-       try{
-         extend();sizes[i]=0;
-         const r=await fetch(file,{signal:abort.signal,cache:retry?'reload':'default'});
-         if(!r.ok)throw Error('HTTP '+r.status);
-         const reader=r.body.getReader(),parts=[];
-         while(true){
-           const {value,done}=await reader.read();if(done)break;
-           extend();parts.push(value);sizes[i]+=value.byteLength;update()
-         }
-         const data=await new Blob(parts).arrayBuffer();
-         const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
-         if(actual!==sha||data.byteLength!==len)throw Error(t('文件不完整'));
-         return data
-       }catch(e){
-         if(retry===2)throw Error(choose('Download interrupted. Retry. ','校园资源加载中断，请刷新重试。')+e.message);
-         await new Promise(ok=>setTimeout(ok,900*(retry+1)));
-       }finally{clearTimeout(timer)}
-     }
-   }
-   const buffers=[];let next=0;
-   async function worker(){while(next<entries.length){let i=next++;buffers[i]=await get(i)}}
-   await Promise.all(Array.from({length:4},worker));
-   announce('展开校园模型与材质');bar.value=6.4;
-   const stream=new Blob(buffers).stream().pipeThrough(new DecompressionStream('gzip'));buffers.length=0;
-   const source=await new Response(stream,{headers:{'Content-Type':'text/javascript'}}).blob();
-   for(const [start,end] of [[0, 669884], [669884, 21430357], [21430357, 21437565], [21437565, 21452978], [21452978, 21457303], [21457303, 21463282], [21463282, 26540906], [26540906, 26547599], [26547599, 26553139], [26553139, 26626339], [26626339, 26656894], [26656894, 27224674], [27224674, 27314849], [27314849, 27676376], [27676376, 27741405], [27741405, 28875273], [28875273, 28877775], [28877775, 28902017], [28902017, 29930224], [29930224, 29937579], [29937579, 29971993], [29971993, 29976486], [29976486, 29985124], [29985124, 29989692], [29989692, 29993125], [29993125, 30002918], [30002918, 31552307], [31552307, 32244372], [32244372, 32332260], [32332260, 34640176], [34640176, 34735050], [34735050, 34745945], [34745945, 34756908], [34756908, 34761666], [34761666, 34776443], [34776443, 34792365], [34792365, 34803654], [34803654, 34973996], [34973996, 39155357], [39155357, 46520321], [46520321, 52429512], [52429512, 52434227], [52434227, 52455435], [52455435, 52472242], [52472242, 52478394], [52478394, 52525009], [52525009, 52527410], [52527410, 52542287], [52542287, 52571074], [52571074, 52574046], [52574046, 52585898], [52585898, 52599678], [52599678, 52705027], [52705027, 52708781], [52708781, 90638246], [90638246, 90767678], [90767678, 90835065], [90835065, 90855883], [90855883, 116109536], [116109536, 116175014], [116175014, 127170909], [127170909, 192021438], [192021438, 196043741], [196043741, 197268348], [197268348, 197277212], [197277212, 197286099], [197286099, 208146165], [208146165, 208160534], [208160534, 208167988], [208167988, 208175460], [208175460, 208181812], [208181812, 208188001], [208188001, 208208791]]){
-   const url=URL.createObjectURL(source.slice(start,end,'text/javascript'));
-   try{
-    await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(Error(t('场景加载失败')));document.head.appendChild(s)})
-   }finally{URL.revokeObjectURL(url)}
-   }
-   const descriptor=Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,'value');
-   Object.defineProperty(bar,'value',{set(v){descriptor.set.call(this,6.5+1.5*v/8)},get(){return descriptor.get.call(this)}});
-   await init()
- }catch(e){
-   console.error(e);
-   const pane=document.getElementById('splash');
-   if(pane){
-     const reload=document.createElement('a');reload.href=location.href;reload.onclick=()=>{location.reload();return false};
-     reload.style.pointerEvents='auto';reload.textContent=t('重新载入');pane.appendChild(reload);
-     announce(choose('Check your connection and enable WebGL 2. ','无法进入漫游。请检查网络并启用 WebGL 2。')+e.message);
-   }
- }
-})();</script></body></html>
+<script defer src="tour/three.min.js"></script><script defer src="tour/app.js"></script>
+</head><body>
+<canvas id="stage" aria-label="Interactive campus" tabindex="0"></canvas>
+<div id="shade"></div>
+<header><div id="word"><small>STONY BROOK &nbsp; / &nbsp; NY</small><strong id="brand">Courts of Light</strong></div>
+<div class="cluster"><button id="language">中文</button><button id="help" aria-label="Help">?</button><button id="clean" aria-label="Hide controls">⛶</button></div></header>
+<button id="show" hidden aria-label="Show controls">☰</button>
+<div id="loading" role="status">Loading…</div>
+<button id="visit" hidden></button>
+<div id="dock" hidden>
+<div id="info"><small id="type"></small><h1></h1><div id="hint"></div></div>
+<nav><button id="places"></button><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button><button id="act"></button><button id="card"></button></nav>
+</div>
+<div id="pad" hidden><div></div></div>
+<footer><a id="credits" href="credits.html">Credits</a> &nbsp; / &nbsp; © OpenStreetMap contributors &nbsp; / &nbsp; NYS ITS · USGS</footer>
+<dialog id="sheet"><div class="row"><small>COURTS OF LIGHT</small><button id="close" aria-label="Close">×</button></div><section></section></dialog>
+<noscript>Enable JavaScript to explore West Campus.</noscript>
+</body></html>

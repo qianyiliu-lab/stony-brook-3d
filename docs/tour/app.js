@@ -1,0 +1,263 @@
+'use strict';
+const $=id=>document.getElementById(id),T=window.THREE,c=$('stage'),modal=$('sheet'),sheet=modal.querySelector('section'),mobile=matchMedia('(pointer:coarse)').matches;
+const read=k=>{try{return localStorage.getItem(k)}catch{}},write=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+let zh=(new URLSearchParams(location.search).get('lang')||read('sbu-tour-language')||'en').startsWith('zh');
+const tr=(a,b)=>zh?b:a, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const spots=[
+ ['S-1450','国际学生中心',[-2.6,1.44,-1.23],[1.65,1.36,-3.83]],
+ ['Lounge','休闲区',[-1.92,1.41,-4.55],[3.5,1.46,-1.9]],
+ ['Study counter','窗边自习区',[-1.8,1.53,-3.15],[1.18,1.13,-5.96]],
+ ['World map','世界地图墙',[1.38,1.58,3.35],[3.6,1.58,3.35]],
+ ['Reading corner','阅读角',[2.4,1.55,5.91],[0,1.17,3.26]],
+ ['Entrance','入口',[.12,1.54,-1.37],[-3.7,1.58,-2.73]]
+];
+const isc={id:'isc',en:'International Student Center',name:'国际学生中心',zone:'library'};
+let catalogue,renderer,scene,cam,room,sky,tex,current=null,idx=0,serial=0,spot=0,yaw=0,pitch=0,fov=65,raf=0,prevTime=0,roomScene,skyScene;
+const keys=new Set(),pointers=new Map(),pad=[0,0];
+let memory;
+try{let q=JSON.parse(read('sbu-isc-pin'));if(q&&q.date&&!Object.hasOwn(q,"u"))memory=q;else if(q&&q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)memory=q}catch{}
+const hd=id=>'hd.html?lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+let outside,walkLoad;
+const walking=()=>!!outside&&scene===outside.scene;
+async function walk(){
+ const ticket=++serial;
+ const exits={library:'melville',theatre:'staller',wang:'wang-center',sac:'sac',admin:'administration'};
+ const at=catalogue.find(v=>v.id===exits[current.zone])||current;
+ $('loading').hidden=false;$('loading').textContent=tr('Opening campus paths…','正在载入步行场景…');
+ try{
+   walkLoad||=Promise.all([loadScript('walk.js'),fetch('campus.json').then(r=>r.json()),new T.TextureLoader().loadAsync('tour/ground.webp')]);
+   const [,data,ground]=await walkLoad;
+   if(ticket!==serial)return;
+   outside||=exterior(data,ground);
+   let [x,z]=at.spawn||catalogue[2].spawn;
+   if(!outside.valid(x,z)){
+     outer:for(let r=1;r<55;r+=1)for(let a=0;a<6.29;a+=.35){
+       let X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;
+       if(outside.valid(X,Z)){x=X;z=Z;break outer}
+     }
+   }
+   current=at;idx=catalogue.indexOf(at);scene=outside.scene;fit();cam.far=490;cam.near=.15;cam.position.set(x,outside.g(x,z)+1.64,z);
+   yaw=Math.atan2(at.aim[0]-x,z-at.aim[2]);pitch=.025;fov=innerHeight>innerWidth?83:66;
+   outside.update(x,z);labels();render();$('loading').hidden=true;
+ }catch(e){walkLoad=null;fail(e)}
+}
+function chooseWalk(){
+ dialog('<h2>'+tr('Choose your walk','选择步行模式')+'</h2><p>'+tr('Walk the outdoor paths with lighter terrain and buildings, or load the full campus for detailed interiors, animated wildlife and lighting.','轻量版可漫步室外，地形与建筑经过简化。高清版含更多室内空间、动态水鸟和光照。')+'</p><button id="fast" class="primary">'+tr('Outdoor walk · ≤ 5.5 MB','轻量室外步行 · ≤ 5.5 MB')+'</button><br><br><button id="fullWalk">'+tr('Full 3D · 142 MB','高清三维漫游 · 142 MB')+'</button>');
+ $('fast').onclick=()=>{modal.close();walk()};$('fullWalk').onclick=()=>location.assign(hd(current.id))
+}
+function labels(){
+ document.documentElement.lang=zh?'zh-CN':'en';
+ $('language').textContent=tr('中文','EN');$('brand').textContent=tr('Courts of Light','光落庭间');
+ $('credits').textContent=tr('Credits','来源');$('credits').href=tr('credits.html','credits-zh.html');
+ if(!current)return;
+ const inside=current===isc;
+ document.body.classList.toggle('room',inside||walking());
+ $('dock').hidden=false;
+ $('visit').hidden=false;$('visit').textContent=inside?tr('← Melville Library','← 返回梅尔维尔图书馆'):tr('Visit the International Student Center  ↗','国际学生中心打卡  ↗');
+ $('places').textContent=tr('Places','地点');$('act').textContent=inside?(memory?tr('✓ Checked in','✓ 已打卡'):tr('Check in','去打卡')):walking()?tr('360° view','返回全景'):tr('Walk in 3D','三维步行');
+ $('card').textContent=tr('Postcard','明信片');
+ $('pad').hidden=!(inside||walking());
+ $('type').textContent=inside?tr('Melville Library   /   1F   /   S-1450','梅尔维尔图书馆  /  一层  /  S-1450'):tr('West Campus   /   360°','西校区   /   360°')+'    '+(idx+1)+' / '+catalogue.length;
+ document.querySelector('h1').textContent=zh?current.name:current.en;
+ $('hint').textContent=inside?(spot?spots[spot][+zh]+'   ·   ':'')+(spot===3?tr('Tap the map to pin your hometown','点击地图标记家乡'):tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动')):tr('Drag to look around · Use the arrows to travel','拖动环顾 · 点左右箭头换景');
+ if(walking()){
+  $('type').textContent=tr('Outdoor walk   /   West Campus','室外步行   /   西校区');
+  $('hint').textContent=tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动');
+ }
+ document.title=(zh?current.name:current.en)+' · '+$('brand').textContent;
+}
+function fit(){
+ const a=innerWidth/innerHeight;
+ let ratio=Math.min(mobile?(walking()?1.13:1.45):1.7,devicePixelRatio,Math.sqrt((mobile?930000:2480000)/(innerWidth*innerHeight)));
+ if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+ if(c.width!==Math.floor(innerWidth*renderer.getPixelRatio())||c.height!==Math.floor(innerHeight*renderer.getPixelRatio()))renderer.setSize(innerWidth,innerHeight,false);cam.aspect=a;invalidate()
+}
+function invalidate(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+function render(){
+ cam.rotation.order='YXZ';cam.rotation.set(pitch,-yaw,0);cam.fov=fov;cam.updateProjectionMatrix();
+ renderer.render(scene,cam)
+}
+function frame(now){
+ raf=0;if(!scene||document.hidden)return;
+ const dt=Math.min(.05,(now-prevTime)*.001);prevTime=now;
+ if(!modal.open){
+  let dx=+keys.has('d')-keys.has('a')+pad[0],dz=+keys.has('w')-keys.has('s')-pad[1];
+  yaw+=dt*1.31*(keys.has('arrowright')-keys.has('arrowleft'));pitch=clamp(pitch+dt*(keys.has('arrowup')-keys.has('arrowdown')),-1.52,1.52);
+  if(walking()&&(dx||dz)){
+   let step=dt*4.6/Math.max(1,Math.hypot(dx,dz)),p=cam.position;
+   let x=p.x+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*step,z=p.z+(dx*Math.sin(yaw)-dz*Math.cos(yaw))*step;
+   if(outside.valid(x,p.z))p.x=x;if(outside.valid(p.x,z))p.z=z;
+   p.y=outside.g(p.x,p.z)+1.64;outside.update(p.x,p.z)
+  }
+  if(current===isc&&(dx||dz)){
+    let step=dt*1.93/Math.max(1,Math.hypot(dx,dz)),p=cam.position;
+    const valid=(x,z)=>Math.abs(x)<3.46&&z<6.49&&z> -6.18&&!room.solids.some(([l,r,b,t])=>x>l-.177&&x<r+.177&&z>b-.177&&z<t+.177);
+    let x=p.x+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*step,z=p.z+(dx*Math.sin(yaw)-dz*Math.cos(yaw))*step;
+    if(valid(x,p.z))p.x=x;if(valid(p.x,z))p.z=z;
+  }
+  if(keys.size||pad[0]||pad[1])invalidate()
+ }
+ render()
+}
+function goSpot(i){
+ spot=(i+spots.length)%spots.length;const [, ,p,q]=spots[spot];
+ cam.position.set(...(spot===3&&innerWidth<innerHeight?[-.43,1.65,2.95]:p));const d=new T.Vector3(...q).sub(cam.position).normalize();
+ yaw=Math.atan2(d.x,-d.z);pitch=Math.asin(d.y);fov=innerWidth<innerHeight?83:68;labels();invalidate()
+}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src='tour/'+src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let scripts;
+function skybox(){
+ skyScene=new T.Scene();
+ const up=new T.Vector3(0,1,0);
+ sky=new T.MeshBasicMaterial({side:T.DoubleSide});
+ [[0,0,-1],[1,0,0],[0,0,1],[-1,0,0],[0,1,0],[0,-1,0]].forEach((d,i)=>{
+   const g=new T.PlaneGeometry(2.0001,2.0001),uv=g.attributes.uv;
+   for(let k=0;k<4;k++)uv.setXY(k,(uv.getX(k)*.999+.0005+i%3)/3,(uv.getY(k)*.999+.0005+1-Math.floor(i/3))/2);
+   const face=new T.Mesh(g,sky);face.position.set(...d);face.up.copy(i<4?up:new T.Vector3(0,0,i===4?1:-1));face.lookAt(0,0,0);
+   skyScene.add(face)
+ })
+}
+async function openPlace(id){
+ const ticket=++serial;
+ const dest=['isc','international-student-center','s-1450'].includes(id)?isc:catalogue.find(q=>q.id===id)||catalogue[0];
+ $('loading').hidden=false;$('loading').textContent=tr('Opening ','正在进入 ')+(zh?dest.name:dest.en)+'…';
+ resetInput();
+ try{
+  if(dest===isc){
+   scripts||=Promise.all([loadScript('land.js'),loadScript('room.js')]);await scripts;
+   if(ticket!==serial)return;
+   if(!room){
+    roomScene=new T.Scene();roomScene.background=new T.Color(0xe6e5db);
+    room=studentCenter(roomScene,invalidate);if(memory?.u!=null)room.pin(memory.u,memory.v)
+   }
+   current=isc;scene=roomScene;goSpot(0);
+   if(tex){tex.dispose();tex=null;sky.map=null}
+  }else{
+   const newtex=await new T.TextureLoader().loadAsync('tour/views/'+dest.id+'.webp');
+   if(ticket!==serial){newtex.dispose();return}
+   newtex.colorSpace=T.SRGBColorSpace;newtex.generateMipmaps=false;newtex.minFilter=T.LinearFilter;
+   if(!sky)skybox();
+   tex?.dispose();tex=sky.map=newtex;sky.needsUpdate=true;scene=skyScene;current=dest;idx=catalogue.indexOf(dest);
+   cam.position.set(0,0,0);yaw=dest.yaw;pitch=dest.pitch;fov=innerWidth<innerHeight?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18)
+  }
+  cam.far=80;cam.near=.03;fit();labels();render();$('loading').hidden=true;
+  history.replaceState(null,'',location.pathname+location.search+'#'+current.id)
+ }catch(e){if(ticket===serial)fail(e)}
+}
+function fail(e){
+ console.error(e);$('loading').hidden=false;$('loading').innerHTML=tr('Cannot load this scene. Check the connection and WebGL.','无法打开场景，请检查网络和 WebGL。')+'<br><a href="">'+tr('Reload','重试')+'</a> · <a href="cover.jpg">'+tr('Still view','查看静帧')+'</a>'
+}
+function go(id){if(modal.open)modal.close();if(location.hash==='#'+id)openPlace(id);else location.hash=id}
+const direct=()=>openPlace(location.hash.slice(1));
+function shift(k){if(current===isc)goSpot(spot+k);else go(catalogue[(idx+catalogue.length+k)%catalogue.length].id)}
+function dialog(content){
+ resetInput();sheet.innerHTML=content;if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+function places(){
+ const opt=q=>'<button data-open="'+q.id+'" class="'+(q===isc?'new':current===q?'here':'')+'">'+(zh?q.name:q.en)+'</button>';
+ let s='<h2>'+tr('Explore West Campus','探索西校区')+'</h2><div class="options">'+opt(isc)+'</div>';
+ if(current===isc)s+='<div class="options">'+spots.map((p,i)=>'<button data-spot="'+i+'">'+p[+zh]+'</button>').join('')+'</div>';
+ for(const [zone,en,cn] of [['out','Campus','校园'],['library','Melville Library','图书馆'],['water','Water views','水景'],['theatre','Staller Center','艺术中心'],['wang','Wang Center','王嘉廉中心'],['admin','Administration','行政楼'],['sac','Student Activities Center','学生活动中心']]){
+   s+='<h3>'+tr(en,cn)+'</h3><div class="options">'+catalogue.filter(q=>q.zone===zone).map(opt).join('')+'</div>'
+ }
+ dialog(s);sheet.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go(b.dataset.open));
+ sheet.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{modal.close();goSpot(+b.dataset.spot)})
+}
+function info(){
+ dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Visit 46 linked panoramas rendered from the 3D project. Drag or use the arrow keys to look around. Pinch or scroll to zoom. Walk in 3D offers a lightweight outdoor model and a full scene with music and a five-stop trail. The full scene downloads about 142 MB.','46 个全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 142 MB。')+'</p><p>'+tr('The International Student Center is a separate walkable room. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','国际学生中心可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · 142 MB','进入高清三维 · 142 MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p>')
+}
+function localDate(){const d=new Date();return new Date(+d-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
+function checkIn(){
+ goSpot(3);
+ dialog('<h2>'+tr('Where is home?','你的家乡在哪里？')+'</h2><p>'+tr('Tap the map, then save your stamp. Your approximate pin stays on this device.','点选家乡的大致位置，再盖章。标记只保存在本机。')+'</p><canvas id="board" width="1000" height="500" tabindex="0"></canvas><button class="primary" id="stamp">'+tr('Save stamp','盖章留念')+'</button> <button id="noPin">'+tr('Skip the pin','仅盖章')+'</button>');
+ let b=$('board'),ctx=b.getContext('2d'),point=memory?.u!=null?memory:null;
+ function paint(){
+   ctx.fillStyle='#24495e';ctx.fillRect(0,0,1000,500);ctx.fillStyle='#e6c590';
+   for(const poly of continents){ctx.beginPath();for(const [lon,lat] of poly)ctx.lineTo((lon+180)*1000/360,(90-lat)*500/180);ctx.closePath();ctx.fill()}
+   if(point){ctx.beginPath();ctx.arc(point.u*1000,point.v*500,14,0,Math.PI*2);ctx.fillStyle='#be1732';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.stroke()}
+   $('stamp').disabled=!point;$('stamp').style.opacity=point?1:.48
+ }
+ b.onclick=e=>{const r=b.getBoundingClientRect();point={u:(e.clientX-r.left)/r.width,v:(e.clientY-r.top)/r.height};paint()};paint();
+ function stamp(pt){
+   memory={...pt,date:localDate()};
+   const saved=write('sbu-isc-pin',JSON.stringify(memory));
+   if(pt)room.pin(pt.u,pt.v);else room.clearPin();
+   goSpot(pt?3:1);
+   dialog('<h2>'+tr('Stamped at S-1450','已在 S-1450 盖章')+'</h2><p>'+tr('Melville Library · International Student Center','梅尔维尔图书馆 · 国际学生中心')+'<br>'+memory.date+(saved?'':'<br>'+tr('Session only','仅此会话有效'))+'</p><button class="primary" id="souvenir">'+tr('Make a postcard','制作明信片')+'</button> <button id="back">'+tr('Explore','继续探索')+'</button>');
+   $('souvenir').onclick=postcard;$('back').onclick=()=>modal.close()
+ }
+ $('stamp').onclick=()=>stamp(point);$('noPin').onclick=()=>stamp(null)
+}
+function postcard(){
+ render();
+ const a=document.createElement('canvas'),w=a.width=1200,h=Math.round(w*c.height/c.width),p=a.height=h+220,d=a.getContext('2d');
+ d.fillStyle='#f9f1df';d.fillRect(0,0,w,p);d.drawImage(c,20,20,w-40,h-20);
+ d.fillStyle='#a32834';d.font='bold 23px Arial';d.fillText('COURTS OF LIGHT     /     STONY BROOK, NY',48,h+58);
+ d.font='54px Georgia';d.fillStyle='#182c38';d.fillText(zh?current.name:current.en,46,h+126,860);
+ d.font='24px Arial';d.fillText('© Qianyi Liu    /    OSM contributors    /    NYS ITS · USGS',48,h+181);
+ d.save();d.translate(1066,h+111);d.rotate(-.15);d.strokeStyle=d.fillStyle='#992137';d.textAlign='center';
+ for(let r of [83,89]){d.lineWidth=r===89?4:1.5;d.beginPath();d.arc(0,0,r,0,Math.PI*2);d.stroke()}
+ const check=current===isc&&memory;
+ d.font='bold 16px Arial';d.fillText(check?'CHECKED IN':'WEST CAMPUS',0,-31);d.font='bold 32px Georgia';d.fillText(current===isc?'S-1450':'SBU',0,9);d.font='bold 17px Arial';d.fillText(check?memory.date:localDate(),0,42);d.restore();
+ dialog('<h2>'+tr('Your postcard','你的明信片')+'</h2><img id="preview" alt="Postcard"><a class="save" download="SBU-'+current.id+'.jpg">'+tr('Save image','保存图片')+'</a>');
+ sheet.querySelector('.save').href=$('preview').src=a.toDataURL('image/jpeg',.93)
+}
+function resetInput(){keys.clear();pointers.clear();pad[0]=pad[1]=0;$('pad').firstElementChild.style.transform=''}
+function zoom(d){fov=clamp(fov+d,30,103);invalidate()}
+function quiet(){document.body.classList.toggle('quiet');$('show').hidden=!document.body.classList.contains('quiet')}
+function hit(e){
+ if(current!==isc)return;
+ const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+ const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(-1,0,0),3.63),new T.Vector3());
+ if(p&&Math.abs(p.z-3.35)<1.5&&Math.abs(p.y-1.67)<.8)checkIn();
+ else if(p&&Math.abs(p.z+1.08)<1.13&&Math.abs(p.y-1.97)<.63)places()
+}
+function bind(){
+ $('next').onclick=()=>shift(1);$('prev').onclick=()=>shift(-1);$('places').onclick=places;
+ $('act').onclick=()=>current===isc?checkIn():walking()?openPlace(current.id):chooseWalk();
+ $('visit').onclick=()=>go(current===isc?'melville-library-galleria':'isc');
+ $('close').onclick=()=>modal.close();$('card').onclick=postcard;
+ $('clean').onclick=$('show').onclick=quiet;$('help').onclick=info;
+ $('language').onclick=()=>{
+   zh=!zh;let l=zh?'zh':'en';write('sbu-tour-language',l);let u=new URL(location);u.searchParams.set('lang',l);
+   history.replaceState(null,'',u.href);labels()
+ };
+ c.onwheel=e=>{e.preventDefault();zoom(e.deltaY*.038)};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY,0])};
+ const dist=()=>{let [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])};
+ c.onpointermove=e=>{
+   let p=pointers.get(e.pointerId);if(!p)return;
+   let x=e.clientX-p[0],y=e.clientY-p[1],a=pointers.size>1?dist():0;
+   p[0]+=x;p[1]+=y;p[2]+=Math.abs(x)+Math.abs(y);
+   if(pointers.size>1){zoom((a-dist())*.17);return}
+   let k=fov*.018/innerHeight;yaw-=x*k;pitch=clamp(pitch+y*k,-1.52,1.52);invalidate()
+ };
+ c.onpointerup=e=>{if(pointers.get(e.pointerId)?.[2]<6&&pointers.size===1)hit(e);pointers.delete(e.pointerId)};
+ c.onpointercancel=e=>pointers.delete(e.pointerId);
+ const joy=$('pad');joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);move(e)};
+ function move(e){
+  if(!joy.hasPointerCapture(e.pointerId))return;
+  const r=joy.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2,len=Math.max(31,Math.hypot(x,y));
+  pad[0]=x/len;pad[1]=y/len;
+  joy.firstElementChild.style.transform='translate('+pad[0]*29+'px,'+pad[1]*29+'px)';invalidate()
+ }
+ joy.onpointermove=move;joy.onlostpointercapture=resetInput;
+ addEventListener('keydown',e=>{
+  if(modal.open||!current)return;
+  const k=e.key.toLowerCase();
+  if(k==='h'&&!e.repeat)quiet();
+  if(k==='m')places();
+  if(['w','s','a','d','arrowright','arrowleft','arrowup','arrowdown'].includes(k)){e.preventDefault();keys.add(k);invalidate()}
+ });
+ addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',resetInput);
+ document.addEventListener('visibilitychange',()=>{resetInput();if(!document.hidden)invalidate()});
+ addEventListener('resize',fit);addEventListener('hashchange',direct);
+ c.addEventListener('webglcontextrestored',invalidate)
+}
+(async()=>{
+ try{
+  catalogue=await (await fetch('tour/places.json')).json();
+  renderer=new T.WebGLRenderer({canvas:c,antialias:true,alpha:false,powerPreference:'low-power'});
+  cam=new T.PerspectiveCamera(60,1,.03,80);fit();labels();bind();await direct()
+ }catch(e){fail(e)}
+})()
