@@ -6,13 +6,13 @@
 
 An independent 3D reconstruction of Stony Brook University's West Campus by **Qianyi Liu**. Take a seat on the Staller Steps, explore the Melville Library Galleria or follow a mallard across Roth Pond. The tour has 46 viewpoints and selected public interiors in five buildings.
 
-**[Start the browser tour](https://qianyiliu-lab.github.io/stony-brook-3d/)** · No installation or account required. Open on a phone or computer with WebGL 2. The landing view uses about 2.25 MB of assets before HTTP compression. The tour loads one rendered 360° view at a time. Choose **Walk in 3D** for a reduced outdoor scene (about 5.5 MB extra) or [full 3D](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html) (about 142 MB, recommended for desktop).
+**[Start the browser tour](https://qianyiliu-lab.github.io/stony-brook-3d/)** · No installation or account required. Open on a phone or computer with WebGL 2. The landing view uses about 2.09 MB of assets before HTTP compression. The tour loads one rendered 360° view at a time. Choose **Walk in 3D** for a reduced outdoor scene (about 5.5 MB extra) or [full 3D](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html) (about 142 MB, recommended for desktop).
 
 ### International Student Center · S-1450
 
 [Walk into the center](https://qianyiliu-lab.github.io/stony-brook-3d/#isc) on the first floor of Melville Library. Use the joystick or WASD to explore, or switch between six viewpoints. Tap the world map to mark a hometown or skip the pin, then save a postcard. The date and optional pin stay in this browser. A saved image can contain that pin. The stamp is separate from the five-stop trail.
 
-This linked room loads independently (about 1.12 MB) from the library and full tour. Its proportions, furniture and window view are interpretations based on photographs, not a measured floor plan. The illustrations on the screen are original. [Location reference, page 17](https://llrc.stonybrook.edu/commcms/international-student-success/_pdf/International%20Student%20Handbook.pdf#page=17) · Map outline from [Natural Earth, 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) (public domain).
+This linked room loads independently (about 0.96 MB) from the library and full tour. Its proportions, furniture and window view are interpretations based on photographs, not a measured floor plan. The illustrations on the screen are original. [Location reference, page 17](https://llrc.stonybrook.edu/commcms/international-student-success/_pdf/International%20Student%20Handbook.pdf#page=17) · Map outline from [Natural Earth, 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) (public domain).
 
 | Share | Poster | QR only |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 [国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#isc) 位于梅尔维尔图书馆一层 S-1450。点「国际学生中心打卡」进入独立加载的房间，摇杆或 WASD 可自由移动。点击地图标记家乡，或选择仅盖章。打卡记录留在当前浏览器。空间尺度和家具布局参照照片估算。中心模型、二维码与双语海报见上方链接。旧版离线包与影片保持原样。
 
-校园首屏约 2.25 MB，中心直达约 1.12 MB，均为传输压缩前的资源量。通过「地点」切换 46 个全景视点。点击「三维步行」可选择轻量室外漫游或高清版。高清版约 142 MB，建议在电脑上使用，支持按 F 步行、L 改变光线、M 打开地点菜单。可在本机从 docs 目录运行 `python -m http.server 8000 --bind 127.0.0.1` 后访问 http://127.0.0.1:8000/ 。
+校园首屏约 2.09 MB，中心直达约 0.96 MB，均为传输压缩前的资源量。通过「地点」切换 46 个全景视点。点击「三维步行」可选择轻量室外漫游或高清版。高清版约 142 MB，建议在电脑上使用，支持按 F 步行、L 改变光线、M 打开地点菜单。可在本机从 docs 目录运行 `python -m http.server 8000 --bind 127.0.0.1` 后访问 http://127.0.0.1:8000/ 。
 
 This independent, unofficial 3D reconstruction includes estimated geometry and interiors. It is intended for visual exploration only. It is not a campus navigation service.
 

@@ -11,7 +11,7 @@ const initialView=location.hash.slice(1);
 for(const [file,as] of ['isc','s-1450','international-student-center'].includes(initialView)?
  [['land.js','script'],['room.js','script'],['court.webp','image']]:
  (!initialView||initialView==='west-campus'?[['views/west-campus.webp','image']]:[])){
- const link=document.createElement('link');link.rel='preload';link.as=as;link.href='tour/'+file;document.head.append(link)
+ const link=document.createElement('link');link.rel='preload';link.as=as;if(as==='image')link.crossOrigin='anonymous';link.href='tour/'+file;document.head.append(link)
 }
 </script>
 <script defer src="tour/three.min.js"></script><script defer src="tour/app.js"></script>

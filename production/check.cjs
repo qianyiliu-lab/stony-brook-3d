@@ -19,11 +19,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text().slice(0,110));console.log('ERROR',m.text().slice(0,165))}});
  const click=s=>p.locator(s).click(),shot=async n=>{await p.screenshot({path:path.join(out,log+n+'.jpg'),quality:90,scale:'css'})};
  const wait=async id=>{await p.waitForFunction(id=>typeof current!=='undefined'&&current?.id===id&&document.querySelector('#loading').hidden,id)};
+ async function noDuplicates(){const urls=await p.evaluate(()=>performance.getEntriesByType('resource').map(t=>t.name));assert.equal(urls.length,new Set(urls).size,'duplicate startup loads')}
  async function start(key){
  const url=base+'?lang=en#'+key;
  await p.goto(url);await wait(key);await p.waitForFunction(()=>room.root.children.every(o=>!o.material.map||o.material.map.image));
  console.log(log,key,await p.evaluate(()=>({bytes:performance.getEntriesByType('resource').reduce((n,t)=>n+t.encodedBodySize,0),calls:renderer.info.render.calls,tris:renderer.info.render.triangles,dom:Math.round(performance.timing.domContentLoadedEventEnd-performance.timeOrigin),buffer:[c.width,c.height]})));
- await shot(key)
+ await noDuplicates();await shot(key)
  }
  await start('isc');
  if(!phone&&process.env.EXPORT&&!process.argv[3]){
@@ -49,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('#visit');await wait('melville-library-galleria');await shot('gallery');
  await click('#visit');await wait('isc');await p.reload();await wait('isc');assert((await p.locator('#act').innerText()).includes('✓'));
  await click('#act');await click('#noPin');await click('#back');await p.reload();await wait('isc');assert((await p.locator('#act').innerText()).includes('✓'));
- await p.goto(base+'?lang=en');await wait('west-campus');await shot('home');
+ await p.goto(base+'?lang=en');await wait('west-campus');await noDuplicates();await shot('home');
  console.log('home',log,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((n,t)=>n+t.encodedBodySize,0)));
  await click('#act');await click('#fast');await p.waitForFunction(()=>walking()&&document.querySelector('#loading').hidden);
  await shot('walk');console.log('walk',log,await p.evaluate(()=>[renderer.info.render.triangles,renderer.info.render.calls,cam.position.toArray()]));
