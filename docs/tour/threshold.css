@@ -1,0 +1,10 @@
+#roomPass{width:min(90vw,520px);max-height:87dvh;overflow:auto;background:#142332;color:#fff8e9;border:1px solid #ffffff50;border-radius:20px;padding:24px;font:16px/1.4 system-ui;pointer-events:auto}
+#roomPass::backdrop{background:#0d192698}#roomPass h2{font:28px Georgia;margin:10px 0}
+#roomPass canvas,#roomPass img{display:block;max-width:100%;max-height:51vh;object-fit:contain;margin:12px auto}
+#roomPass canvas{height:auto;width:100%;cursor:crosshair}
+#roomPass button,#roomPass .save,#reachCenter{pointer-events:auto;color:#ffe8bf;background:#283d4a;border:1px solid #ffffff47;border-radius:18px;display:inline-block;padding:10px 14px;cursor:pointer;text-decoration:none;font:600 14px system-ui}
+#roomPass .primary,#reachCenter{background:#862238;color:white}
+#reachCenter{position:absolute;top:calc(env(safe-area-inset-top) + 154px);left:var(--edge);z-index:4}
+#reachCenter[hidden]{display:none}
+@media(max-width:740px){#reachCenter{top:calc(env(safe-area-inset-top) + 114px);padding:8px 10px;font-size:12px}}
+@media(max-height:510px){#reachCenter{top:61px;left:35%}}

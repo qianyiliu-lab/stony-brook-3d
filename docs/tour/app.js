@@ -17,33 +17,74 @@ const keys=new Set(),pointers=new Map(),pad=[0,0];
 let memory;
 try{let q=JSON.parse(read('sbu-isc-pin'));if(q&&q.date&&!Object.hasOwn(q,"u"))memory=q;else if(q&&q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)memory=q}catch{}
 const hd=id=>'hd.html?lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
-let outside,walkLoad;
-const walking=()=>!!outside&&scene===outside.scene;
-async function walk(){
- const ticket=++serial;
- const exits={library:'melville',theatre:'staller',wang:'wang-center',sac:'sac',admin:'administration'};
- const at=catalogue.find(v=>v.id===exits[current.zone])||current;
- $('loading').hidden=false;$('loading').textContent=tr('Opening campus paths…','正在载入步行场景…');
- try{
-   walkLoad||=Promise.all([loadScript('walk.js'),fetch('campus.json').then(r=>r.json()),new T.TextureLoader().loadAsync('tour/ground.webp')]);
-   const [,data,ground]=await walkLoad;
-   if(ticket!==serial)return;
-   outside||=exterior(data,ground);
-   let [x,z]=at.spawn||catalogue[2].spawn;
-   if(!outside.valid(x,z)){
-     outer:for(let r=1;r<55;r+=1)for(let a=0;a<6.29;a+=.35){
-       let X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;
-       if(outside.valid(X,Z)){x=X;z=Z;break outer}
-     }
-   }
-   current=at;idx=catalogue.indexOf(at);scene=outside.scene;fit();cam.far=490;cam.near=.15;cam.position.set(x,outside.g(x,z)+1.64,z);
-   yaw=Math.atan2(at.aim[0]-x,z-at.aim[2]);pitch=.025;fov=innerHeight>innerWidth?83:66;
-   outside.update(x,z);labels();render();$('loading').hidden=true;
- }catch(e){walkLoad=null;fail(e)}
-}
+let wing,floorY=0;
+const interior=()=>current?.zone==='library';
+const corridor=()=>interior()&&current!==isc;
+const walking=corridor;
+const doorId='melville-library-galleria';
 function chooseWalk(){
- dialog('<h2>'+tr('Choose your walk','选择步行模式')+'</h2><p>'+tr('Walk the outdoor paths with lighter terrain and buildings, or load the full campus for detailed interiors, animated wildlife and lighting.','轻量版可漫步室外，地形与建筑经过简化。高清版含更多室内空间、动态水鸟和光照。')+'</p><button id="fast" class="primary">'+tr('Outdoor walk · ≤ 5.5 MB','轻量室外步行 · ≤ 5.5 MB')+'</button><br><br><button id="fullWalk">'+tr('Full 3D · 142 MB','高清三维漫游 · 142 MB')+'</button>');
- $('fast').onclick=()=>{modal.close();walk()};$('fullWalk').onclick=()=>location.assign(hd(current.id))
+ if($('fullStage'))return;
+ const id=current.id,frame=document.createElement('iframe'),bar=document.createElement('div'),status=document.createElement('button'),cancel=document.createElement('button');
+ const url=hd(id).replace('hd.html?','hd.html?walk=1&');
+ frame.id='fullStage';frame.title=tr('Full campus','高清校园');frame.allow='fullscreen';frame.src=url;
+ bar.id='fullProgress';cancel.textContent='×';cancel.ariaLabel=tr('Cancel','取消');bar.append(status,cancel);
+ status.textContent=tr('Loading HD · 145 MB','高清加载中 · 145 MB');
+ document.body.append(frame,bar);
+ function show(){
+    clearInterval(timer);modal.close();resetInput();bar.remove();frame.classList.add('active');frame.focus();
+    document.title=tr('Full 3D · Courts of Light','高清漫游 · 光落庭间')
+ }
+ const timer=setInterval(()=>{
+   const page=frame.contentDocument;if(!page)return;
+   const splash=page.getElementById('splash'),message=page.getElementById('status');
+   if(frame.contentWindow.ready){
+      if(current.id===id&&!modal.open)show();
+      else{status.textContent=tr('Enter HD walk','进入高清步行');clearInterval(timer)}
+   }else if(splash&&message){
+      status.textContent=message.textContent;
+      if(splash.querySelector(':scope > a'))show()
+   }
+ },250);
+ cancel.onclick=()=>{clearInterval(timer);frame.remove();bar.remove()};
+ status.onclick=show
+}
+function aim(from,to){
+ cam.position.set(...from);const d=new T.Vector3(...to).sub(cam.position).normalize();
+ yaw=Math.atan2(d.x,-d.z);pitch=Math.asin(d.y);fov=innerWidth<innerHeight?82:66;
+}
+function doorView(){
+ floorY=0;aim([-7.45,1.65,-3.04],[-1,1.68,-3.04]);invalidate()
+}
+function updateAddress(dest){
+ current=dest;if(corridor())idx=catalogue.indexOf(dest);
+ history.replaceState(null,'',location.pathname+location.search+'#'+current.id);labels()
+}
+function moveIndoor(dx,dz){
+ const n=Math.ceil(Math.hypot(dx,dz)/.06);
+ const p=cam.position;
+ function step(x,z){
+   const u=x-35.465,v=z+47.56;
+   let y=wing.floor(u,v,floorY+.48);
+   if(y==null||!Number.isFinite(y)||Math.abs(y-.48-floorY)>.29||wing.solid(u,v,y,.184))return;
+   p.x=x;p.z=z;floorY=y-.48
+ }
+ for(let i=0;i<n;i++){step(p.x+dx/n,p.z);step(p.x,p.z+dz/n)}
+ p.y=floorY+1.61;
+ const inside=wing.door.inRoom(p.x,p.z);
+ if(inside!==!!(current===isc)){spot=0;updateAddress(inside?isc:catalogue.find(v=>v.id===doorId))}
+}
+const doorBounds=new T.Box3(new T.Vector3(-3.96,0,-6.84),new T.Vector3(-3.52,3.22,-1.2)),hallCone=new T.Frustum(),viewMatrix=new T.Matrix4();
+let passage;
+function enterDoor(){
+ if(!wing||passage)return;
+ resetInput();doorView();
+ passage=performance.now();invalidate()
+}
+function visit(){
+ if(current===isc){go(doorId);return}
+ if(corridor()){enterDoor();return}
+ if(current.id==='melville'){go(doorId);return}
+ go('isc')
 }
 function labels(){
  document.documentElement.lang=zh?'zh-CN':'en';
@@ -54,27 +95,35 @@ function labels(){
  document.body.classList.toggle('room',inside||walking());
  $('dock').hidden=false;
  $('visit').hidden=false;$('visit').textContent=inside?tr('← Melville Library','← 返回梅尔维尔图书馆'):tr('Visit the International Student Center  ↗','国际学生中心打卡  ↗');
- $('places').textContent=tr('Places','地点');$('act').textContent=inside?(memory?tr('✓ Checked in','✓ 已打卡'):tr('Check in','去打卡')):walking()?tr('360° view','返回全景'):tr('Walk in 3D','三维步行');
+ if(corridor())$('visit').textContent=tr('Enter International Student Center · S-1450','走进国际学生中心 · S-1450');
+ if(current.id==='melville')$('visit').textContent=tr('Enter Melville Library · 1F','进入图书馆一层');
+ $('places').textContent=tr('Places','地点');$('act').textContent=inside?(memory?tr('✓ Checked in','✓ 已打卡'):tr('Check in','去打卡')):walking()?tr('South hall','南侧走廊'):tr('HD walk','高清步行');
  $('card').textContent=tr('Postcard','明信片');
  $('pad').hidden=!(inside||walking());
  $('type').textContent=inside?tr('Melville Library   /   1F   /   S-1450','梅尔维尔图书馆  /  一层  /  S-1450'):tr('West Campus   /   360°','西校区   /   360°')+'    '+(idx+1)+' / '+catalogue.length;
  document.querySelector('h1').textContent=zh?current.name:current.en;
- $('hint').textContent=inside?(spot?spots[spot][+zh]+'   ·   ':'')+(spot===3?tr('Tap the map to pin your hometown','点击地图标记家乡'):tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动')):tr('Drag to look around · Use the arrows to travel','拖动环顾 · 点左右箭头换景');
+ $('hint').textContent=inside?(spot?spots[spot][+zh]+'   ·   ':'')+(spot===3?tr('Tap the map to pin your hometown','点击地图标记家乡'):tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动')):tr('Drag to look · Arrows to travel · HD walk downloads 145 MB once','拖动环顾 · 箭头换景 · 高清步行首次需约 145 MB');
  if(walking()){
-  $('type').textContent=tr('Outdoor walk   /   West Campus','室外步行   /   西校区');
+  $('type').textContent=tr('Melville Library   /   Walk','梅尔维尔图书馆  /  步行');
   $('hint').textContent=tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动');
  }
+ if(current.id===doorId)document.querySelector('h1').textContent=tr('Melville Library','梅尔维尔图书馆');
  document.title=(zh?current.name:current.en)+' · '+$('brand').textContent;
 }
 function fit(){
  const a=innerWidth/innerHeight;
- let ratio=Math.min(mobile?(walking()?1.13:1.45):1.7,devicePixelRatio,Math.sqrt((mobile?930000:2480000)/(innerWidth*innerHeight)));
+ let ratio=Math.min(mobile?1.45:1.7,devicePixelRatio,Math.sqrt((mobile?930000:2480000)/(innerWidth*innerHeight)));
  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
  if(c.width!==Math.floor(innerWidth*renderer.getPixelRatio())||c.height!==Math.floor(innerHeight*renderer.getPixelRatio()))renderer.setSize(innerWidth,innerHeight,false);cam.aspect=a;invalidate()
 }
 function invalidate(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
 function render(){
  cam.rotation.order='YXZ';cam.rotation.set(pitch,-yaw,0);cam.fov=fov;cam.updateProjectionMatrix();
+ if(scene===roomScene&&wing){
+   cam.updateMatrixWorld();
+   hallCone.setFromProjectionMatrix(viewMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+   wing.root.visible=cam.position.x< -3.5||hallCone.intersectsBox(doorBounds);
+ }
  renderer.render(scene,cam)
 }
 function frame(now){
@@ -83,24 +132,20 @@ function frame(now){
  if(!modal.open){
   let dx=+keys.has('d')-keys.has('a')+pad[0],dz=+keys.has('w')-keys.has('s')-pad[1];
   yaw+=dt*1.31*(keys.has('arrowright')-keys.has('arrowleft'));pitch=clamp(pitch+dt*(keys.has('arrowup')-keys.has('arrowdown')),-1.52,1.52);
-  if(walking()&&(dx||dz)){
-   let step=dt*4.6/Math.max(1,Math.hypot(dx,dz)),p=cam.position;
-   let x=p.x+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*step,z=p.z+(dx*Math.sin(yaw)-dz*Math.cos(yaw))*step;
-   if(outside.valid(x,p.z))p.x=x;if(outside.valid(p.x,z))p.z=z;
-   p.y=outside.g(p.x,p.z)+1.64;outside.update(p.x,p.z)
-  }
-  if(current===isc&&(dx||dz)){
-    let step=dt*1.93/Math.max(1,Math.hypot(dx,dz)),p=cam.position;
-    const valid=(x,z)=>Math.abs(x)<3.46&&z<6.49&&z> -6.18&&!room.solids.some(([l,r,b,t])=>x>l-.177&&x<r+.177&&z>b-.177&&z<t+.177);
-    let x=p.x+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*step,z=p.z+(dx*Math.sin(yaw)-dz*Math.cos(yaw))*step;
-    if(valid(x,p.z))p.x=x;if(valid(p.x,z))p.z=z;
+  if(passage){
+    let u=clamp((now-passage)/2020,0,1),s=u*u*(3-2*u);
+    moveIndoor(-7.45+5.56*s-cam.position.x,0);yaw=Math.PI*.5-.12*s;
+    if(u===1)passage=0;else invalidate()
+  }else if(interior()&&(dx||dz)){
+    let step=dt*(corridor()?3.22:1.93)/Math.max(1,Math.hypot(dx,dz));
+    moveIndoor((dx*Math.cos(yaw)+dz*Math.sin(yaw))*step,(dx*Math.sin(yaw)-dz*Math.cos(yaw))*step)
   }
   if(keys.size||pad[0]||pad[1])invalidate()
  }
  render()
 }
 function goSpot(i){
- spot=(i+spots.length)%spots.length;const [, ,p,q]=spots[spot];
+ floorY=0;passage=0;spot=(i+spots.length)%spots.length;const [, ,p,q]=spots[spot];
  cam.position.set(...(spot===3&&innerWidth<innerHeight?[-.43,1.65,2.95]:p));const d=new T.Vector3(...q).sub(cam.position).normalize();
  yaw=Math.atan2(d.x,-d.z);pitch=Math.asin(d.y);fov=innerWidth<innerHeight?83:68;labels();invalidate()
 }
@@ -121,16 +166,26 @@ async function openPlace(id){
  const ticket=++serial;
  const dest=['isc','international-student-center','s-1450'].includes(id)?isc:catalogue.find(q=>q.id===id)||catalogue[0];
  $('loading').hidden=false;$('loading').textContent=tr('Opening ','正在进入 ')+(zh?dest.name:dest.en)+'…';
- resetInput();
+ resetInput();passage=0;
  try{
-  if(dest===isc){
-   scripts||=Promise.all([loadScript('land.js'),loadScript('room.js')]);await scripts;
+  if(dest.zone==='library'){
+   scripts||=Promise.all([loadScript('land.js'),loadScript('room.js?v=door3'),loadScript('portal.js'),loadScript('wing.js'),loadScript('partition.js')]);await scripts;
    if(ticket!==serial)return;
    if(!room){
     roomScene=new T.Scene();roomScene.background=new T.Color(0xe6e5db);
-    room=studentCenter(roomScene,invalidate);if(memory?.u!=null)room.pin(memory.u,memory.v)
+    room=studentCenter(roomScene,invalidate,false,true);wing=interiorWing(T,roomScene,room);partitionStatic(T,wing.root,true);if(memory?.u!=null)room.pin(memory.u,memory.v)
    }
-   current=isc;scene=roomScene;goSpot(0);
+   current=dest;scene=roomScene;floorY=0;
+   if(dest===isc)goSpot(0);
+   else{
+     idx=catalogue.indexOf(dest);
+     if(dest.id===doorId)doorView();
+     else {
+       let v=wing.views[idx-catalogue.findIndex(x=>x.id===doorId)];
+       const loc=([x,y,z])=>[x+35.465,y-.48,z-47.56];
+       aim(loc(v.eye),loc(v.aim));floorY=wing.floor(v.eye[0],v.eye[2],v.eye[1]-1.65)-.48;
+     }
+   }
    if(tex){tex.dispose();tex=null;sky.map=null}
   }else{
    const newtex=await new T.TextureLoader().loadAsync('tour/views/'+dest.id+'.webp');
@@ -140,7 +195,7 @@ async function openPlace(id){
    tex?.dispose();tex=sky.map=newtex;sky.needsUpdate=true;scene=skyScene;current=dest;idx=catalogue.indexOf(dest);
    cam.position.set(0,0,0);yaw=dest.yaw;pitch=dest.pitch;fov=innerWidth<innerHeight?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18)
   }
-  cam.far=80;cam.near=.03;fit();labels();render();$('loading').hidden=true;
+  cam.far=180;cam.near=.03;fit();labels();render();$('loading').hidden=true;
   history.replaceState(null,'',location.pathname+location.search+'#'+current.id)
  }catch(e){if(ticket===serial)fail(e)}
 }
@@ -164,7 +219,7 @@ function places(){
  sheet.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{modal.close();goSpot(+b.dataset.spot)})
 }
 function info(){
- dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Visit 46 linked panoramas rendered from the 3D project. Drag or use the arrow keys to look around. Pinch or scroll to zoom. Walk in 3D offers a lightweight outdoor model and a full scene with music and a five-stop trail. The full scene downloads about 142 MB.','46 个全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 142 MB。')+'</p><p>'+tr('The International Student Center is a separate walkable room. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','国际学生中心可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · 142 MB','进入高清三维 · 142 MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p>')
+ dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures, music and the five-stop trail (about 145 MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 145 MB。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · 145 MB','进入高清三维 · 145 MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p>')
 }
 function localDate(){const d=new Date();return new Date(+d-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
 function checkIn(){
@@ -206,6 +261,12 @@ function resetInput(){keys.clear();pointers.clear();pad[0]=pad[1]=0;$('pad').fir
 function zoom(d){fov=clamp(fov+d,30,103);invalidate()}
 function quiet(){document.body.classList.toggle('quiet');$('show').hidden=!document.body.classList.contains('quiet')}
 function hit(e){
+ if(corridor()){
+   const clickRay=new T.Raycaster();clickRay.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+   const door=clickRay.ray.intersectPlane(new T.Plane(new T.Vector3(1,0,0),3.75),new T.Vector3());
+   if(door&&door.z< -1.21&&door.z> -6.8&&door.y>0&&door.y<3.2)enterDoor();
+   return
+ }
  if(current!==isc)return;
  const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(-1,0,0),3.63),new T.Vector3());
@@ -214,8 +275,8 @@ function hit(e){
 }
 function bind(){
  $('next').onclick=()=>shift(1);$('prev').onclick=()=>shift(-1);$('places').onclick=places;
- $('act').onclick=()=>current===isc?checkIn():walking()?openPlace(current.id):chooseWalk();
- $('visit').onclick=()=>go(current===isc?'melville-library-galleria':'isc');
+ $('act').onclick=()=>current===isc?checkIn():walking()?go(doorId):chooseWalk();
+ $('visit').onclick=visit;
  $('close').onclick=()=>modal.close();$('card').onclick=postcard;
  $('clean').onclick=$('show').onclick=quiet;$('help').onclick=info;
  $('language').onclick=()=>{
@@ -243,7 +304,7 @@ function bind(){
  }
  joy.onpointermove=move;joy.onlostpointercapture=resetInput;
  addEventListener('keydown',e=>{
-  if(modal.open||!current)return;
+  if(modal.open||!current||$('fullStage')?.classList.contains('active'))return;
   const k=e.key.toLowerCase();
   if(k==='h'&&!e.repeat)quiet();
   if(k==='m')places();

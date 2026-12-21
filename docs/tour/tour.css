@@ -44,3 +44,10 @@ dialog::backdrop{background:#050e1999}dialog p{color:#e4e6e6;line-height:1.56;ma
  dialog{padding:14px 16px 21px}
 }
 @media(max-height:505px){#word strong,#hint,footer{display:none}#dock{bottom:14px;gap:5px;align-items:flex-start}#visit{top:61px}h1{font-size:23px}#pad{bottom:76px}header{top:9px}nav{width:auto}nav button{flex:0 0 auto!important;min-width:37px!important}}
+
+#fullStage{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;border:none;z-index:-1}
+#fullStage.active{z-index:80;opacity:1;pointer-events:auto}
+#fullProgress{position:fixed;top:calc(var(--top) + 136px);left:3.5vw;display:flex;gap:4px;max-width:93vw;z-index:15}
+#fullProgress button{font-size:13px;background:#162a3df7;color:#ffe1ac}
+#fullProgress button:last-child{padding:0;font-size:21px}
+@media(max-height:505px){#fullProgress{top:62px;left:auto;right:3vw;max-width:51vw}}

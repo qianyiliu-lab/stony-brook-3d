@@ -6,13 +6,13 @@
 
 An independent 3D reconstruction of Stony Brook University's West Campus by **Qianyi Liu**. Take a seat on the Staller Steps, explore the Melville Library Galleria or follow a mallard across Roth Pond. The tour has 46 viewpoints and selected public interiors in five buildings.
 
-**[Start the browser tour](https://qianyiliu-lab.github.io/stony-brook-3d/)** · No installation or account required. Open on a phone or computer with WebGL 2. The landing view uses about 2.09 MB of assets before HTTP compression. The tour loads one rendered 360° view at a time. Choose **Walk in 3D** for a reduced outdoor scene (about 5.5 MB extra) or [full 3D](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html) (about 142 MB, recommended for desktop).
+**[Start the browser tour](https://qianyiliu-lab.github.io/stony-brook-3d/)** · No installation or account required. Open on a phone or computer with WebGL 2. The landing view uses about 2.09 MB of assets before HTTP compression. The campus overview loads one panoramic view at a time. **HD walk** loads the original [full 3D campus](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1#west-campus) with the original tree models, terrain materials, dynamic water, lighting and shadows. The first full download includes about 145 MB of compressed resources. You can look around while it loads. Verified chunks can be reused on subsequent visits if the browser permits caching.
 
 ### International Student Center · S-1450
 
 [Walk into the center](https://qianyiliu-lab.github.io/stony-brook-3d/#isc) on the first floor of Melville Library. Use the joystick or WASD to explore, or switch between six viewpoints. Tap the world map to mark a hometown or skip the pin, then save a postcard. The date and optional pin stay in this browser. A saved image can contain that pin. The stamp is separate from the five-stop trail.
 
-This linked room loads independently (about 0.96 MB) from the library and full tour. Its proportions, furniture and window view are interpretations based on photographs, not a measured floor plan. The illustrations on the screen are original. [Location reference, page 17](https://llrc.stonybrook.edu/commcms/international-student-success/_pdf/International%20Student%20Handbook.pdf#page=17) · Map outline from [Natural Earth, 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) (public domain).
+[Start in the library hall](https://qianyiliu-lab.github.io/stony-brook-3d/#melville-library-galleria) and walk through the open S-1450 door. The 3D library and center load together (about 1.12 MB of resources before HTTP compression). The same doorway is in the full campus under Places. Location within the corridor, proportions, furnishings and the window view are interpretations pending a field survey. The illustrations on the screen are original. [Location reference, page 17](https://llrc.stonybrook.edu/commcms/international-student-success/_pdf/International%20Student%20Handbook.pdf#page=17) · Map outline from [Natural Earth, 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) (public domain).
 
 | Share | Poster | QR only |
 | --- | --- | --- |
@@ -66,9 +66,9 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 首次访问默认英文。点击顶部「中文」或「EN」即可切换，浏览器会记住你的选择。分享时可使用上方的中文直达链接。
 
-[国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#isc) 位于梅尔维尔图书馆一层 S-1450。点「国际学生中心打卡」进入独立加载的房间，摇杆或 WASD 可自由移动。点击地图标记家乡，或选择仅盖章。打卡记录留在当前浏览器。空间尺度和家具布局参照照片估算。中心模型、二维码与双语海报见上方链接。旧版离线包与影片保持原样。
+[国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#isc) 位于梅尔维尔图书馆一层 S-1450。从[馆内走廊](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#melville-library-galleria)直接走进 S-1450，房间与走廊共享三维空间，摇杆或 WASD 可自由移动。点击地图标记家乡，或选择仅盖章。打卡记录留在当前浏览器。门位、空间尺度和家具布局根据现有平面与照片估算。中心模型、二维码与双语海报见上方链接。旧版离线包与影片保持原样。
 
-校园首屏约 2.09 MB，中心直达约 0.96 MB，均为传输压缩前的资源量。通过「地点」切换 46 个全景视点。点击「三维步行」可选择轻量室外漫游或高清版。高清版约 142 MB，建议在电脑上使用，支持按 F 步行、L 改变光线、M 打开地点菜单。可在本机从 docs 目录运行 `python -m http.server 8000 --bind 127.0.0.1` 后访问 http://127.0.0.1:8000/ 。
+校园首屏约 2.09 MB，图书馆和中心合计约 1.12 MB，均为传输压缩前的资源量。通过「地点」切换 46 个校园视点。点「高清步行」直接载入完整三维场景，首次需约 145 MB。加载期间可继续环顾，浏览器允许时会缓存通过校验的资源。支持按 F 步行、L 改变光线、M 打开地点菜单。可在本机从 docs 目录运行 `python -m http.server 8000 --bind 127.0.0.1` 后访问 http://127.0.0.1:8000/ 。
 
 This independent, unofficial 3D reconstruction includes estimated geometry and interiors. It is intended for visual exploration only. It is not a campus navigation service.
 

@@ -1,6 +1,6 @@
 // S-1450, Melville Library. Approximate dimensions in metres. Origin on the lounge floor.
 // Reconstructed from architectural cues in the 2025 campus reference photography.
-function studentCenter(scene, invalidate, author=false){
+function studentCenter(scene, invalidate, author=false,linked=false){
  const T=THREE, PI=Math.PI, {sin,cos}=Math, root=new T.Group(), solids=[], V=(...a)=>new T.Vector3(...a);
  root.name='S-1450 • International Student Center';scene.add(root);
  let seed=1450;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
@@ -96,25 +96,49 @@ function studentCenter(scene, invalidate, author=false){
  }}
  box(0,1.58,6.875,7.54,3.2,.15,white);
  box(-3.83,1.58,2.76,.16,3.2,8.1,0xd8d2c8);
- for(let i of [-1,1])box(3.721*i,.065,0,.044,.13,13.55,trim);
+ for(let i of linked?[1]:[-1,1])box(3.721*i,.065,0,.044,.13,13.55,trim);
  box(0,.065,6.755,7.5,.13,.05,trim);
  // Recessed shopfront and courtyard, with a rendered exterior from this campus.
  const outside=new T.TextureLoader().load('tour/court.webp',invalidate);outside.colorSpace=T.SRGBColorSpace;
  const view=paint('Campus outside the glazing',0xffffff,outside,1,0,true);
- panel(0,1.16,-14,32,19,view);panel(-11,1.16,-4,34,20,view,PI/2);
- box(-4,-.07,-7,26,.12,14,0xaba590);
+ if(linked){
+   panel(0,1.57,-6.856,7.6,3.25,view);
+   box(0,1.59,-6.91,7.62,3.2,.065,0xb6aa99);
+ }else{
+   panel(0,1.16,-14,32,19,view);panel(-11,1.16,-4,34,20,view,PI/2);
+   box(-4,-.07,-7,26,.12,14,0xaba590);
+ }
  for(let i=-3;i<=3;i++){let x=i*1.25;box(x,1.58,-6.76,.064,3.17,.136,dark);box(x,1.6,-6.684,.014,3.1,.007,metal)}
  for(let y of [.1,3.08])box(0,y,-6.75,7.52,.19,.15,dark);
  box(0,.165,-6.55,7.4,.33,.25,0xd9d4cd);
  for(let i=0;i<4;i++)box(0,.334,-6.63+i*.052,7.25,.02,.019,trim);
  for(let z of [-6.73,-5.15,-3.7,-2.37,-1.27])box(-3.72,1.59,z,.14,3.17,.075,dark);
- for(let y of [.064,2.47,3.11])box(-3.72,y,-4.02,.14,.12,5.52,dark);
+ for(let y of linked?[2.47,3.11]:[.064,2.47,3.11])box(-3.72,y,-4.02,.14,.12,5.52,dark);
  for(let z of [-3.65,-2.44])box(-3.71,1.26,z,.115,2.33,.071,dark);
- box(-3.595,1.05,-2.58,.04,.48,.038,metal);box(-3.64,1.06,-3.04,.037,.04,1.15,metal);
+ if(!linked){box(-3.595,1.05,-2.58,.04,.48,.038,metal);box(-3.64,1.06,-3.04,.037,.04,1.15,metal)}
  const sign=texture(768,480,(c,w,h)=>{
   c.fillStyle='#a00f26';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='900 79px Arial';['INTERNATIONAL','STUDENT','CENTER'].forEach((s,i)=>c.fillText(s,40,126+111*i))
  });
  panel(-3.69,2.05,-1.83,1.065,.752,paint('Entrance sign',0xffffff,sign,1,0,true),PI/2);
+ if(linked){
+   // A clear threshold, a fixed sidelight and an open door leaf against the return.
+   box(-3.72,.064,-5.24,.14,.12,3.02,dark);
+   box(-3.73,.009,-3.04,.29,.017,1.21,metal);
+   box(-3.75,1.57,-1.785,.08,3.14,1.037,0xeee5d7);
+   for(let a of [-3.62,-2.46])box(-3.75,1.22,a,.21,2.44,.064,dark);
+   for(let y of [.073,2.381])box(-3.115,y,-3.631,1.168,.071,.054,dark);
+   box(-2.565,1.229,-3.629,.058,2.354,.054,dark);
+   box(-2.685,1.141,-3.567,.036,.442,.045,metal);
+   block(-3.115,-3.631,1.168,.054);
+   const plaque=texture(1536,290,(c,w,h)=>{
+     c.fillStyle='#851b31';c.fillRect(0,0,w,h);c.fillStyle='white';
+     c.font='bold 90px Arial';c.fillText('International Student Center',49,125);
+     c.font='bold 67px Arial';c.fillText('S-1450    /    国际学生中心',51,236)
+   });
+   box(-3.838,2.798,-4.029,.104,.645,5.49,dark);
+   panel(-3.895,2.79,-3.23,2.49,.473,paint('Library entrance lettering',0xffffff,plaque,1,0,true),-PI/2);
+   panel(-3.819,1.887,-1.837,.88,.551,paint('Center door sign',0xffffff,sign,1,0,true),-PI/2);
+ }
  const exhibit=texture(960,540,(c,w,h)=>{
     c.fillStyle='#f2efe6';c.fillRect(0,0,w,h);c.fillStyle='#a01c32';c.fillRect(0,0,15,h);
     c.font='bold 24px Arial';c.fillText('STONY BROOK     /     INTERNATIONAL STUDENT CENTER',58,68);

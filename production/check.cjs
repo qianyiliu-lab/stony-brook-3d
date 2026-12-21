@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const errors=[];
  for(const phone of [false,true]){
  const p=await b.newPage({viewport:phone?{width:390,height:844}:{width:1350,height:810},deviceScaleFactor:phone?3:1,isMobile:phone,hasTouch:phone});
- const log=phone?'phone':'desktop';p.setDefaultTimeout(55000);
+ const log=phone?'phone':'desktop';p.setDefaultTimeout(30000);
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack?.slice(0,420))});
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text().slice(0,110));console.log('ERROR',m.text().slice(0,165))}});
  const click=s=>p.locator(s).click(),shot=async n=>{await p.screenshot({path:path.join(out,log+n+'.jpg'),quality:90,scale:'css'})};
@@ -47,22 +47,28 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const down=p.waitForEvent('download');await click('.save');await(await down).saveAs(path.join(out,log+'-card.jpg'));
  await click('#close');await shot('map');await click('#language');await click('#places');await click('[data-spot="4"]');await shot('back');
  await p.keyboard.down('w');await p.waitForTimeout(350);await p.keyboard.up('w');
- await click('#visit');await wait('melville-library-galleria');await shot('gallery');
- await click('#visit');await wait('isc');await p.reload();await wait('isc');assert((await p.locator('#act').innerText()).includes('✓'));
+ await click('#visit');await wait('melville-library-galleria');await shot('gallery');console.log('door',await p.evaluate(()=>[cam.position.toArray(),renderer.info.render.calls,renderer.info.render.triangles]));
+ await p.keyboard.down('w');await p.waitForFunction(()=>current===isc);await p.waitForTimeout(440);await p.keyboard.up('w');await wait('isc');await shot('entered');await p.keyboard.down('s');await p.waitForFunction(()=>current!==isc);await p.waitForTimeout(360);await p.keyboard.up('s');await wait('melville-library-galleria');await shot('return');
+ await click('#visit');await wait('isc');await p.waitForTimeout(1100);await p.reload();await wait('isc');assert((await p.locator('#act').innerText()).includes('✓'));
  await click('#act');await click('#noPin');await click('#back');await p.reload();await wait('isc');assert((await p.locator('#act').innerText()).includes('✓'));
  await p.goto(base+'?lang=en');await wait('west-campus');await noDuplicates();await shot('home');
  console.log('home',log,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((n,t)=>n+t.encodedBodySize,0)));
- await click('#act');await click('#fast');await p.waitForFunction(()=>walking()&&document.querySelector('#loading').hidden);
- await shot('walk');console.log('walk',log,await p.evaluate(()=>[renderer.info.render.triangles,renderer.info.render.calls,cam.position.toArray()]));
- const pos=await p.evaluate(()=>cam.position.toArray());await p.keyboard.down('w');await p.waitForTimeout(500);await p.keyboard.up('w');assert.notDeepEqual(pos,await p.evaluate(()=>cam.position.toArray()));await click('#act');await wait('west-campus');
  await click('#places');await click('[data-open="roth-pond"]');await wait('roth-pond');await shot('pond');
  if(!phone&&process.env.TEST_ALL){
    await p.evaluate(async()=>{for(let v of catalogue){await openPlace(v.id);if(current?.id!==v.id)throw Error(v.id)}});console.log('loaded all 46')
  }
- if(!phone&&process.env.TEST_HD){
-   await p.goto(base+'hd.html?lang=en#melville-library-galleria');
-   await p.locator('#list').click({timeout:160000});await shot('HD');
-   await p.locator('#picker #roomLinks a').first().click();await wait('isc');console.log('HD to ISC ok')
+ if(process.env.TEST_HD){
+   await p.goto(base+'?lang=en');await wait('west-campus');await click('#act');
+   await p.locator('iframe.active').waitFor({timeout:180000});
+   const f=p.frames()[1];
+   console.log('native walk',await f.evaluate(()=>D.journey.shot().walk));
+   assert(await f.evaluate(()=>D.journey.shot().walk));
+   await shot('native');
+   await f.locator('#list').click();await f.locator('#picker #roomLinks a').first().click();await shot('HD');
+   await f.click('#reachCenter');await f.waitForFunction(()=>document.getElementById('reachCenter').innerText.includes('Check in'));
+   await f.waitForTimeout(1200);await f.click('#reachCenter');await f.click('#roomPass #board');await f.click('#stampISC');
+   await f.click('#roomPass #souvenir');await f.waitForSelector('#roomPass #preview');await shot('stamped');
+   console.log('HD to ISC ok')
  }
  await p.close()
  }
