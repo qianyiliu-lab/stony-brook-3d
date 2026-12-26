@@ -1,24 +1,13 @@
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
-(async()=>{
- const root=path.resolve('docs'),out=path.resolve(process.argv[2]||'verify');fs.mkdirSync(out,{recursive:true});
- const server=http.createServer((req,res)=>{
-  const f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
-  if(!f.startsWith(root+path.sep)||!fs.existsSync(f)){res.writeHead(404);return res.end()}
-  res.setHeader('Content-Type',({js:'text/javascript',html:'text/html',css:'text/css',webp:'image/webp',json:'application/json',jpg:'image/jpeg'})[path.extname(f).slice(1)]||'application/octet-stream');
-  res.setHeader('Content-Length',fs.statSync(f).size);fs.createReadStream(f).pipe(res)
- });await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
- const base=process.argv[3]?.startsWith('https:')?process.argv[3]:'http://127.0.0.1:'+server.address().port+'/';
- let b;
- try{
- b=await chromium.launch({channel:'chrome',args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=d3d11']});
- const errors=[];
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const run=require('./browser.cjs');
+run(async({b,base,out,errors})=>{
  for(const phone of [false,true]){
  const p=await b.newPage({viewport:phone?{width:390,height:844}:{width:1350,height:810},deviceScaleFactor:phone?3:1,isMobile:phone,hasTouch:phone});
  const log=phone?'phone':'desktop';p.setDefaultTimeout(32000);
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack?.slice(0,420))});
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text().slice(0,110));console.log('ERROR',m.text().slice(0,165))}});
  await p.goto(base+('hd.html')+'?lang=en#west-campus');
- await p.waitForFunction(()=>window.ready,undefined,{timeout:180000});console.log('ready',log,await p.evaluate(()=>Math.round(performance.now())));
+ await p.waitForFunction(()=>window.ready,undefined,{timeout:180000});console.log('ready',log,await p.evaluate(()=>[Math.round(performance.now()),exteriorTiles,tileCount]));
  const test=async slug=>{
   const r=await p.evaluate(async slug=>{
     D.journey.go(D.journey.items.findIndex(v=>v.id===slug));D.journey.walk();
@@ -44,5 +33,4 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.close();
  }
  assert.deepEqual(errors,[])
- }finally{await b?.close();server.close()}
-})().catch(e=>{console.error(e);process.exitCode=1})
+}).catch(e=>{console.error(e);process.exitCode=1})

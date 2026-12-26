@@ -3,6 +3,8 @@ function startUI(){
  const {choose,t}=campusLanguage;
  const $=id=>document.getElementById(id),all=selector=>Array.from(document.querySelectorAll(selector));
  const {places:views,items,zones,groups,route}=campusDestinations(D);
+ // Append without changing authored route or interior indices.
+ items.push({i:items.length,...{"id":"reading-break","name":"草阶上的阅读时光","en":"Reading on the Steps","zone":"out","indoor":false,"eye":[108.269,0.147,-45.433],"aim":[106.931,-0.167,-43.759],"fov":45,"spawn":[108.269,-45.433]}});
  const step=campusWalk(D);
  const compact=()=>innerWidth<760,num=i=>String(i+1).padStart(2,'0');
  const category=v=>v.indoor?'inside':v.zone;
@@ -344,7 +346,13 @@ function startUI(){
     requestAnimationFrame(frameUI)
  }
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
- if(compact())renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));
+ function density(){
+   // Limit render-target memory on phones while resolving small type.
+   const phone=matchMedia('(pointer:coarse)').matches;
+   const cap=phone?Math.max(1.15,Math.min(1.65,Math.sqrt(770000/(innerWidth*innerHeight)))):1.45;
+   renderer.setPixelRatio(Math.min(devicePixelRatio,cap))
+ }
+ density();addEventListener('resize',density);
  const checkTrail=trail(views,toView,walking);
  const hall=D.library,door=hall.door;
  const badge=document.createElement('button');badge.id='reachCenter';badge.hidden=true;$('hud').append(badge);

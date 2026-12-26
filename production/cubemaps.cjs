@@ -1,47 +1,57 @@
-// Offline render pass over the restored bilingual Three.js scene. Run at repo root.
-const fs=require('fs'), path=require('path'),{pathToFileURL}=require('url'),{chromium}=require('playwright');
-(async()=>{
- const dir='docs/tour/views', size=1024;
- const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=d3d11','--allow-file-access-from-files']});
- try{
- const p=await browser.newPage({viewport:{width:size,height:size}});
- p.on('pageerror',e=>console.error(e.stack.slice(0,320)));
- p.on('console',e=>{if(e.type()==='error'||e.type()==='log')console.log(e.text().slice(0,140))});
- const file=path.resolve(process.argv[2]||'English/site/index.html');
- await p.goto(pathToFileURL(file).href+'?render&plain&lang=en',{timeout:120000});
- await p.waitForFunction(()=>window.ready,null,{timeout:180000});
- const catalogue=await p.evaluate(()=>{
-  const t=6.3;
-  return campusDestinations(D).items.map(({name,en,id,eye,aim,zone,indoor,swimmer,fov})=>{
-   if(swimmer!=null){
-    const o=D.flock.entries[swimmer].poseAt(t), a=o.yaw;
-    const local=([x,y,z])=>[o.x+x*cos(a)+z*sin(a),o.y+y,o.z-x*sin(a)+z*cos(a)];
-    eye=local(eye);aim=local(aim);
-   }
-   const d=V(...aim).sub(V(...eye)).normalize();
-   return {id,name,en,zone,indoor,eye,aim,fov,yaw:Math.atan2(d.x,-d.z),pitch:Math.asin(d.y)};
-  })
- });
- fs.writeFileSync('docs/tour/places.json',JSON.stringify(catalogue));
- for(const v of catalogue){
-  if(process.argv[3]&&!process.argv[3].split(',').includes(v.id))continue;
-  const dest=dir+'/'+v.id+'.webp';
-  if(fs.existsSync(dest)&&!process.argv[3])continue;
-  const img=await p.evaluate(({v,size})=>{
-   const film=document.createElement('canvas'); film.width=3*size;film.height=2*size;
-   const ctx=film.getContext('2d');
-   camera.up.set(0,1,0);pose(v.eye,v.aim,90);
+// Re-render the fast tour from the same HD renderer that runs on the website.
+// Run from repository root: node production/cubemaps.cjs [output directory] [id,id,...]
+// Preserve places.json, including the authored eye poses for the animated birds.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const run=require('./browser.cjs');
+run(async({b,base,out,errors})=>{
+
+ const size=2048,guard=16,edge=size+2*guard;
+ for(const d of ['detail','views'])fs.mkdirSync(path.join(out,d),{recursive:true});
+ const p=await b.newPage({viewport:{width:edge,height:edge}});
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('console',m=>{if(m.type()==='error'){errors.push(m.text().slice(0,360));console.error(errors.at(-1))}});
+ const choices=process.argv[3]?.split(',');
+ const places=JSON.parse(fs.readFileSync('docs/tour/places.json')).filter(v=>v.zone!=='library'&&(!choices||choices.includes(v.id)));
+ assert(places.length);
+ await p.goto(base+'hd.html?render&panorama&lang=en');
+ await p.waitForFunction(()=>window.ready,undefined,{timeout:180000});
+ const start=Date.now();
+ for(const v of places){
+  const data=await p.evaluate(async({v,size,guard})=>{
+   const sheet=document.createElement('canvas'),half=size/2;
+   sheet.width=3*half;sheet.height=2*half;
+   const ctx=sheet.getContext('2d',{alpha:false});
+   ctx.imageSmoothingQuality='high';
+   const full=document.createElement('canvas');full.width=full.height=size;
+   const copy=full.getContext('2d',{alpha:false});
+   const encode=(c,q)=>new Promise((ok,no)=>c.toBlob(blob=>{
+     if(!blob||blob.type!=='image/webp')return no(Error('WebP encoder unavailable'));
+     const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(blob)
+   },'image/webp',q));
+   // Aim the middle of tile 0 at the point of interest to keep faces and
+   // landmarks away from cube seams. Crop the AO filter's support region.
+   const basis=new T.Quaternion().setFromEuler(new T.Euler(v.pitch,-v.yaw,0,'YXZ'));
+   camera.up.set(0,1,0);pose(v.eye,v.aim,Math.atan((size+2*guard)/size)*360/Math.PI);
    camera.near=v.indoor?.04:.06;camera.updateProjectionMatrix();
-   const faces=[[0,0,-1], [1,0,0], [0,0,1],[-1,0,0],[0,1,0],[0,-1,0]];
+   if(canvas3.width!==size+guard*2||canvas3.height!==canvas3.width)throw Error('Render size mismatch');
+   const faces=[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0],[0,1,0],[0,-1,0]],pending=[];
    for(const [k,dir] of faces.entries()){
-     camera.up.set(0,k<4?1:0,k===4?1:k===5?-1:0);
-     camera.lookAt(camera.position.clone().add(V(...dir)));
+     camera.up.set(0,k<4?1:0,k===4?1:k===5?-1:0).applyQuaternion(basis);
+     camera.lookAt(camera.position.clone().add(V(...dir).applyQuaternion(basis)));
      draw(6.3);
-     ctx.drawImage(canvas3,k%3*size,Math.floor(k/3)*size);
+     copy.drawImage(canvas3,guard,guard,size,size,0,0,size,size);
+     ctx.drawImage(full,k%3*half,Math.floor(k/3)*half,half,half);
+     pending.push(encode(full,.87));
    }
-   return film.toDataURL('image/webp',.84).split(',')[1]
-  },{v,size});
-  fs.writeFileSync(dest,Buffer.from(img,'base64'));console.log(v.id,img.length);
+   pending.push(encode(sheet,.83));
+   return Promise.all(pending)
+  },{v,size,guard});
+  assert.deepEqual(errors,[]);
+  const bytes=data.map((s,i)=>{
+    const file=i<6?'detail/'+v.id+'-'+i+'.webp':'views/'+v.id+'.webp';
+    const buf=Buffer.from(s,'base64');assert(buf.length>1000);
+    fs.writeFileSync(path.join(out,file),buf);return buf.length
+  });
+  console.log(v.id,Math.round((Date.now()-start)/1000)+'s',bytes[6],bytes[0],bytes.reduce((a,b)=>a+b));
  }
- }finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1})
+},{bake:true}).catch(e=>{console.error(e);process.exitCode=1})

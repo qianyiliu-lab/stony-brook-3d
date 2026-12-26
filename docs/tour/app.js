@@ -16,7 +16,7 @@ let catalogue,renderer,scene,cam,room,sky,tex,current=null,idx=0,serial=0,spot=0
 const keys=new Set(),pointers=new Map(),pad=[0,0];
 let memory;
 try{let q=JSON.parse(read('sbu-isc-pin'));if(q&&q.date&&!Object.hasOwn(q,"u"))memory=q;else if(q&&q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)memory=q}catch{}
-const hd=id=>'hd.html?lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hd=id=>'hd.html?v=sky1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 let wing,floorY=0;
 const interior=()=>current?.zone==='library';
 const corridor=()=>interior()&&current!==isc;
@@ -31,7 +31,7 @@ function chooseWalk(){
  status.textContent=tr('Loading HD · 145 MB','高清加载中 · 145 MB');
  document.body.append(frame,bar);
  function show(){
-    clearInterval(timer);modal.close();resetInput();bar.remove();frame.classList.add('active');frame.focus();
+    clearInterval(timer);modal.close();resetInput();releaseDetails();bar.remove();frame.classList.add('active');frame.focus();
     document.title=tr('Full 3D · Courts of Light','高清漫游 · 光落庭间')
  }
  const timer=setInterval(()=>{
@@ -112,7 +112,8 @@ function labels(){
 }
 function fit(){
  const a=innerWidth/innerHeight;
- let ratio=Math.min(mobile?1.45:1.7,devicePixelRatio,Math.sqrt((mobile?930000:2480000)/(innerWidth*innerHeight)));
+ const pano=scene&&scene===skyScene;
+ let ratio=Math.min(mobile?(pano?2:1.45):(pano?2:1.7),devicePixelRatio,Math.sqrt((mobile?(pano?1510000:930000):(pano?4240000:2480000))/(innerWidth*innerHeight)));
  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
  if(c.width!==Math.floor(innerWidth*renderer.getPixelRatio())||c.height!==Math.floor(innerHeight*renderer.getPixelRatio()))renderer.setSize(innerWidth,innerHeight,false);cam.aspect=a;invalidate()
 }
@@ -124,7 +125,8 @@ function render(){
    hallCone.setFromProjectionMatrix(viewMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
    wing.root.visible=cam.position.x< -3.5||hallCone.intersectsBox(doorBounds);
  }
- renderer.render(scene,cam)
+ renderer.render(scene,cam);
+ if(scene===skyScene)queueDetail()
 }
 function frame(now){
  raf=0;if(!scene||document.hidden)return;
@@ -154,22 +156,84 @@ let scripts;
 function skybox(){
  skyScene=new T.Scene();
  const up=new T.Vector3(0,1,0);
- sky=new T.MeshBasicMaterial({side:T.DoubleSide});
+ sky=[];
  [[0,0,-1],[1,0,0],[0,0,1],[-1,0,0],[0,1,0],[0,-1,0]].forEach((d,i)=>{
    const g=new T.PlaneGeometry(2.0001,2.0001),uv=g.attributes.uv;
    for(let k=0;k<4;k++)uv.setXY(k,(uv.getX(k)*.999+.0005+i%3)/3,(uv.getY(k)*.999+.0005+1-Math.floor(i/3))/2);
-   const face=new T.Mesh(g,sky);face.position.set(...d);face.up.copy(i<4?up:new T.Vector3(0,0,i===4?1:-1));face.lookAt(0,0,0);
+   const face=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide}));
+   sky.push({face,atlas:uv.array.slice(),tile:new Float32Array([0,1,1,1,0,0,1,0])});face.position.set(...d);face.up.copy(i<4?up:new T.Vector3(0,0,i===4?1:-1));face.lookAt(0,0,0);
    skyScene.add(face)
  })
 }
+// Keep one small atlas for uninterrupted panning. Fetch the centre tile at
+// native resolution when the view settles, plus its neighbour at a seam.
+const detailMaps=new Map(),misses=new Set(),toward=new T.Vector3(),inverseBasis=new T.Quaternion();
+let settle,fetching,wanted='',activeAtlas=0;
+function bindFace(i,map,detail=false){
+ const {face,atlas,tile}=sky[i],uv=face.geometry.attributes.uv;
+ uv.array.set(detail?tile:atlas);uv.needsUpdate=true;
+ if(Boolean(face.material.map)!==Boolean(map))face.material.needsUpdate=true;
+ face.material.map=map
+}
+function releaseDetails(){
+ clearTimeout(settle);wanted='';misses.clear();
+ fetching?.abort();fetching=null;
+ for(const [i,map] of detailMaps){bindFace(i,tex);map.dispose()}
+ detailMaps.clear()
+}
+function releaseAtlas(){
+ releaseDetails();
+ if(!tex)return;
+ sky.forEach((_,i)=>bindFace(i,null));tex.dispose();tex=null
+}
+function queueDetail(){
+ if(!tex||activeAtlas!==serial||document.hidden||$('fullStage')?.classList.contains('active'))return;
+ cam.getWorldDirection(toward).applyQuaternion(inverseBasis);
+ const {x,y,z}=toward,weights=[-z,x,z,-x,y,-y];
+ const [a,b]=[0,1,2,3,4,5].sort((a,b)=>weights[b]-weights[a]);
+ const key=weights[b]>weights[a]*.72?''+a+b:String(a);
+ if(wanted!==key){
+    wanted=key;fetching?.abort();fetching=null
+ }else if(fetching||[...key].every(i=>detailMaps.has(+i)||misses.has(+i)))return;
+ clearTimeout(settle);settle=setTimeout(loadDetail,160)
+}
+async function loadDetail(){
+ if(activeAtlas!==serial||!tex||fetching||document.hidden)return;
+ const order=[...wanted].map(Number);
+ for(const i of order)if(detailMaps.has(i)){
+   const t=detailMaps.get(i);detailMaps.delete(i);detailMaps.set(i,t)
+ }
+ const i=order.find(n=>!detailMaps.has(n)&&!misses.has(n));
+ if(i===undefined)return;
+ const token=fetching=new AbortController(),id=current.id;
+ let url;
+ try{
+   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=sky1',{signal:token.signal});
+   if(!response.ok)throw Error(response.status);
+   url=URL.createObjectURL(await response.blob());
+   const t=await new T.TextureLoader().loadAsync(url);
+   if(fetching!==token||activeAtlas!==serial){t.dispose();return}
+   t.colorSpace=T.SRGBColorSpace;
+   detailMaps.set(i,t);bindFace(i,t,true);
+   while(detailMaps.size>(mobile?2:3)){
+     const [k,old]=detailMaps.entries().next().value;
+     bindFace(k,tex);old.dispose();detailMaps.delete(k)
+   }
+   invalidate()
+ }catch(e){if(!token.signal.aborted)misses.add(i)}
+ finally{
+   if(url)URL.revokeObjectURL(url);
+   if(fetching===token){fetching=null;queueDetail()}
+ }
+}
 async function openPlace(id){
- const ticket=++serial;
+ const ticket=++serial;clearTimeout(settle);fetching?.abort();
  const dest=['isc','international-student-center','s-1450'].includes(id)?isc:catalogue.find(q=>q.id===id)||catalogue[0];
  $('loading').hidden=false;$('loading').textContent=tr('Opening ','正在进入 ')+(zh?dest.name:dest.en)+'…';
  resetInput();passage=0;
  try{
   if(dest.zone==='library'){
-   scripts||=Promise.all([loadScript('land.js'),loadScript('room.js?v=door3'),loadScript('portal.js'),loadScript('wing.js'),loadScript('partition.js')]);await scripts;
+   scripts||=Promise.all([loadScript('land.js'),loadScript('room.js?v=sky1'),loadScript('portal.js'),loadScript('wing.js'),loadScript('partition.js?v=sky1')]);await scripts;
    if(ticket!==serial)return;
    if(!room){
     roomScene=new T.Scene();roomScene.background=new T.Color(0xe6e5db);
@@ -186,13 +250,21 @@ async function openPlace(id){
        aim(loc(v.eye),loc(v.aim));floorY=wing.floor(v.eye[0],v.eye[2],v.eye[1]-1.65)-.48;
      }
    }
-   if(tex){tex.dispose();tex=null;sky.map=null}
+   releaseAtlas()
   }else{
-   const newtex=await new T.TextureLoader().loadAsync('tour/views/'+dest.id+'.webp');
+   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=sky1';
+   const newtex=await loader.loadAsync(url).catch(async e=>{
+      if(ticket!==serial)throw e;
+      await new Promise(ok=>setTimeout(ok,280));return loader.loadAsync(url)
+   });
    if(ticket!==serial){newtex.dispose();return}
    newtex.colorSpace=T.SRGBColorSpace;newtex.generateMipmaps=false;newtex.minFilter=T.LinearFilter;
    if(!sky)skybox();
-   tex?.dispose();tex=sky.map=newtex;sky.needsUpdate=true;scene=skyScene;current=dest;idx=catalogue.indexOf(dest);
+   releaseAtlas();tex=newtex;activeAtlas=ticket;
+   sky.forEach((_,i)=>bindFace(i,tex));
+   skyScene.rotation.set(dest.pitch,-dest.yaw,0,'YXZ');
+   inverseBasis.copy(skyScene.quaternion).invert();
+   scene=skyScene;current=dest;idx=catalogue.indexOf(dest);
    cam.position.set(0,0,0);yaw=dest.yaw;pitch=dest.pitch;fov=innerWidth<innerHeight?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18)
   }
   cam.far=180;cam.near=.03;fit();labels();render();$('loading').hidden=true;
@@ -317,7 +389,7 @@ function bind(){
 }
 (async()=>{
  try{
-  catalogue=await (await fetch('tour/places.json')).json();
+  catalogue=await (await fetch('tour/places.json?v=sky1')).json();
   renderer=new T.WebGLRenderer({canvas:c,antialias:true,alpha:false,powerPreference:'low-power'});
   cam=new T.PerspectiveCamera(60,1,.03,80);fit();labels();bind();await direct()
  }catch(e){fail(e)}

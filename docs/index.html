@@ -4,17 +4,17 @@
 <title>Courts of Light · Stony Brook 3D</title>
 <meta name="description" content="A walk around Stony Brook’s West Campus, from Melville Library to Roth Pond. Independent work by Qianyi Liu.">
 <meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/cover.jpg">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="tour/tour.css?v=door3">
-<link rel="preload" href="tour/places.json" as="fetch" crossorigin>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="tour/tour.css?v=sky1">
+<link rel="preload" href="tour/places.json?v=sky1" as="fetch" crossorigin>
 <script>
 const initialView=location.hash.slice(1);
 for(const [file,as] of ['isc','s-1450','international-student-center'].includes(initialView)?
- [['land.js','script'],['room.js?v=door3','script'],['wing.js','script'],['portal.js','script'],['partition.js','script'],['court.webp','image']]:
- (!initialView||initialView==='west-campus'?[['views/west-campus.webp','image']]:[])){
+ [['land.js','script'],['room.js?v=sky1','script'],['wing.js','script'],['portal.js','script'],['partition.js?v=sky1','script'],['court.webp','image']]:
+ (!initialView||initialView==='west-campus'?[['views/west-campus.webp?v=sky1','image']]:[])){
  const link=document.createElement('link');link.rel='preload';link.as=as;if(as==='image')link.crossOrigin='anonymous';link.href='tour/'+file;document.head.append(link)
 }
 </script>
-<script defer src="tour/three.min.js"></script><script defer src="tour/app.js?v=door3"></script>
+<script defer src="tour/three.min.js"></script><script defer src="tour/app.js?v=sky1"></script>
 </head><body>
 <canvas id="stage" aria-label="Interactive campus" tabindex="0"></canvas>
 <div id="shade"></div>

@@ -1,17 +1,6 @@
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
-(async()=>{
- const root=path.resolve('docs'),out=path.resolve(process.argv[2]||'verify');fs.mkdirSync(out,{recursive:true});
- const server=http.createServer((req,res)=>{
-  const f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
-  if(!f.startsWith(root+path.sep)||!fs.existsSync(f)){res.writeHead(404);return res.end()}
-  res.setHeader('Content-Type',({js:'text/javascript',html:'text/html',css:'text/css',webp:'image/webp',json:'application/json',jpg:'image/jpeg'})[path.extname(f).slice(1)]||'application/octet-stream');
-  res.setHeader('Content-Length',fs.statSync(f).size);fs.createReadStream(f).pipe(res)
- });await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
- const base=process.argv[3]?.startsWith('https:')?process.argv[3]:'http://127.0.0.1:'+server.address().port+'/';
- let b;
- try{
- b=await chromium.launch({channel:'chrome',args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=d3d11']});
- const errors=[];
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const run=require('./browser.cjs');
+run(async({b,base,out,errors})=>{
  for(const phone of [false,true]){
  const p=await b.newPage({viewport:phone?{width:390,height:844}:{width:1350,height:810},deviceScaleFactor:phone?3:1,isMobile:phone,hasTouch:phone});
  const log=phone?'phone':'desktop';p.setDefaultTimeout(30000);
@@ -51,19 +40,25 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.keyboard.down('w');await p.waitForFunction(()=>current===isc);await p.waitForTimeout(440);await p.keyboard.up('w');await wait('isc');await shot('entered');await p.keyboard.down('s');await p.waitForFunction(()=>current!==isc);await p.waitForTimeout(360);await p.keyboard.up('s');await wait('melville-library-galleria');await shot('return');
  await click('#visit');await wait('isc');await p.waitForTimeout(1100);await p.reload();await wait('isc');assert((await p.locator('#act').innerText()).includes('✓'));
  await click('#act');await click('#noPin');await click('#back');await p.reload();await wait('isc');assert((await p.locator('#act').innerText()).includes('✓'));
- await p.goto(base+'?lang=en');await wait('west-campus');await noDuplicates();await shot('home');
- console.log('home',log,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((n,t)=>n+t.encodedBodySize,0)));
- await click('#places');await click('[data-open="roth-pond"]');await wait('roth-pond');await shot('pond');
+ await p.goto(base+'?lang=en');await wait('west-campus');await p.waitForFunction(()=>detailMaps.get(0)?.image.width===2048);await noDuplicates();await shot('home');
+ console.log('home',log,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((n,t)=>{n[t.name.includes('/detail/')?'detail':'initial']+=t.encodedBodySize;return n},{initial:0,detail:0})));
+ await click('#places');await click('[data-open="roth-pond"]');await wait('roth-pond');await p.waitForFunction(()=>detailMaps.has(0));await shot('pond');
  if(!phone&&process.env.TEST_ALL){
-   await p.evaluate(async()=>{for(let v of catalogue){await openPlace(v.id);if(current?.id!==v.id)throw Error(v.id)}});console.log('loaded all 46')
+   const count=await p.evaluate(async()=>{for(let v of catalogue){
+     await openPlace(v.id);if(current?.id!==v.id)throw Error(v.id);
+     if(v.zone!=='library'&&(!wanted.startsWith('0')||tex.image.width!==3072))throw Error('Invalid atlas '+v.id);
+   }return catalogue.length});assert.equal(count,47);console.log('loaded all',count)
  }
  if(process.env.TEST_HD){
    await p.goto(base+'?lang=en');await wait('west-campus');await click('#act');
    await p.locator('iframe.active').waitFor({timeout:180000});
    const f=p.frames()[1];
-   console.log('native walk',await f.evaluate(()=>D.journey.shot().walk));
+   console.log('native walk',await f.evaluate(()=>[D.journey.shot().walk,people?.group.userData.tailoring,renderer.getPixelRatio()]));
+   assert(await f.evaluate(()=>people.group.userData.tailoring.watches>0&&D.journey.items.length===47));
    assert(await f.evaluate(()=>D.journey.shot().walk));
    await shot('native');
+   await f.evaluate(()=>D.journey.go(D.journey.items.findIndex(x=>x.id==='reading-break')));
+   await f.waitForTimeout(950);await shot('readers');
    await f.locator('#list').click();await f.locator('#picker #roomLinks a').first().click();await shot('HD');
    await f.click('#reachCenter');await f.waitForFunction(()=>document.getElementById('reachCenter').innerText.includes('Check in'));
    await f.waitForTimeout(1200);await f.click('#reachCenter');await f.click('#roomPass #board');await f.click('#stampISC');
@@ -73,5 +68,4 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.close()
  }
  assert.deepEqual(errors,[])
- }finally{await b?.close();server.close()}
-})().catch(e=>{console.error(e);process.exitCode=1})
+}).catch(e=>{console.error(e);process.exitCode=1})

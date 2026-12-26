@@ -7,7 +7,7 @@ const sun=new T.DirectionalLight(0xffd9ae,3.8),hemi=new T.HemisphereLight(0xc0dc
 let soft=new T.DirectionalLight(0xffc9b1,.4);soft.position.set(33,22,-72);
 scene.add(sun,sun.target,hemi,soft);
 sun.castShadow=true;sun.shadow.mapSize.setScalar(offline?4096:3072);
-sun.shadow.bias=-.00012;sun.shadow.normalBias=.09;sun.shadow.camera.near=1;sun.shadow.camera.far=3900;scene.fog=new T.FogExp2(0xe5dacc,.000615);
+sun.shadow.bias=-.00012;sun.shadow.normalBias=.09;sun.shadow.camera.near=1;sun.shadow.camera.far=3900;scene.fog=new T.FogExp2(0xe5dacc,.000475);
 let skyU={sun:{value:V(0,1,0)},top:{value:C(0x5987b9)},low:{value:C(0xffefe3)},warm:{value:.6},night:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(3950,36,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:skyU,vertexShader:`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`varying vec3 v;uniform vec3 top,low,sun;uniform float warm,night;
@@ -30,11 +30,11 @@ function light(p=1){
  lightState=p;let w=Math.min(p,1),n=night=clamp(p-1,0,1);
  let tint=(a,b,c)=>C(a).lerp(C(b),w).lerp(C(c),n);
  skyU.top.value.copy(tint(0x5386bf,0x5881a2,0x142444));skyU.low.value.copy(tint(0xd8e8ef,0xf5ddc7,0x836477));skyU.warm.value=(.12+w*.85)*(1-n);skyU.night.value=n;
- scene.fog.color.copy(tint(0xcddfe8,0xf3dcc7,0x625268));
- sun.color.copy(tint(0xfff4e4,0xffc37b,0xff8954));sun.intensity=(3.38+w*.98)*(1-n*.988);
+ scene.fog.color.copy(tint(0xb6d4eb,0xe0d2c3,0x596984));
+ sun.color.copy(tint(0xfff2dd,0xffca8e,0xff8954));sun.intensity=(3.25+w*.94)*(1-n*.988);
  hemi.color.copy(tint(0xe0eeff,0xcddfff,0x779ce8));hemi.groundColor.copy(tint(0xdec9ae,0xeac4a9,0x584853));
- hemi.intensity=(1.78-.09*w)*(1-.48*n);soft.intensity=.29*(1-n);
- renderer.toneMappingExposure=1.05+n*.12;
+ hemi.intensity=(1.86-.055*w)*(1-.48*n);soft.intensity=.29*(1-n);
+ renderer.toneMappingExposure=1.025+n*.145;
  for(let m of glows)m.emissiveIntensity=.032+w*.096+n*(m.name.includes("Washi")?.72:1.69);
  opticsSuite?.update(n);opal.emissiveIntensity=.16+n*2.6;
  skyU.sun.value.set(-.77,1.25-.92*w-.26*n,.61).normalize();renderer.shadowMap.needsUpdate=true
@@ -53,11 +53,11 @@ function pose(from,target,fov=45,wide=0){
  let span=wide||clamp(hypot(from[0]-target[0],from[1]-target[1],from[2]-target[2])*1.3,85,1100);
  shadows(Math.round(target[0]/25)*25,Math.round(target[2]/25)*25,Math.ceil(span/50)*50)
 }
-let displayView=null;
+let displayView=null,verge=null;
 function draw(t){
  D.rooms?.frame(camera,night,!land.visible);D.meadow?.(camera,t,land.visible);
  sky.position.copy(camera.position);lm.update(t,night);people?.update(t,night);air?.update(t,night);branches?.update(t);updateOptics?.(t);D.pond.material.map.offset.y=t*.017;
- D.venueFloor?.(camera,t);
+ D.venueFloor?.(camera,t);verge?.(camera,t,night);
  if(camera.position.y<42)renderer.shadowMap.needsUpdate=true;
  if(displayView)displayView.draw(scene,camera,night);
  else renderer.render(scene,camera)
@@ -96,18 +96,21 @@ async function init(){
  await progress(4,"绑定人物与水鸟动作");
  if(typeof addPeople==='function')people=addPeople(T,street,D);
  await people?.ready;
+ enrichPeople(T,D,scene,people);
  if(typeof addAtmosphere==="function")air=addAtmosphere(T,flora,D);updateOptics=await optics();build.visible=false;light(.83);
  await window.finishData;
  await progress(5,"加载石材、砖墙与玻璃");
  if(typeof upgradeSurfaces==='function')await upgradeSurfaces(T,land,civic,D);
+ verge=enrichLandscape(T,D,scene);
  await progress(6,"计算天光与立面反射");
  if(!location.search.includes('plain')&&!location.search.includes('model'))displayView=makeDisplay(T,renderer,matchMedia('(pointer:coarse)').matches);
  D.rooms?.reserve(scene);
- opticsSuite=await initDaylight();globalThis.timing?.('materials');await D.galleryReflections?.();await progress(7,"绘制第一帧");light(.83);pose([322,181,283],[28,1,-40]);draw(0);
+ opticsSuite=await initDaylight();globalThis.timing?.('materials');await D.galleryReflections?.();refineGlazing(T,scene);await progress(7,"绘制第一帧");light(.83);pose([322,181,283],[28,1,-40]);draw(0);
  console.log('Scene',renderer.info.render.calls,renderer.info.render.triangles);
  await progress(8,"进入石溪大学");
  if(!offline){
     window.tileCount=partitionStatic(T,D.library.root,false);
+    window.exteriorTiles=partitionStatic(T,scene,false,true);
     // A tighter second test for long mesh bounds. Keep the native sphere
     // test for moving canopies, skins, instances and displaced surfaces.
     const tested=new WeakMap();

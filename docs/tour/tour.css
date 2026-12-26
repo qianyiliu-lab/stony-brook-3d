@@ -2,7 +2,7 @@
 :root{color-scheme:dark;--bone:#fff9ef;--glass:#172430df;--line:#ffffff40;--warm:#ffd798;--bot:max(22px,env(safe-area-inset-bottom));--top:max(22px,env(safe-area-inset-top))}
 body{margin:0;background:radial-gradient(ellipse at 43% 27%,#355363,#10212d 72%);font:15px 'Segoe UI',Arial,sans-serif;color:var(--bone);height:100dvh;overflow:hidden;overscroll-behavior:none}
 [hidden]{display:none!important}#stage,#shade{position:fixed;inset:0;width:100%;height:100%;outline:0;touch-action:none}
-#stage{cursor:grab}#stage:active{cursor:grabbing}#shade{pointer-events:none;background:linear-gradient(#110d0c87,transparent 20%,transparent 57%,#120e0db0)}
+#stage{cursor:grab}#stage:active{cursor:grabbing}#shade{pointer-events:none;background:linear-gradient(#061b336e,transparent 17%,transparent 57%,#120e0db0)}
 header,.row,.cluster,nav{display:flex;align-items:center;gap:6px}header,.row{justify-content:space-between}header{position:fixed;top:var(--top);left:3.5vw;right:3.5vw;pointer-events:none}
 strong,h1,h2{font:normal 28px/1.1 Georgia,'Times New Roman',serif;display:block;margin:6px 0}
 h1{font-size:clamp(31px,3.35vw,54px);letter-spacing:-.03em}

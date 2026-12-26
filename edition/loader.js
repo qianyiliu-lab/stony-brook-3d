@@ -56,7 +56,7 @@
    }});
    const bytes=source.pipeThrough(new DecompressionStream('gzip')).getReader();
    async function script(url){
-     const el=document.createElement('script');el.src=url;
+     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+"?v=sky1":url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
    }
@@ -75,11 +75,12 @@
          slices.push(part.subarray(offset,offset+take));pos+=take;offset+=take
       }
       if(i===69||i===72)continue;
-      if(i===11){await script('tour/melville.js');continue}
+      const overrides={11:'melville',65:'daylight',67:'surfaces',68:'grade-view'};
+      if(overrides[i]){await script('tour/'+overrides[i]+'.js');continue}
       const url=URL.createObjectURL(new Blob(slices,{type:'text/javascript'}));
       try{await script(url)}finally{URL.revokeObjectURL(url)}
       if(i===59){
-        await script('tour/hd-light.js');
+        await Promise.all(['hd-light','glazing','landscape','people-detail'].map(n=>script('tour/'+n+'.js')));
         building=init().then(()=>null,e=>e)
       }
    }
