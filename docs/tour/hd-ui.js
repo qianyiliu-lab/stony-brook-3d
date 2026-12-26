@@ -6,7 +6,8 @@ function startUI(){
  const {places:views,items,zones,groups,route}=campusDestinations(D);
  // Append without changing authored route or interior indices.
  items.push({i:items.length,...{"id":"reading-break","name":"草阶上的阅读时光","en":"Reading on the Steps","zone":"out","indoor":false,"eye":[108.269,0.147,-45.433],"aim":[106.931,-0.167,-43.759],"fov":45,"spawn":[108.269,-45.433]}});
- const step=campusWalk(D);
+ protectWalk(D);
+ const step=campusWalk(walkObstacles(T,D,branches));
  const compact=()=>innerWidth<760,num=i=>String(i+1).padStart(2,'0');
  const category=v=>v.indoor?'inside':v.zone;
  const groupButtons=Object.entries(groups).map(([key,name])=>'<button type="button" data-type="'+key+'">'+name+' <small>'+items.filter(v=>category(v)===key).length+'</small></button>').join('');
@@ -398,4 +399,82 @@ function startUI(){
  if(params.has('walk')&&!walk)walking();
  if(params.has('threshold'))atDoor();
  campusPresentation.run(frameUI,restoreDisplay)
+}
+
+// Finish depths are measured directly from the authored meshes. Leave the
+// door openings unchanged, including both SAC entrances and the ISC route.
+function protectWalk(D){
+ const add=(zone,bounds)=>{
+    const room=D.rooms.registry.get(zone);
+    if(!room||room.userData?.guarded)return;
+    room.walls.push(...bounds);room.userData={...room.userData,guarded:true};room.refresh()
+ };
+ // Walnut ribs project in front of the backing wall at the west corner.
+ add('sac',[
+   [-72.075,24.58,.404,5.90],
+   [-72.135,19.75,.26,3.77],[-72.135,2.04,.26,17.28],
+   [-70.33,-6.521,3.86,.23],[-56.29,-6.521,10.26,.23]
+ ]);
+ // The ficus canopy spreads beyond its ceramic pot at head height.
+ add('theatre',[[36.65,-55.036,1.464,1.694,0,-3.34,-.241]]);
+ // Include the four projecting shades and their veneer backplates.
+ add('wang',Array.from({length:4},(_,i)=>[-37.596+i*5.978,-9.134,.15,.113,0,-3.304,-2.632]))
+}
+
+// Add planting footprints to the walk controller's existing obstacle test.
+// The scene's visibility-swapped trees are camera dependent. Use their root
+// records here so that looking away never opens a hole through a trunk.
+function walkObstacles(T,D,branches){
+ const bins=new Map(),key=(x,z)=>Math.floor(x/4)*8192+Math.floor(z/4);
+ let count=0;
+ function circle(x,z,r){
+   if(![x,z,r].every(Number.isFinite))return;
+   const item={x,z,r2:r*r};count++;
+   for(let u=Math.floor((x-r)/4);u<=Math.floor((x+r)/4);u++)
+   for(let v=Math.floor((z-r)/4);v<=Math.floor((z+r)/4);v++){
+     const k=u*8192+v;
+     if(!bins.has(k))bins.set(k,[]);
+     bins.get(k).push(item)
+   }
+ }
+ const tree=(x,z,h,w,d)=>{
+   if(h>.2&&w>.2&&d>.2)circle(x,z,.285+Math.min(.625,Math.max(.096,.038*Math.max(w,d),.027*h)))
+ };
+ const measured=D.measuredGrove||[];
+ for(const row of measured){
+   // The low fork of the SAC tree extends beyond the central stem at eye level.
+   if(Math.hypot(row[0]+30.528,row[1]-20.77)<.05)circle(row[0],row[1],.934);
+   else tree(...row)
+ }
+ for(const row of window.SBU_WOODLAND?.season?.surveyPatches||[]){
+   if(!measured.some(r=>Math.hypot(r[0]-row[0],r[1]-row[1])<1.35))tree(...row)
+ }
+ const matrix=new T.Matrix4();
+ for(const mesh of branches?.original||[]){
+   const outside=mesh.geometry.attributes.position.count<201;
+   for(let i=0;i<mesh.count;i++){
+     mesh.getMatrixAt(i,matrix);
+     const e=matrix.elements,x=e[12],z=e[14],h=e[5];
+     if(outside){
+       // The pool occupies one of the retired survey positions.
+       if(Math.abs(x+329.8)<.05&&Math.abs(z+79.5)<.05)continue;
+       tree(Math.round(x*10)/10,Math.round(z*10)/10,h,h*.70,h*.70)
+     }else tree(x,z,h,Math.hypot(e[0],e[2])*.72,Math.hypot(e[8],e[10])*.71)
+   }
+ }
+ // The four tall shrubs by the Administration building. Low ground cover
+ // does not constrain movement. Local coordinates follow administration.js.
+ const room=D.rooms?.registry.get('admin');
+ if(room){
+   for(const [u,v,r]of [[-55.121,9.918,1.01],[-50.18,6.848,.917],[-60.417,-1.412,1.065],[-59.711,-1.731,.706]])
+     circle(...room.world(u,v),r)
+ }
+ const data=Object.create(D);
+ data.traffic={blocked(x,z){
+   const candidates=bins.get(key(x,z));
+   if(candidates)for(const t of candidates)if((x-t.x)**2+(z-t.z)**2<t.r2)return true;
+   return D.traffic?.blocked(x,z)
+ }};
+ D.walkFootprints=count;
+ return data
 }

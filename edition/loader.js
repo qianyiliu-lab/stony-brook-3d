@@ -56,7 +56,7 @@
    }});
    const bytes=source.pipeThrough(new DecompressionStream('gzip')).getReader();
    async function script(url){
-     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+"?v=steady1":url;
+     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+"?v=steady2":url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
    }
@@ -75,12 +75,23 @@
          slices.push(part.subarray(offset,offset+take));pos+=take;offset+=take
       }
       if(i===69||i===72)continue;
-      const overrides={11:'melville',65:'daylight',67:'surfaces',68:'grade-view'};
+      const overrides={11:'melville',19:'meadow',65:'daylight',67:'surfaces',68:'grade-view'};
       if(overrides[i]){await script('tour/'+overrides[i]+'.js');continue}
+      // Preserve the verified archive and the original capture as a fallback.
+      // Four views each for Staller, Roth, the plaza and the science quad.
+      if(i===13||i===14||i===52){
+        const source=await new Blob(slices).text();
+        let group=i===13?2:i===14?1:0;
+        const useCache=source.replace(/renderer\.setRenderTarget\(out\);renderer\.render\(scene,cam\);\s*renderer\.readRenderTargetPixels\(out,0,0,(?:W,H|wide,high),(rgba|gl)\);/g,(live,buffer)=>{
+           const index=i===52?'Object.keys(maps).indexOf(key)':(group++*4)+'+i';
+           return 'if(!campusLight.read?.('+index+',out,'+buffer+')){withReflectionCamera(cam,()=>{'+live+'})}'
+        });
+        slices.length=0;slices.push(useCache)
+      }
       const url=URL.createObjectURL(new Blob(slices,{type:'text/javascript'}));
       try{await script(url)}finally{URL.revokeObjectURL(url)}
       if(i===59){
-        await Promise.all(['hd-light','glazing','landscape','people-detail'].map(n=>script('tour/'+n+'.js')));
+        await Promise.all(['light-cache','hd-light','glazing','landscape','people-detail'].map(n=>script('tour/'+n+'.js')));
         building=init().then(()=>null,e=>e)
       }
    }

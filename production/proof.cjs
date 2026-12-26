@@ -4,8 +4,8 @@ run(async({b,base,out,errors})=>{
  const p=await b.newPage({viewport:{width:1280,height:768}});
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack?.slice(0,250))});
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text().slice(0,130));console.log('ERROR',m.text().slice(0,210))}});
- await p.goto(base+'hd.html?render&lang=en');await p.waitForFunction(()=>window.ready,undefined,{timeout:180000});
- console.log('ready',await p.evaluate(()=>Math.round(performance.now())));
+ await p.goto(base+'hd.html?render&lang=en'+(process.env.BAKED?'&baked':''));await p.waitForFunction(()=>window.ready,undefined,{timeout:180000});
+ console.log('ready',await p.evaluate(()=>[Math.round(performance.now()),D.surfaceBytesSaved,D.roughnessBytesSaved,campusLight.stats,people.group.userData.tailoring]));
  const catalog=JSON.parse(fs.readFileSync('docs/tour/places.json'));
  if(process.env.SUN)await p.evaluate(n=>light(n),Number(process.env.SUN));
  const slugs=(process.env.VIEWS||'west-campus,academic-mall,melville,steps,reading-break,wang-center,east-walk,sac,roth-pond,mallard,fountain,the-brook,main-stage,sac-market,zodiac-gallery,north-reading-room,administration,lavalle,staller-lobby,west-apartments').split(',');
@@ -29,6 +29,16 @@ run(async({b,base,out,errors})=>{
  }
  const probe=await p.evaluate(()=>{let q;scene.traverse(o=>{if(o.material?.name==='East reading room • gallery glass')q=o.material.map.image});return q?.toDataURL('image/jpeg',.9).split(',')[1]});
  if(probe)fs.writeFileSync(path.join(out,'reflection.jpg'),Buffer.from(probe,'base64'));
+ const wrong=await p.evaluate(()=>{
+    const bad=new Set();
+    scene.traverse(o=>{
+      const m=o.material;
+      if(m?.roughnessMap?.format===T.RedFormat&&m.roughnessMap.name.endsWith('-Rough')&&
+          !m.customProgramCacheKey().includes('-rough-r8'))bad.add(m.name)
+    });
+    return [...bad]
+ });
+ assert.deepEqual(wrong,[],'Unbound single-channel finish');
  const groups=await p.evaluate(()=>{
     let list={};
     scene.traverse(o=>{if(o.material?.name)list[o.material.name]=(list[o.material.name]||0)+1});

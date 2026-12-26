@@ -16,7 +16,8 @@ let catalogue,renderer,scene,cam,room,sky,tex,current=null,idx=0,serial=0,spot=0
 const keys=new Set(),pointers=new Map(),pad=[0,0];
 let memory;
 try{let q=JSON.parse(read('sbu-isc-pin'));if(q&&q.date&&!Object.hasOwn(q,"u"))memory=q;else if(q&&q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)memory=q}catch{}
-const hd=id=>'hd.html?v=steady1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hd=id=>'hd.html?v=steady2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?145:innerWidth<740?150:innerWidth<820?155:160;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
 const corridor=()=>interior()&&current!==isc;
@@ -28,7 +29,7 @@ function chooseWalk(){
  const url=hd(id).replace('hd.html?','hd.html?walk=1&');
  frame.id='fullStage';frame.title=tr('Full campus','高清校园');frame.allow='fullscreen';frame.src=url;
  status.disabled=true;bar.id='fullProgress';cancel.textContent='×';cancel.ariaLabel=tr('Cancel','取消');bar.append(status,cancel);
- status.textContent=tr('Loading HD · 145 MB','高清加载中 · 145 MB');
+ status.textContent=tr('Loading HD · '+hdWeight()+' MB','高清加载中 · '+hdWeight()+' MB');
  document.body.append(frame,bar);
  function show(){
     if(!frame.contentWindow.ready&&!frame.contentWindow.hdNotice&&!frame.contentDocument.querySelector('#splash > a'))return;
@@ -105,7 +106,7 @@ function labels(){
  $('pad').hidden=!(inside||walking());
  $('type').textContent=inside?tr('Melville Library   /   1F   /   S-1450','梅尔维尔图书馆  /  一层  /  S-1450'):tr('West Campus   /   360°','西校区   /   360°')+'    '+(idx+1)+' / '+catalogue.length;
  document.querySelector('h1').textContent=zh?current.name:current.en;
- $('hint').textContent=inside?(spot?spots[spot][+zh]+'   ·   ':'')+(spot===3?tr('Tap the map to pin your hometown','点击地图标记家乡'):tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动')):tr('Drag to look · Arrows to travel · HD walk downloads 145 MB once','拖动环顾 · 箭头换景 · 高清步行首次需约 145 MB');
+ $('hint').textContent=inside?(spot?spots[spot][+zh]+'   ·   ':'')+(spot===3?tr('Tap the map to pin your hometown','点击地图标记家乡'):tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动')):tr('Drag to look · Arrows to travel · HD walk downloads '+hdWeight()+' MB once','拖动环顾 · 箭头换景 · 高清步行首次需约 '+hdWeight()+' MB');
  if(walking()){
   $('type').textContent=tr('Melville Library   /   Walk','梅尔维尔图书馆  /  步行');
   $('hint').textContent=tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动');
@@ -214,7 +215,7 @@ async function loadDetail(){
  const token=fetching=new AbortController(),id=current.id;
  let url;
  try{
-   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=sky1',{signal:token.signal});
+   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=steady2',{signal:token.signal});
    if(!response.ok)throw Error(response.status);
    url=URL.createObjectURL(await response.blob());
    const t=await new T.TextureLoader().loadAsync(url);
@@ -258,7 +259,7 @@ async function openPlace(id){
    }
    releaseAtlas()
   }else{
-   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=sky1';
+   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=steady2';
    const newtex=await loader.loadAsync(url).catch(async e=>{
       if(ticket!==serial)throw e;
       await new Promise(ok=>setTimeout(ok,280));return loader.loadAsync(url)
@@ -297,7 +298,7 @@ function places(){
  sheet.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{modal.close();goSpot(+b.dataset.spot)})
 }
 function info(){
- dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures, music and the five-stop trail (about 145 MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 145 MB。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · 145 MB','进入高清三维 · 145 MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p>')
+ dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures, music and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p>')
 }
 function localDate(){const d=new Date();return new Date(+d-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
 function checkIn(){

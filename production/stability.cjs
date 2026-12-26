@@ -18,6 +18,17 @@ run(async({b,out,base,errors})=>{
    for(const e of ['visibilitychange','webglcontextlost','webglcontextrestored','pageshow','pagehide'])
     addEventListener(e,()=>console.debug('GPU '+e+' '+document.visibilityState+' '+location.pathname),true);
  });
+ if(opts.BOOTLOSS)await p.addInitScript(()=>{
+   if(location.pathname.endsWith('/hd.html')&&!new URL(location.href).searchParams.has('resume')){
+     window.timing=step=>{
+       if(step===3){
+         const ext=renderer.getContext().getExtension('WEBGL_lose_context');
+         if(!ext)throw Error('No simulation extension');
+         ext.loseContext();setTimeout(()=>ext.restoreContext(),1200)
+       }
+     }
+   }
+ });
  const counters={};
  cdp.on('Page.screencastFrame',({data,metadata,sessionId})=>{
    cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
@@ -36,7 +47,7 @@ run(async({b,out,base,errors})=>{
    }
  });
  await cdp.send('Page.startScreencast',{format:'png',maxWidth:275,maxHeight:165,everyNthFrame:1});
- let f;
+ let f,device,elapsed;
  try{
    const id=opts.VIEW||'west-campus',begin=Date.now();
    if(opts.DIRECT){
@@ -52,11 +63,13 @@ run(async({b,out,base,errors})=>{
    await f.waitForFunction(()=>window.ready||document.querySelector('#splash > a'),undefined,{timeout:190000});
    mark('switch');
    if(f!==p)await p.locator('iframe.active').waitFor({timeout:12000});
-   const device=await f.evaluate(()=>{
+   if(opts.BOOTLOSS)assert(await f.evaluate(()=>new URL(location.href).searchParams.has('resume')));
+   device=await f.evaluate(()=>{
     const gl=renderer.getContext();
-    return {screen:[innerWidth,innerHeight],render:[gl.drawingBufferWidth,gl.drawingBufferHeight],samples:gl.getParameter(gl.SAMPLES),post:displayView?.samples,textures:renderer.info.memory.textures,view:D.journey.items[D.journey.shot().idx].id}
+    return {screen:[innerWidth,innerHeight],render:[gl.drawingBufferWidth,gl.drawingBufferHeight],samples:gl.getParameter(gl.SAMPLES),post:displayView?.samples,reflections:typeof campusLight==='object'?campusLight.stats:null,textures:renderer.info.memory.textures,view:D.journey.items[D.journey.shot().idx].id}
    });
-   console.log('active',Date.now()-begin,device);
+   elapsed=Date.now()-begin;
+   console.log('active',elapsed,device);
    await pause(1050);mark('idle');await shot('arrival');
    await p.keyboard.down('w');mark('walk');await pause(2600);
    await p.mouse.move(width*.35,height*.5);await p.mouse.down();
@@ -77,11 +90,32 @@ run(async({b,out,base,errors})=>{
      await f.evaluate(slug=>{D.journey.go(D.journey.items.find(x=>x.id===slug).i);D.journey.walk()},slug);
      await pause(1050);await shot(slug)
    }
+   if(opts.SOAK){
+     for(const [i,id]of ['academic-mall','east-walk','roth-pond','wang-center','melville','reading-break','west-campus','steps','library-east-doors','sac-lobby','west-campus'].entries()){
+       mark('route-'+i);
+       await f.evaluate(id=>{
+          const dest=D.journey.items.find(x=>x.id===id);D.journey.go(dest.i);
+          if(!D.journey.shot().walk)D.journey.walk();
+          document.getElementById('light').click()
+       },id);
+       await pause(650);
+       const key=['w','a','d','s'][i%4];
+       await p.keyboard.down(key);await pause(1600);
+       await p.mouse.move(width*.50,height*.53);await p.mouse.down();
+       await p.mouse.move(width*(i%2?.19:.79),height*(i%2?.52:.58),{steps:42});await p.mouse.up();
+       await pause(960);await p.keyboard.up(key);
+       await shot('route-'+i+'-'+id);
+       const ok=await f.evaluate(()=>window.ready&&!renderer.getContext().isContextLost()&&
+         camera.position.toArray().every(Number.isFinite)&&renderer.info.render.calls>0);
+       assert(ok,'No active scene at '+id)
+     }
+   }
    if(opts.LOSS){
      mark('lost');
      await f.evaluate(()=>{const ext=renderer.getContext().getExtension('WEBGL_lose_context');if(!ext)throw Error('No simulation extension');ext.loseContext();setTimeout(()=>ext.restoreContext(),1600)});
      await pause(960);await shot('lost');
-     mark('recover');await pause(12000);
+     mark('recover');
+     if(!opts.VERIFY)await pause(12000);
      if(opts.VERIFY)await f.waitForFunction(()=>window.ready&&!renderer.getContext().isContextLost(),undefined,{timeout:90000});
      await pause(1200);await shot('recovered');
    }
@@ -91,9 +125,14 @@ run(async({b,out,base,errors})=>{
      const a=frames.filter(v=>v.step===s),dim=a.filter(v=>v.dark).length;
      report[s]=[a.length,dim,Math.min(...a.map(v=>v.mean)),Math.max(...a.map(v=>v.mean))]
    }
-   fs.writeFileSync(file('frames.json'),JSON.stringify({events,errors,report,frames},null,1));
+   fs.writeFileSync(file('frames.json'),JSON.stringify({device,elapsed,events,errors,report,frames},null,1));
    console.log('frames / dark / min / max',report,'errors',errors.slice(0,2));
    await context.close();
-   if(opts.VERIFY){assert(!errors.length);assert(!frames.find(v=>v.dark&&v.step!=='start'))}
+   if(opts.VERIFY){
+     assert(!errors.length);assert(!frames.find(v=>v.dark&&v.step!=='start'));
+     assert(report.walk?.[0]>0,'No walking samples');
+     if(opts.LOSS)assert(report.lost?.[0]>0&&report.recover?.[0]>0,'Recovery was not sampled');
+     if(opts.VERIFY_CACHED)assert(device?.reflections?.hdr&&device.reflections.faces===16,'Missing stored reflections')
+   }
  }
 }).catch(e=>{console.error(e);process.exitCode=1})

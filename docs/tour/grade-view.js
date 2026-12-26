@@ -180,5 +180,5 @@ function makeDisplay(T,renderer,low=false){
     stats.triangles+=triangles+2;
     stats.calls+=calls+1;
   }
-  return {draw,config:U,get samples(){return dst.samples},dispose(){dst.dispose();screen.dispose();tap.dispose();film.dispose();quad.geometry.dispose()}};
+  return {draw,warm:(world,cam)=>prelight(world,cam,dst,'view'),config:U,get samples(){return dst.samples},dispose(){dst.dispose();screen.dispose();tap.dispose();film.dispose();quad.geometry.dispose()}};
 }

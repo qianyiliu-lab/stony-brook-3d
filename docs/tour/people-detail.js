@@ -1,8 +1,9 @@
-// Garment detail for the existing animated campus cast. No pose or UV changes.
+// Garment detail for the existing animated campus cast. Preserve the original UVs.
 // A rest-space point stays on the same thread as a limb bends. The per-avatar
 // mask is shared by all instances, including the two indexed LODs.
 function enrichPeople(T,D,scene,people){
   if(!people?.actors?.length||people.group.userData.tailoring)return;
+  const fitted=fitRestingHands(T,people);
   const roots=new Map(),masks=new Map(),materials=new Set();
   for(const P of people.actors){
     const {model:m}=P;
@@ -168,7 +169,7 @@ function enrichPeople(T,D,scene,people){
     };
     mat.needsUpdate=true
   }
-  people.group.userData.tailoring={watches:fitCampusWatches(T,D,people),prototypes:new Set(people.actors.map(a=>a.avatar)).size,finishes:masks.size,materials:materials.size};
+  people.group.userData.tailoring={fitted,contacts:addSeatContact(T,D,people),watches:fitCampusWatches(T,D,people),prototypes:new Set(people.actors.map(a=>a.avatar)).size,finishes:masks.size,materials:materials.size};
   return people.group.userData.tailoring
 }
 // A 36 mm analogue watch for short sleeves. Intersect the clothed character's
@@ -286,4 +287,93 @@ function campusHairEdge(model){
     edge[i]=Math.round(255*(1-Math.sqrt(d)/radius))
   }
   return edge
+}
+
+// Seated readers already have animated heel contact on the lower turf.
+// Add a separate, bounded contact patch on the cap, in the seat's own frame.
+function addSeatContact(T,D,people){
+ const pos=[],tint=[],indices=[];
+ for(const actor of people.actors){
+   const p=actor.path;
+   if(!actor.sit||p.indoors||!Number.isFinite(p.h))continue;
+   const [u,v]=D.toLawn(p.x,p.z);
+   const seat=D.siteSurvey.steps.find(([z,h,,lo,hi])=>u>lo&&u<hi&&Math.abs(h+.036-p.h)<.003&&Math.abs(z+.152-v)<.035);
+   if(!seat)continue;
+   const n=20,k=16,offset=pos.length/3;
+   for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){
+     const dx=(i/n-.5)*1.11,dz=seat[0]-.145+.772*j/k-v;
+     const [x,z]=D.fromLawn(u+dx,v+dz);
+     const r=dx*dx/.113+dz*dz/.083;
+     const wide=Math.exp(-1.7*r),contact=Math.exp(-5.17*r);
+     const a=(.35*wide+.42*contact)*Math.min(1,i/3,(n-i)/3,j/1.18,(k-j)/2.4);
+     pos.push(x,p.h+.0012,z);tint.push(.012,.008,.009,a);
+     if(i&&j){
+       let h=offset+j*(n+1)+i;
+       indices.push(h-n-2,h-1,h,h-n-2,h,h-n-1)
+     }
+   }
+ }
+ if(!indices.length)return 0;
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(tint,4));g.setIndex(indices);
+ const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const seats=new T.Mesh(g,mat);seats.name='Staller Steps • seated contact';people.group.add(seats);
+ return indices.length/(20*16*6)
+}
+
+// Adapt the resting pose on the Staller cap to the curved denim surface.
+// The pose solver recomputes its palm basis and digital joints every frame.
+// Copy only these small bind parameters, keeping the same skeleton and LODs.
+function fitRestingHands(T,people){
+ const actor=people.actors.find(p=>p.batch.name==='Staller Steps'&&p.sit&&
+   p.avatar===2&&p.restMask===3&&!p.talk&&!p.read&&!p.phone);
+ if(!actor)return 0;
+ const m=actor.model;
+ const bases=m.bases.slice(),hands=m.hands.map(list=>list.slice());
+ const bend=(q,a)=>q.clone().invert().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),a)).multiply(q);
+ for(const [side,tilt,fingers,lift]of [
+   [0,.084,[.184,.037,.012,.157],.0014],
+   [1,.047,[.187,.029,0,.172],.00016]
+ ]){
+   const q=actor.rot[side?16:10];
+   bases[side]=bases[side].clone().multiply(bend(q,tilt));
+   actor.lapOffsets[side]+=lift;
+   for(let i=0;i<4;i++){
+     const f=m.hands[side][2+i];if(!f||!fingers[i])continue;
+     // Compose the extra flexion with the original finger spread.
+     const spread=new T.Quaternion().setFromAxisAngle(f.adduct,f.relaxed);
+     spread.multiply(bend(actor.rot[f.joint],fingers[i])).normalize();
+     hands[side][i+2]={...f,adduct:new T.Vector3(spread.x,spread.y,spread.z).normalize(),
+       relaxed:2*Math.acos(Math.min(1,spread.w))}
+   }
+ }
+ actor.model={...m,bases,hands};
+ people.update(0);
+ // Paint only this actor's own denim colour attribute, shared across its
+ // three LODs. A hand fixed to the thigh stays in the same cloth space.
+ let color;
+ actor.mesh.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position===m.g.attributes.position)color=o.geometry.attributes.color});
+ if(!color)return 2;
+ const skinned=i=>{
+   const p=new T.Vector3().fromBufferAttribute(m.g.attributes.position,i),v=new T.Vector3(),q=new T.Vector3();
+   for(let k=i*4;k<i*4+4&&m.weights[k];k++){
+     v.addScaledVector(q.copy(p).applyMatrix4(actor.transforms[m.joints[k]]),m.weights[k]/255)
+   }
+   return v
+ };
+ const surface=Array.from(new Set(m.limbs.tri),i=>[i,skinned(i)]);
+ for(const hand of m.limbs.hands){
+   const samples=Array.from(hand,skinned);
+   const region=new T.Box3().setFromPoints(samples).expandByScalar(.088);
+   for(const [i,v] of surface){
+     if(!region.containsPoint(v))continue;
+     let d=.088**2;
+     for(let j=0;j<samples.length;j+=3)d=Math.min(d,v.distanceToSquared(samples[j]));
+     const gain=1-.37*Math.exp(-d/.00047)-.23*Math.exp(-d/.0021);
+     color.setXYZ(i,color.getX(i)*gain,color.getY(i)*gain,color.getZ(i)*gain)
+   }
+ }
+ color.needsUpdate=true;
+ return 2
 }

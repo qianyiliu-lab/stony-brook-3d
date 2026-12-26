@@ -1,3 +1,80 @@
+// North-facing studio windows at Staller. The archived roof is a single
+// reflective mesh. Keep the metal window grids and replace its 18 covers.
+// In the local Staller grid the 2024 returns on the slope fit y=15.14-.526v.
+// The cap, folded edges and sheet joints are approximate construction details.
+function finishStudioRoof(T,detail){
+ const old=detail.getObjectByName('Staller • Gallery • roof glass');
+ const rows=[-81.66,-77.09,-72.52,-67.95,-63.38,-54.24,-49.67,-35.95,-31.38,-22.24,-17.67,-13.1,-8.53,-3.96,.61,5.18,9.75,14.32];
+ if(old?.geometry.attributes.position.count!==rows.length*52)return;
+ const cover=new Surface(),windows=new Surface();
+ const c=Math.cos(.157),s=Math.sin(.157),w=5.94,d=3.89;
+ const top=v=>15.153-.526*v;
+ const random=n=>.5+.5*Math.sin(7.83*n+Math.cos(n*8.1)*4.9);
+ for(const [i,z] of rows.entries()){
+   const world=([x,h,v])=>[93+c*(62.718+x)-s*(z+v),h,-46+s*(62.718+x)+c*(z+v)];
+   function face(a,b,e,f,color,values,part=cover){
+     const k=part.c.length;
+     part.quad(world(a),world(b),world(e),world(f),
+       Math.hypot(...a.map((q,j)=>q-b[j]))/2.842,Math.hypot(...b.map((q,j)=>q-e[j]))/2.842,
+       color,i*.394+a[0]*.331,i*.181+a[2]*.281);
+     if(values)for(let j=0;j<12;j++)part.c[k+j]*=values[Math.floor(j/3)]
+   }
+   // Bottom seal and vertical folds at the ends. A dark return under
+   // each sheet breaks the long silhouette even in shadow.
+   const base=12.58,h=12.83,wall=0x777978;
+   const rowTint=.89+.14*random(i*5);
+   for(const sign of [-1,1]){
+     const x=sign*w;
+     for(let j=0;j<4;j++){
+       const a=d*j/4,b=d*(j+1)/4;
+       const k=rowTint*(.93+.13*random(41*i+j));
+       face([x,h,a],[x,h,b],[x,top(b),b],[x,top(a),a],wall,[.55*k,.58*k,.91*k,.95*k]);
+       if(j)face([x+sign*.012,h,a-.018],[x+sign*.012,h,a+.018],[x+sign*.012,top(a),a+.018],[x+sign*.012,top(a),a-.018],0x555958)
+     }
+     face([x,base,0],[x,base,d],[x,h,d],[x,h,0],0x424649,[.34,.48,.9,.88]);
+     face([x+sign*.03,top(0)-.116,-.055],[x+sign*.03,top(d)-.116,d+.065],
+       [x+sign*.03,top(d)+.031,d+.065],[x+sign*.03,top(0)+.031,-.055],0x909595);
+     face([x+sign*.03,h,-.012],[x+sign*.03,h,.112],[x+sign*.03,top(.112),.112],[x+sign*.03,top(0),-.012],0x666d71);
+   }
+   for(const v of [0,d]){
+     face([-w,base,v],[w,base,v],[w,h,v],[-w,h,v],0x404244,[.39,.35,.95,.91]);
+     const edge=v?top(d):12.992;
+     face([-w,h,v],[w,h,v],[w,edge,v],[-w,edge,v],wall,[.59,.57,.94,.97])
+   }
+   face([-w,14.978,0],[w,14.978,0],[w,top(0),0],[-w,top(0),0],0x4c5053);
+   // North glazing sits behind the pre-existing eight-bay aluminium frame.
+   for(let j=0;j<8;j++){
+     const x=(j-4)*1.435;
+     const k=.76+.33*random(j*113+i);
+     face([x,12.97,-.038],[x+1.435,12.97,-.038],[x+1.435,15.014,-.038],[x,15.014,-.038],
+       0x436173,[.42*k,.38*k,.95*k,.98*k],windows)
+   }
+   for(const x of [-w,5.734])face([x,12.96,0],[x+.206,12.96,0],[x+.206,15.02,0],[x,15.02,0],wall);
+   const at=(x,v,y=0)=>[x,top(v)+y,v];
+   // Use the zinc texture already resident for the quadrangle roofs.
+   const span=w+.043,n=12;
+   for(let j=0;j<n;j++){
+     const x=span*(2*j/n-1),b=x+2*span/n;
+     const k=(.947+.104*random(i*21+j))*rowTint;
+     const low=(i===rows.length-1||rows[i+1]-z>5)?.88:.49;
+     face(at(x,0),at(x,d),at(b,d),at(b,0),0x878a8c,[k,low*k,low*k,k]);
+     if(j){
+       face(at(x-.026,0),at(x-.026,d),at(x,d,.059),at(x,0,.059),0xaeb0af,[1,.71,.88,1]);
+       face(at(x,0,.059),at(x,d,.059),at(x+.026,d),at(x+.026,0),0x696e71,[.89,.64,.48,.72])
+     }
+   }
+   face([-span,15.056,0],[span,15.056,0],[span,15.056,-.111],[-span,15.056,-.111],0x5e6464);
+   face([-span,15.056,-.111],[span,15.056,-.111],[span,15.212,-.111],[-span,15.212,-.111],0x878784);
+   face([-span,15.212,-.111],at(-span,.095,.067),at(span,.095,.067),[span,15.212,-.111],0xb6b7b0);
+   face(at(-span,d+.074,-.047),at(span,d+.074,-.047),at(span,d+.074,.07),at(-span,d+.074,.07),0x585e5e);
+   face(at(-span,d-.093,.065),at(-span,d+.074,.07),at(span,d+.074,.07),at(span,d-.093,.065),0x919493)
+ }
+ const finish=mat('Staller • studio metal panels',0xffffff,{side:T.DoubleSide,vertexColors:true,roughness:.52,metalness:.23});
+ finish.userData.rolledRoof='Steel';
+ mesh(old.parent,'Staller • studio skylight cladding',cover.geom(),finish);
+ old.geometry.dispose();old.geometry=windows.geom();
+}
+
 // Finish the captured planar reflections after the gallery's local lighting pass.
 function refineGlazing(T,scene){
  const seen=new Set();

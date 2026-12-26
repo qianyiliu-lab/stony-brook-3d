@@ -128,7 +128,7 @@ async function initDaylight(){
   }
   if(/corneal gloss/i.test(nm)){m.envMap=envLit;m.envMapIntensity=1.24;m.needsUpdate=true}
   if(/feathers|plumage/i.test(nm)){m.envMap=envLit;m.envMapIntensity=.158;envTargets.push([m,.158]);m.needsUpdate=true}
-  if(/aluminium|silver|metal/i.test(nm)){m.envMap=envLit;m.envMapIntensity=.62;m.metalness=.57;m.roughness=m.userData.rolledRoof?1.:.32;envTargets.push([m,.62]);m.needsUpdate=true}
+  if(/aluminium|silver|metal|brushed steel|stainless/i.test(nm)){m.envMap=envLit;m.envMapIntensity=.62;m.metalness=.57;m.roughness=m.userData.rolledRoof?1.:.32;envTargets.push([m,.62]);m.needsUpdate=true}
   if(o.parent===blocks||o.parent===detail||o.parent===street||o.parent===land||o.parent?.name.includes('Campus life')||/Terraced sod|Walk •|Plaza •|flamed face|Stone and timber/.test(nm)){
    if(m!==D.pond.material)bounce(m,m===D.earth)
   }
@@ -147,20 +147,37 @@ async function initDaylight(){
  for(let i=0;i<roofs.count;i++){let t=C(0xffffff).fromBufferAttribute(roofs,i);roofs.setXYZ(i,t.r*10.,t.g*10.,t.b*10.7)}
  // Normal, roughness, and colour response are actuated independently.
  for(let [m]of envTargets)if(m.name==='Campus • Detailed glazing'&&!glows.includes(m))glows.push(m);
- let probe=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
- const capture=new T.CubeCamera(.9,620,probe);capture.position.set(96,7,26);
- sky.position.copy(capture.position);
- await prelight(scene,capture,probe,'campus');
- globalThis.timing?.('capture');capture.update(renderer,scene);globalThis.timing?.('filled');
- for(let m of reflectionGroup){if(m.name.includes('Washi'))continue;m.envMap=probe.texture;m.envMapIntensity=.68;m.needsUpdate=true}
+ const stored=await campusLight.environment;
+ let probe,capture;
+ function updateProbe(){
+   const old=scene.onBeforeRender,saved=camera.clone(false);
+   scene.onBeforeRender=function(r,world,cam){
+     if(cam.isPerspectiveCamera&&cam!==camera)reflectionTrees(cam);
+     old.apply(this,arguments)
+   };
+   try{capture.update(renderer,scene)}
+   finally{scene.onBeforeRender=old;camera.copy(saved,false)}
+ }
+ if(!stored){
+   shadows(96,26,155);
+   probe=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+   // The sky shell has a radius of 3,950 m. Include it in the window
+   // environment even when a device must capture the probe locally.
+   capture=new T.CubeCamera(.9,5200,probe);capture.position.set(96,7,26);
+   sky.position.copy(capture.position);
+   await prelight(scene,capture,probe,'campus');
+   globalThis.timing?.('capture');updateProbe();globalThis.timing?.('filled');
+ }
+ for(let m of reflectionGroup){if(m.name.includes('Washi'))continue;m.envMap=stored||probe.texture;m.envMapIntensity=.68;m.needsUpdate=true}
  function restore(){
    // Render targets are empty after WebGL context restoration. Rebuild
    // the environment from the same HDR input and recapture the probe.
    const bake=new T.PMREMGenerator(renderer);
    bake.fromEquirectangular(env,litTarget);bake.dispose();
+   if(stored)return; // DataTexture reuploads from CPU memory.
    for(const m of reflectionGroup)if(m.envMap===probe.texture)m.envMap=envLit;
    const prev=sky.position.clone();
-   try{sky.position.copy(capture.position);capture.update(renderer,scene)}
+   try{sky.position.copy(capture.position);updateProbe()}
    finally{
      sky.position.copy(prev);
      for(const m of reflectionGroup)if(!m.name.includes('Washi'))m.envMap=probe.texture

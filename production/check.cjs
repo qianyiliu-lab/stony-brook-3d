@@ -43,7 +43,7 @@ run(async({b,base,out,errors})=>{
  await p.goto(base+'?lang=en');await wait('west-campus');await p.waitForFunction(()=>detailMaps.get(0)?.image.width===2048);await noDuplicates();await shot('home');
  console.log('home',log,await p.evaluate(()=>performance.getEntriesByType('resource').reduce((n,t)=>{n[t.name.includes('/detail/')?'detail':'initial']+=t.encodedBodySize;return n},{initial:0,detail:0})));
  await click('#places');await click('[data-open="roth-pond"]');await wait('roth-pond');await p.waitForFunction(()=>detailMaps.has(0));await shot('pond');
- if(!phone&&process.env.TEST_ALL){
+ if(process.env.TEST_ALL){
    const count=await p.evaluate(async()=>{for(let v of catalogue){
      await openPlace(v.id);if(current?.id!==v.id)throw Error(v.id);
      if(v.zone!=='library'&&(!wanted.startsWith('0')||tex.image.width!==3072))throw Error('Invalid atlas '+v.id);
@@ -53,7 +53,11 @@ run(async({b,base,out,errors})=>{
    await p.goto(base+'?lang=en');await wait('west-campus');await click('#act');
    await p.locator('iframe.active').waitFor({timeout:180000});
    const f=p.frames()[1];
-   console.log('native walk',await f.evaluate(()=>[D.journey.shot().walk,people?.group.userData.tailoring,renderer.getPixelRatio()]));
+   console.log('native walk',await f.evaluate(()=>[D.journey.shot().walk,people?.group.userData.tailoring,renderer.getPixelRatio(),campusLight.stats]));
+   if(process.env.VERIFY_CACHED){
+     assert(await f.evaluate(()=>campusLight.stats.hdr&&campusLight.stats.faces===16&&D.surfaceBytesSaved>0&&D.roughnessBytesSaved>0));
+     assert(await f.evaluate(()=>D.walkFootprints>=branches.counts.all&&people.group.userData.tailoring.fitted===2))
+   }
    assert(await f.evaluate(()=>people.group.userData.tailoring.watches>0&&D.journey.items.length===47));
    assert(await f.evaluate(()=>D.journey.shot().walk));
    await shot('native');

@@ -39,13 +39,23 @@ function light(p=1){
  opticsSuite?.update(n);opal.emissiveIntensity=.16+n*2.6;
  skyU.sun.value.set(-.77,1.25-.92*w-.26*n,.61).normalize();renderer.shadowMap.needsUpdate=true
 }
+const sunRight=V(),sunUp=V();
 let cache="";
 function shadows(x,z,width){
  let key=[x,z,width,lightState].join();if(cache==key)return;cache=key;
  let cam=sun.shadow.camera;
  Object.assign(cam,{left:-width,right:width,top:width,bottom:-width});
  cam.near=Math.max(5,1720-width-95);cam.far=1720+width+120;cam.updateProjectionMatrix();sun.shadow.bias=-.000052;sun.shadow.normalBias=Math.min(.41,.011+width*.000302);
- sun.target.position.set(x,0,z);sun.position.copy(sun.target.position).addScaledVector(skyU.sun.value,1720);
+ // Align shadow-map texels in light space. A moving viewer can cross a
+ // culling cell without making stationary roof edges and leaves shimmer.
+ const dir=skyU.sun.value,step=2*width/sun.shadow.mapSize.x;
+ sunRight.set(dir.z,0,-dir.x).normalize();sunUp.crossVectors(dir,sunRight).normalize();
+ const focus=sun.target.position.set(x,0,z);
+ for(const axis of [sunRight,sunUp]){
+   const v=focus.dot(axis);
+   focus.addScaledVector(axis,Math.round(v/step)*step-v)
+ }
+ sun.position.copy(focus).addScaledVector(dir,1720);
  renderer.shadowMap.needsUpdate=true
 }
 function pose(from,target,fov=45,wide=0){
@@ -54,12 +64,29 @@ function pose(from,target,fov=45,wide=0){
  shadows(Math.round(target[0]/25)*25,Math.round(target[2]/25)*25,Math.ceil(span/50)*50)
 }
 let displayView=null,verge=null;
-function draw(t){
- D.rooms?.frame(camera,night,!land.visible);D.meadow?.(camera,t,land.visible);
+const contactPlanes=[];
+// These are transparent floor decals spanning a room. A decal on another
+// level must not intersect the eye plane when crossing the theatre stairs.
+function registerContacts(){
+ const pos=new T.Vector3();
+ for(const room of D.rooms?.entries||[]){
+    room.root.traverse(o=>{
+      if(!o.name.endsWith(' ambient contact')||!o.material?.transparent)return;
+      contactPlanes.push([o,o.getWorldPosition(pos).y,o.material.opacity])
+    })
+ }
+}
+function draw(t,plate=null,jitter=0){
+ D.rooms?.frame(camera,night,!land.visible);
+ for(const [decal,y,opacity] of contactPlanes){
+   const f=clamp((camera.position.y-y-.21)/.38,0,1);
+   decal.visible=f>0;decal.material.opacity=opacity*f*f*(3-2*f)
+ }
+ D.meadow?.(camera,t,land.visible);
  sky.position.copy(camera.position);lm.update(t,night);people?.update(t,night);air?.update(t,night);branches?.update(t);updateOptics?.(t);D.pond.material.map.offset.y=t*.017;
  D.venueFloor?.(camera,t);verge?.(camera,t,night);
  if(camera.position.y<42)renderer.shadowMap.needsUpdate=true;
- if(displayView)displayView.draw(scene,camera,night);
+ if(displayView)displayView.draw(scene,camera,night,plate,jitter);
  else renderer.render(scene,camera)
 }
 async function restoreDisplay(){
@@ -71,6 +98,7 @@ async function restoreDisplay(){
    displayView=makeDisplay(T,renderer,matchMedia('(pointer:coarse)').matches)
  }
  await opticsSuite?.restore?.();
+ await displayView?.warm(scene,camera);
  renderer.shadowMap.needsUpdate=true
 }
 async function prelight(scene,camera,target,mark){
@@ -83,7 +111,309 @@ async function prelight(scene,camera,target,mark){
     globalThis.timing?.(mark+'-ready');
  }finally{renderer.setRenderTarget(prev)}
 }
+// Bound the angular footprint of a reflected pixel as the ripples steepen.
+// The five taps use the same live planar image, with no extra scene render.
+// A fixed centre weight retains the outline of the bird and the wake.
+function filterPond(D){
+ const mat=D.roth?.surface.material;
+ if(!mat)return;
+ const previous=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+'-pond-aa1';
+ mat.onBeforeCompile=function(s,r){
+   previous.call(this,s,r);
+   s.fragmentShader=s.fragmentShader
+     .replace('1.6,5.4,length(fwidth(p))*k','1.51,5.15,length(fwidth(p))*k')
+     .replace('vec3 reflected=texture2D(pondView,clamp(projected,vec2(.002),vec2(.998))).rgb;',`
+     vec2 extent=vec2(textureSize(pondView,0));
+     vec2 px=dFdx(projected)*extent,py=dFdy(projected)*extent;
+     float rx=length(px),ry=length(py);
+     float blur=smoothstep(1.07,5.2,max(rx,ry));
+     vec2 uv=clamp(projected,vec2(.002),vec2(.998));
+     vec2 du=px/extent*min(1.,25./max(.01,rx)),dv=py/extent*min(1.,35./max(.01,ry));
+     vec2 tapA=.365*du+.125*dv,tapB=.125*du-.365*dv;
+     vec3 central=texture2D(pondView,uv).rgb;
+     vec3 mean=.25*(texture2D(pondView,uv+tapA).rgb+texture2D(pondView,uv-tapA).rgb+
+                    texture2D(pondView,uv+tapB).rgb+texture2D(pondView,uv-tapB).rgb);
+     vec3 reflected=mix(central,mean,.82*blur);
+   `)
+ }
+}
+// The fountain is often in the frustum but hidden by the plaza or the
+// hillside. Reuse its last reflection only at an identical viewpoint after
+// two completed GPU queries saw no water. Keep testing the actual water,
+// never wait on the GPU, and invalidate on motion, resize, or context loss.
+function poolVisibility(rows){
+ const gl=renderer.getContext();
+ if(offline||!gl.createQuery||!gl.ANY_SAMPLES_PASSED_CONSERVATIVE)return null;
+ const kind=gl.ANY_SAMPLES_PASSED_CONSERVATIVE;
+ const world=new T.Matrix4(),proj=new T.Matrix4();
+ let saved=false,last=0,sun,alt,w,h,misses=0,tests=0,skips=0;
+ const active=new Set(),inflight=new Map();
+ const clear=()=>{
+   saved=false;misses=0;active.clear();
+   for(const test of inflight.values())gl.deleteQuery(test);
+   inflight.clear()
+ };
+ const interrupted=()=>{inflight.clear();active.clear();saved=false;misses=0};
+ canvas3.addEventListener('webglcontextlost',interrupted);
+ canvas3.addEventListener('webglcontextrestored',interrupted);
+ for(const {obj} of rows){
+   const before=obj.onBeforeRender,after=obj.onAfterRender;
+   let current=false;
+   obj.onBeforeRender=function(r,s,c){
+     before.apply(this,arguments);
+     if(c!==camera||!active.has(this)||inflight.has(this))return;
+     const q=gl.createQuery();if(!q)return;
+     gl.beginQuery(kind,q);current=true;inflight.set(this,q);tests++
+   };
+   obj.onAfterRender=function(r,s,c){
+     if(current&&c===camera){if(!gl.isContextLost())gl.endQuery(kind);current=false}
+     after.apply(this,arguments)
+   }
+ }
+ D.reflectionChecks={get tests(){return tests},get skips(){return skips}};
+ function reuse(cam,level,visible){
+   const now=performance.now();
+   if(!saved||alt!==level||sun!==lightState||now-last>550||w!==canvas3.width||h!==canvas3.height||
+      !world.equals(cam.matrixWorld)||!proj.equals(cam.projectionMatrix)||
+      visible.length!==active.size||visible.some(r=>!active.has(r.obj))){
+     clear();w=canvas3.width;h=canvas3.height;sun=lightState;alt=level;
+     world.copy(cam.matrixWorld);proj.copy(cam.projectionMatrix);
+     for(const row of visible)active.add(row.obj);
+     saved=true;last=now;return false
+   }
+   if(inflight.size!==active.size){misses=0;return false}
+   for(const q of inflight.values())if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))return false;
+   let seen=false;
+   for(const q of inflight.values()){
+     if(gl.getQueryParameter(q,gl.QUERY_RESULT))seen=true;
+     gl.deleteQuery(q)
+   }
+   inflight.clear();misses=seen?0:misses+1;
+   if(misses<2)return false;
+   skips++;return true
+ }
+ return {reuse,clear}
+}
+// Skip the second campus render only when no reflected water can contribute
+// to the visible image. Expand every box beyond the displaced wave crests.
+function restrictMirrors(T,D){
+ const mirror=D.mirror,rows=D.waterworks?.waters;if(!mirror||!rows)return;
+ const capture=mirror.capture,test=poolVisibility(rows);
+ const clip=new T.Frustum(),matrix=new T.Matrix4(),box=new T.Box3();
+ const intersects=obj=>{
+   if(!obj?.geometry)return true;
+   for(let p=obj;p;p=p.parent)if(!p.visible)return false;
+   const g=obj.geometry;
+   if(!g.boundingBox)g.computeBoundingBox();
+   obj.updateWorldMatrix(true,false);
+   box.copy(g.boundingBox).applyMatrix4(obj.matrixWorld).expandByScalar(.34);
+   return clip.intersectsBox(box)
+ };
+ mirror.capture=(cam,level,hidden)=>{
+   cam.updateMatrixWorld();
+   clip.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+   if(hidden.length){
+     if(!intersects(D.roth?.surface))return false;
+     test?.clear()
+   }else{
+     // The fountain shader mixes sheets up to 1/.54 m from the active level.
+     const visible=rows.filter(row=>Math.abs(level-row.y)<1.9&&intersects(row.obj));
+     if(!visible.length){test?.clear();return false}
+     if(test?.reuse(cam,level,visible))return true
+   }
+   const success=capture(cam,level,hidden);
+   if(!success)test?.clear();
+   return success
+ }
+}
+
+// Normalized attributes retain > 15 bits per channel. Positions, texture
+// coordinates, skeletons, procedural motion and all maps stay untouched.
+function compactSurfaces(T,scene){
+ const cache=new WeakMap(),seen=new Set();
+ let saved=0;
+ function convert(a,normal){
+    if(!a||a.isInterleavedBufferAttribute||a.isInstancedBufferAttribute||a.normalized||
+       a.itemSize!==3||a.count<1536||a.usage!==T.StaticDrawUsage||!(a.array instanceof Float32Array))return a;
+    if(cache.has(a))return cache.get(a);
+    const s=a.array,min=normal?-1:0;
+    for(let i=0;i<s.length;i++)if(!(s[i]>=min&&s[i]<=1)){cache.set(a,a);return a}
+    const raw=normal?new Int16Array(s.length):new Uint16Array(s.length);
+    const scale=normal?32767:65535;
+    for(let i=0;i<s.length;i++)raw[i]=Math.round(scale*s[i]);
+    const b=new T.BufferAttribute(raw,3,true);b.name=a.name;
+    cache.set(a,b);saved+=s.byteLength-raw.byteLength;return b
+ }
+ scene.traverse(o=>{
+    const g=o.geometry;
+    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.morphTargetInfluences||!g?.index||
+       seen.has(g)||Array.isArray(o.material)||o.material.isShaderMaterial||g.attributes.skinIndex||
+       /lawn|live |water|flock|duck|spray|piano|plumage|people|student|actor|cast |ground shadow|wind|\bjet\b/i.test(o.name))return;
+    seen.add(g);
+    for(const key of ['normal','color']){
+       const a=g.attributes[key],b=convert(a,key==='normal');
+       if(a!==b)g.setAttribute(key,b)
+    }
+ });
+ return saved
+}
+
+// MeshStandardMaterial samples only G from a roughness-only texture.
+// Preserve every byte of G, every texel and the same sampler in WebGL 2 R8.
+// Shared packed maps and custom data textures keep their original channels.
+function packRoughness(T,scene){
+ const chunk=T.ShaderChunk?.roughnessmap_fragment;
+ if(!chunk?.includes('texelRoughness.g'))return 0;
+ const sample=chunk.replace('texelRoughness.g','texelRoughness.r');
+ const maps=new Map(),except=new Set(),materials=new Set();
+ let saved=0;
+ scene.traverse(o=>{
+   if(!o.isMesh||!o.material)return;
+   const parts=Array.isArray(o.material)?o.material:[o.material];
+   for(const m of parts){
+      if(materials.has(m))continue;
+      // These two finish copies lazily borrow the facade maps at their
+      // first draw. Bind them now so the sampler and the texture agree.
+      if(m.name==='Staller • inside brickwork'||m.name==='Roth • Roof membrane coping')
+        o.onBeforeRender(renderer,scene,camera,o.geometry,m,null);
+      materials.add(m);
+      for(const [key,t]of Object.entries(m)){
+        if(!t?.isTexture)continue;
+        if(key!=='roughnessMap'){except.add(t);continue}
+        if(!m.isMeshStandardMaterial||!t.name.endsWith('-Rough')||!(t.image instanceof HTMLImageElement)||
+           t.type!==T.UnsignedByteType||t.colorSpace!==T.NoColorSpace||t.mipmaps.length)continue;
+        if(!maps.has(t))maps.set(t,[]);
+        maps.get(t).push(m)
+      }
+   }
+ });
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true,alpha:false});
+ if(!ctx)return 0;
+ for(const [t,owners]of maps){
+    if(except.has(t))continue;
+    const {width:w,height:h}=t.image;
+    if(!w||!h||w*h<262144)continue;
+    try{
+      canvas.width=w;canvas.height=h;ctx.drawImage(t.image,0,0);
+      const rgba=ctx.getImageData(0,0,w,h).data,green=new Uint8Array(w*h);
+      for(let i=1,j=0;i<rgba.length;i+=4)green[j++]=rgba[i];
+      const map=new T.DataTexture(green,w,h,T.RedFormat,T.UnsignedByteType);
+      for(const key of ['name','wrapS','wrapT','minFilter','magFilter','anisotropy','generateMipmaps','flipY','channel','rotation','matrixAutoUpdate'])map[key]=t[key];
+      for(const key of ['offset','repeat','center','matrix'])map[key].copy(t[key]);
+      map.needsUpdate=true;
+      for(const m of owners){
+        const compile=m.onBeforeCompile,key=m.customProgramCacheKey();
+        m.roughnessMap=map;
+        m.customProgramCacheKey=()=>key+'-rough-r8';
+        m.onBeforeCompile=function(s,r){
+          compile.call(this,s,r);
+          // The weathered brick program already inlines this chunk with
+          // its own mortar UVs. Keep that coordinate transform intact.
+          s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',sample)
+            .replaceAll('texelRoughness.g','texelRoughness.r')
+        };
+        m.needsUpdate=true
+      }
+      saved+=Math.round(w*h*3*(map.generateMipmaps?4/3:1))
+    }catch{/* Keep the complete texture when pixel access is unavailable. */}
+ }
+ canvas.width=canvas.height=1;
+ return saved
+}
+
+// Pool the return from the last western row of downlights at the SAC desk.
+// It stays in the existing room light budget, including in touch mode.
+function lobbyFill(T,D){
+ const room=D.rooms?.registry.get('sac');if(!room)return;
+ const lamp=new T.PointLight(0xffedcf,12,7.1,2);
+ lamp.position.set(-69.83,4.18,23.41);lamp.name='SAC • West desk downlight bounce';
+ lamp.visible=false;room.root.add(lamp);room.lights.push(lamp);
+ const previous=room.onFrame;
+ room.onFrame=function(cam,n){
+   previous?.call(this,cam,n);lamp.intensity=12+8*n
+ }
+}
+// Tree geometry is chosen relative to the main camera. Select it from
+// the capture lens when rebuilding a missing glass pane or an HDR probe.
+function reflectionTrees(cam){
+ camera.copy(cam,false);
+ cam.getWorldPosition(camera.position);cam.getWorldQuaternion(camera.quaternion);
+ camera.fov=Math.abs(cam.fov);camera.updateMatrixWorld(true);
+ branches?.update(6.3);renderer.shadowMap.needsUpdate=true
+}
+function withReflectionCamera(cam,shoot){
+ const saved=camera.clone(false);
+ try{reflectionTrees(cam);shoot()}
+ finally{camera.copy(saved,false)}
+}
+// Some quantised tips have no normal. Normalizing a zero direction in the
+// bark shader can poison an entire mip chain of the window environment.
+// Rebuild only the missing directions, once per shared tree prototype.
+function mendTreeNormals(T,woods){
+ const seen=new Set(),dir=new T.Vector3();let repaired=0;
+ woods?.traverse(o=>{
+   if(o.userData.woodPart!=='bole'||seen.has(o.geometry))return;
+   const g=o.geometry,{position,normal}=g.attributes;seen.add(g);
+   let smooth;
+   for(let i=0;i<normal.count;i++){
+     if(dir.fromBufferAttribute(normal,i).lengthSq()>1e-10)continue;
+     if(!smooth){
+       // Share the immutable positions and topology. No new GPU buffers.
+       const temp=new T.BufferGeometry().setAttribute('position',position);
+       temp.setIndex(g.index);temp.computeVertexNormals();
+       smooth=temp.attributes.normal
+     }
+     dir.fromBufferAttribute(smooth,i);
+     if(!(dir.lengthSq()>1e-10)){
+       // A collapsed or unused tip has no incident triangle with area.
+       dir.fromBufferAttribute(position,i);dir.y=0;
+       if(!(dir.lengthSq()>1e-10))dir.set(0,1,0);
+       dir.normalize()
+     }
+     normal.setXYZ(i,dir.x,dir.y,dir.z);repaired++
+   }
+   if(smooth)normal.needsUpdate=true
+ });
+ return repaired
+}
+// Lift only the low spreading shoots over the SAC walk. Work in the
+// tree's own frame, before projection, for colour, shadows and reflections.
+function shapeWalkTree(woods){
+ if(!woods)return;
+ const seen=new Set();
+ woods.traverse(o=>{
+   if(!o.name.startsWith('Campus trees • broad / '))return;
+   for(const m of [o.material,o.customDepthMaterial]){
+     if(!m||seen.has(m))continue;seen.add(m);
+     const original=m.onBeforeCompile,key=m.customProgramCacheKey();
+     m.customProgramCacheKey=()=>key+'-sac-fork';
+     m.onBeforeCompile=function(s,r){
+       original.call(this,s,r);
+       s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`
+        #ifdef USE_INSTANCING
+          vec2 offsetSAC=instanceMatrix[3].xz-vec2(-30.528,20.77);
+          if(dot(offsetSAC,offsetSAC)<.0025){
+            float spread=smoothstep(.038,.147,length(transformed.xz));
+            float low=smoothstep(.015,.139,transformed.y)*(1.-smoothstep(.212,.474,transformed.y));
+            transformed.y+=.077*spread*low;
+          }
+        #endif
+        #include <project_vertex>`)
+     }
+   }
+ })
+}
 async function init(){
+ // Let the splash, keyboard, and graphics reset handlers run during
+ // construction, even on devices without the scheduler API.
+ let lastSlice=performance.now();
+ const breathe=async()=>{
+   if(offline||performance.now()-lastSlice<48)return;
+   if(globalThis.scheduler?.yield)await scheduler.yield();
+   else await new Promise(done=>setTimeout(done,0));
+   lastSlice=performance.now()
+ };
  const progress=async(n,s)=>{
     globalThis.timing?.(n);
     const el=document.getElementById('status');if(!el||offline)return;
@@ -92,18 +422,28 @@ async function init(){
  };
  await progress(1,'铺设地形与道路');
  let [tex,plan]=await Promise.all([D.atlas,D.survey].map(v=>new T.TextureLoader().loadAsync(v)));tex.colorSpace=plan.colorSpace=T.SRGBColorSpace;tex.anisotropy=plan.anisotropy=8;
- terrain(tex,plan);construct();features();streets();canopy();roofDetails();flush();
+ terrain(tex,plan);await breathe();
+ construct();await breathe();features();await breathe();
+ streets();await breathe();canopy();roofDetails();flush();
  await progress(2,"搭建地标、剧院与阅览室");
- D.meadow=addMeadow(T,land,D);
- lm=addLandmarks(T,civic,D);D.shrubs=addCampusShrubs(T,civic,D);addStadium(T,civic,D);
- addStallerPass(T,detail,D);
- glows.push(addFacades(T,detail,D).glass);
+ D.meadow=addMeadow(T,land,D);await breathe();
+ lm=addLandmarks(T,civic,D);await breathe();
+ D.shrubs=addCampusShrubs(T,civic,D);addStadium(T,civic,D);await breathe();
+ addStallerPass(T,detail,D);finishStudioRoof(T,detail);
+ glows.push(addFacades(T,detail,D).glass);await breathe();
  if(typeof addSAC==='function')addSAC(T,detail,D);
  if(typeof addTheatre==="function")addTheatre(T,detail,D);
+ await breathe();
  if(typeof addMelville==="function")addMelville(T,detail,D);
  await progress(3,"载入乔木与湖岸植被");
  pondMargins(T,land,D);
- branches=addCanopies(flora);await branches?.ready;
+ // Use an open crown on the low-forked SAC tree. Keep its measured
+ // position, full height, spread, and the base colour of the seeded tree.
+ const crowns=window.SBU_WOODLAND?.season?.anchors;
+ if(crowns&&!crowns.some(([x,z])=>Math.hypot(x+30.528,z-20.77)<.05))
+   crowns.push([-30.528,20.77,'broad',C(0xab9137).multiplyScalar(1.15125).getHexString(),1]);
+ branches=addCanopies(flora);shapeWalkTree(branches?.woods);await branches?.ready;
+ D.repairedTreeNormals=mendTreeNormals(T,branches?.woods);
  await progress(4,"绑定人物与水鸟动作");
  if(typeof addPeople==='function')people=addPeople(T,street,D);
  await people?.ready;
@@ -115,9 +455,19 @@ async function init(){
  verge=enrichLandscape(T,D,scene);
  await progress(6,"计算天光与立面反射");
  if(!location.search.includes('plain')&&!location.search.includes('model'))displayView=makeDisplay(T,renderer,matchMedia('(pointer:coarse)').matches);
- D.rooms?.reserve(scene);
- opticsSuite=await initDaylight();globalThis.timing?.('materials');await D.galleryReflections?.();refineGlazing(T,scene);await progress(7,"绘制第一帧");light(.83);pose([322,181,283],[28,1,-40]);draw(0);
- console.log('Scene',renderer.info.render.calls,renderer.info.render.triangles);
+ lobbyFill(T,D);D.rooms?.reserve(scene);registerContacts();
+ opticsSuite=await initDaylight();globalThis.timing?.('materials');
+ await campusLight.panes;
+ if(campusLight.stats.hdr&&campusLight.stats.decoded<16)await displayView?.warm(scene,camera);
+ try{await D.galleryReflections?.()}finally{campusLight.dispose()}
+ if(campusLight.stats.hdr&&campusLight.stats.faces===16){
+   D.surfaceBytesSaved=compactSurfaces(T,scene);await breathe();
+   D.roughnessBytesSaved=packRoughness(T,scene);await breathe()
+ }
+ restrictMirrors(T,D);filterPond(D);
+ refineGlazing(T,scene);await progress(7,"绘制第一帧");light(.83);
+ if(!offline||campusLight.stats.hdr)await displayView?.warm(scene,camera);
+ if(offline){pose([322,181,283],[28,1,-40]);draw(0)}
  await progress(8,"进入石溪大学");
  if(!offline){
     window.tileCount=partitionStatic(T,D.library.root,false);
