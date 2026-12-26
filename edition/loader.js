@@ -56,7 +56,7 @@
    }});
    const bytes=source.pipeThrough(new DecompressionStream('gzip')).getReader();
    async function script(url){
-     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+"?v=sky1":url;
+     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+"?v=steady1":url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
    }

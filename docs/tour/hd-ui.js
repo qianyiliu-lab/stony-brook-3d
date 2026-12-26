@@ -1,5 +1,6 @@
 // Offline-friendly camera catalogue, foot navigation and cinematic tracking.
 function startUI(){
+ campusPresentation.cover();
  const {choose,t}=campusLanguage;
  const $=id=>document.getElementById(id),all=selector=>Array.from(document.querySelectorAll(selector));
  const {places:views,items,zones,groups,route}=campusDestinations(D);
@@ -41,7 +42,7 @@ function startUI(){
   <div id="mini"><canvas id="map" width="440" height="362" role="img" aria-label="校园鸟瞰图，点击可前往该区域"></canvas><span>N ↑</span></div>
   <div class="pad">${[['↑','w'],['←','a'],['↓','s'],['→','d']].map(([s,key])=>'<button data-key="'+key+'" aria-label="'+s+'">'+s+'</button>').join('')}</div>
   <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> &nbsp; / &nbsp; NYS ITS · USGS 2024 &nbsp; / &nbsp; <a href="credits.html" target="_blank" rel="noopener">来源</a></footer>
-  <button id="restore" hidden>显示界面</button><div id="veil"></div>`;
+  <button id="restore" hidden>显示界面</button>`;
  const map=$('map'),c=map.getContext('2d'),img=D.surveyMaterial.map.image;
  const song=new Audio();song.preload="none";song.src="score.mp3";song.loop=true;song.volume=.48;
  $('sound').onclick=async()=>{
@@ -113,6 +114,7 @@ function startUI(){
    camera.lookAt(o.x+dx*cos(o.yaw)+dz*sin(o.yaw),o.y+H,o.z-dx*sin(o.yaw)+dz*cos(o.yaw));
  }
  function toView(i,auto=false){
+   campusPresentation.changed();
    if(!auto)stopTour();
    hidePanes();idx=(i+items.length)%items.length;
    const x=items[idx];
@@ -131,7 +133,6 @@ function startUI(){
    if(!auto){
      try{history.replaceState(null,'',location.pathname+location.search+'#'+x.id)}catch{}
    }
-   if(!reduced)$('veil').animate([{opacity:.83},{opacity:0}],{duration:530,easing:'ease-out'})
  }
  function walking(route){
    hidePanes();stopTour();
@@ -279,7 +280,7 @@ function startUI(){
  };
  let first=true;
  function frameUI(now){
-    let dt=Math.min((now-last)/1000,.094);last=now;
+    let dt=last?clamp((now-last)/1000,0,.094):0;last=now;
     const dx=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),dy=(keys.e||0)-(keys.q||0);
     if(dx||dz||dy){
        stopTour();
@@ -291,7 +292,8 @@ function startUI(){
           const speed=dt*(keys.shift?(walk?2.23:3.26):1)*(walk?(anchor.id?2.73:3.86):clamp(12+Math.abs(pos.y)*.34,14,115))/Math.max(1,hypot(dx,dz));
           let x=(v.x*dz-v.z*dx)*speed,z=(v.z*dz+v.x*dx)*speed;
           if(walk){
-             const old=anchor.id;anchor=step.move(anchor,x,z);
+             const old=anchor.id,next=step.move(anchor,x,z);
+             if([next.x,next.z,next.floor].every(Number.isFinite))anchor=next;
              if(anchor.id!==old){mapZone='';setPlace()}
              pos.x=anchor.x;pos.z=anchor.z;
           }else{pos.x+=x;pos.z+=z;pos.y+=speed*dy}
@@ -343,16 +345,8 @@ function startUI(){
    if(D.playAction&&(!song.paused||D.playhead)){D.playhead=!song.paused;D.playAction(D.playhead?song.currentTime:-1)}
     draw(now*.001);
     if(first){first=false;tourAt=performance.now()}
-    requestAnimationFrame(frameUI)
  }
- addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
- function density(){
-   // Limit render-target memory on phones while resolving small type.
-   const phone=matchMedia('(pointer:coarse)').matches;
-   const cap=phone?Math.max(1.15,Math.min(1.65,Math.sqrt(770000/(innerWidth*innerHeight)))):1.45;
-   renderer.setPixelRatio(Math.min(devicePixelRatio,cap))
- }
- density();addEventListener('resize',density);
+
  const checkTrail=trail(views,toView,walking);
  const hall=D.library,door=hall.door;
  const badge=document.createElement('button');badge.id='reachCenter';badge.hidden=true;$('hud').append(badge);
@@ -403,5 +397,5 @@ function startUI(){
  const params=new URLSearchParams(location.search);
  if(params.has('walk')&&!walk)walking();
  if(params.has('threshold'))atDoor();
- requestAnimationFrame(frameUI)
+ campusPresentation.run(frameUI,restoreDisplay)
 }

@@ -1,6 +1,6 @@
 const offline=location.search.includes('render'),canvas3=document.getElementById('view');
-const renderer=new T.WebGLRenderer({canvas:canvas3,antialias:true,preserveDrawingBuffer:offline,powerPreference:'high-performance'});
-renderer.setPixelRatio(offline?1:Math.min(devicePixelRatio,1.45));renderer.setSize(innerWidth,innerHeight,false);
+const renderer=new T.WebGLRenderer({canvas:canvas3,antialias:offline||location.search.includes('plain'),preserveDrawingBuffer:offline,powerPreference:'high-performance'});
+renderer.setDrawingBufferSize(Math.max(innerWidth,1),Math.max(innerHeight,1),offline?1:Math.min(devicePixelRatio,1.45));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
 const sun=new T.DirectionalLight(0xffd9ae,3.8),hemi=new T.HemisphereLight(0xc0dcff,0xd1aea0,1.72);
@@ -61,6 +61,17 @@ function draw(t){
  if(camera.position.y<42)renderer.shadowMap.needsUpdate=true;
  if(displayView)displayView.draw(scene,camera,night);
  else renderer.render(scene,camera)
+}
+async function restoreDisplay(){
+ renderer.setRenderTarget(null);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ renderer.shadowMap.needsUpdate=true;
+ if(displayView){
+   displayView.dispose();
+   displayView=makeDisplay(T,renderer,matchMedia('(pointer:coarse)').matches)
+ }
+ await opticsSuite?.restore?.();
+ renderer.shadowMap.needsUpdate=true
 }
 async function prelight(scene,camera,target,mark){
  if(location.search.includes('model')||location.search.includes('serial')||!renderer.compileAsync)return;
@@ -133,5 +144,5 @@ async function init(){
       return this.intersectsBox(b.world)
     };
     startUI()
- };window.ready=true
+ }else window.ready=true
 }

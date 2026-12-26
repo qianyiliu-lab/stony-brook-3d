@@ -10,7 +10,7 @@ async function initDaylight(){
  const patina=await prepareMaterials(T,tex);D.physical=patina;
  const env=await new RGBELoader().loadAsync(SUNSET.autumn_park_2k);env.mapping=T.EquirectangularReflectionMapping;
  let pm=new T.PMREMGenerator(renderer);pm.compileEquirectangularShader();
- const envLit=pm.fromEquirectangular(env).texture;pm.dispose();
+ const litTarget=pm.fromEquirectangular(env),envLit=litTarget.texture;pm.dispose();
  const envTargets=[],skyPatch=sky.material;
  skyPatch.uniforms.cloudPlate={value:patina.dome};
  skyPatch.fragmentShader='uniform sampler2D cloudPlate;\n'+skyPatch.fragmentShader.replace('gl_FragColor=vec4(col,1.);',`
@@ -153,5 +153,18 @@ async function initDaylight(){
  await prelight(scene,capture,probe,'campus');
  globalThis.timing?.('capture');capture.update(renderer,scene);globalThis.timing?.('filled');
  for(let m of reflectionGroup){if(m.name.includes('Washi'))continue;m.envMap=probe.texture;m.envMapIntensity=.68;m.needsUpdate=true}
- return {indirect,update(n){for(let [m,k]of envTargets)m.envMapIntensity=k*(1-.93*n)}}
+ function restore(){
+   // Render targets are empty after WebGL context restoration. Rebuild
+   // the environment from the same HDR input and recapture the probe.
+   const bake=new T.PMREMGenerator(renderer);
+   bake.fromEquirectangular(env,litTarget);bake.dispose();
+   for(const m of reflectionGroup)if(m.envMap===probe.texture)m.envMap=envLit;
+   const prev=sky.position.clone();
+   try{sky.position.copy(capture.position);capture.update(renderer,scene)}
+   finally{
+     sky.position.copy(prev);
+     for(const m of reflectionGroup)if(!m.name.includes('Washi'))m.envMap=probe.texture
+   }
+ }
+ return {indirect,restore,update(n){for(let [m,k]of envTargets)m.envMapIntensity=k*(1-.93*n)}}
 }

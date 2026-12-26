@@ -10,7 +10,7 @@ module.exports=async function run(test,{bake=false}={}){
  const base=!bake&&process.argv[3]?.startsWith('https:')?process.argv[3]:'http://127.0.0.1:'+server.address().port+'/';
  let b;
  try{
- b=await chromium.launch({channel:'chrome',args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=d3d11']});
+ b=await chromium.launch({channel:process.env.TOUR_BROWSER||'chrome',args:process.env.NATIVE_GPU?[]:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=d3d11']});
  await test({b,out,base,errors:[]})
  }finally{await b?.close();server.close()}
 }

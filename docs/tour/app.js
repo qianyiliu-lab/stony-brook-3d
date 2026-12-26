@@ -16,8 +16,8 @@ let catalogue,renderer,scene,cam,room,sky,tex,current=null,idx=0,serial=0,spot=0
 const keys=new Set(),pointers=new Map(),pad=[0,0];
 let memory;
 try{let q=JSON.parse(read('sbu-isc-pin'));if(q&&q.date&&!Object.hasOwn(q,"u"))memory=q;else if(q&&q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)memory=q}catch{}
-const hd=id=>'hd.html?v=sky1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
-let wing,floorY=0;
+const hd=id=>'hd.html?v=steady1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
 const corridor=()=>interior()&&current!==isc;
 const walking=corridor;
@@ -27,10 +27,11 @@ function chooseWalk(){
  const id=current.id,frame=document.createElement('iframe'),bar=document.createElement('div'),status=document.createElement('button'),cancel=document.createElement('button');
  const url=hd(id).replace('hd.html?','hd.html?walk=1&');
  frame.id='fullStage';frame.title=tr('Full campus','高清校园');frame.allow='fullscreen';frame.src=url;
- bar.id='fullProgress';cancel.textContent='×';cancel.ariaLabel=tr('Cancel','取消');bar.append(status,cancel);
+ status.disabled=true;bar.id='fullProgress';cancel.textContent='×';cancel.ariaLabel=tr('Cancel','取消');bar.append(status,cancel);
  status.textContent=tr('Loading HD · 145 MB','高清加载中 · 145 MB');
  document.body.append(frame,bar);
  function show(){
+    if(!frame.contentWindow.ready&&!frame.contentWindow.hdNotice&&!frame.contentDocument.querySelector('#splash > a'))return;
     clearInterval(timer);modal.close();resetInput();releaseDetails();bar.remove();frame.classList.add('active');frame.focus();
     document.title=tr('Full 3D · Courts of Light','高清漫游 · 光落庭间')
  }
@@ -39,9 +40,11 @@ function chooseWalk(){
    const splash=page.getElementById('splash'),message=page.getElementById('status');
    if(frame.contentWindow.ready){
       if(current.id===id&&!modal.open)show();
-      else{status.textContent=tr('Enter HD walk','进入高清步行');clearInterval(timer)}
+      else{status.disabled=false;status.textContent=tr('Enter HD walk','进入高清步行');clearInterval(timer)}
+   }else if(frame.contentWindow.hdNotice){
+      status.textContent=frame.contentWindow.hdNotice;status.disabled=false
    }else if(splash&&message){
-      status.textContent=message.textContent;
+      status.disabled=true;status.textContent=message.textContent;
       if(splash.querySelector(':scope > a'))show()
    }
  },250);
@@ -111,21 +114,24 @@ function labels(){
  document.title=(zh?current.name:current.en)+' · '+$('brand').textContent;
 }
 function fit(){
+ if(graphicsPaused||innerWidth<2||innerHeight<2)return;
  const a=innerWidth/innerHeight;
  const pano=scene&&scene===skyScene;
  let ratio=Math.min(mobile?(pano?2:1.45):(pano?2:1.7),devicePixelRatio,Math.sqrt((mobile?(pano?1510000:930000):(pano?4240000:2480000))/(innerWidth*innerHeight)));
- if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
- if(c.width!==Math.floor(innerWidth*renderer.getPixelRatio())||c.height!==Math.floor(innerHeight*renderer.getPixelRatio()))renderer.setSize(innerWidth,innerHeight,false);cam.aspect=a;invalidate()
+ if(c.width!==Math.floor(innerWidth*ratio)||c.height!==Math.floor(innerHeight*ratio)||renderer.getPixelRatio()!==ratio)
+   renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio);
+ cam.aspect=a;invalidate()
 }
-function invalidate(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+function invalidate(){if(!raf&&!graphicsPaused&&!document.hidden)raf=requestAnimationFrame(frame)}
 function render(){
+ if(graphicsPaused||!scene)return;
  cam.rotation.order='YXZ';cam.rotation.set(pitch,-yaw,0);cam.fov=fov;cam.updateProjectionMatrix();
  if(scene===roomScene&&wing){
    cam.updateMatrixWorld();
    hallCone.setFromProjectionMatrix(viewMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
    wing.root.visible=cam.position.x< -3.5||hallCone.intersectsBox(doorBounds);
  }
- renderer.render(scene,cam);
+ renderer.render(scene,cam);if(!c.classList.contains('painted')&&!renderer.getContext().isContextLost())c.classList.add('painted');
  if(scene===skyScene)queueDetail()
 }
 function frame(now){
@@ -267,7 +273,7 @@ async function openPlace(id){
    scene=skyScene;current=dest;idx=catalogue.indexOf(dest);
    cam.position.set(0,0,0);yaw=dest.yaw;pitch=dest.pitch;fov=innerWidth<innerHeight?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18)
   }
-  cam.far=180;cam.near=.03;fit();labels();render();$('loading').hidden=true;
+  cam.far=180;cam.near=.03;fit();labels();render();$('loading').hidden=!graphicsPaused;
   history.replaceState(null,'',location.pathname+location.search+'#'+current.id)
  }catch(e){if(ticket===serial)fail(e)}
 }
@@ -384,8 +390,23 @@ function bind(){
  });
  addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',resetInput);
  document.addEventListener('visibilitychange',()=>{resetInput();if(!document.hidden)invalidate()});
- addEventListener('resize',fit);addEventListener('hashchange',direct);
- c.addEventListener('webglcontextrestored',invalidate)
+ let resizeTimer,waitForGPU;
+ function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!document.hidden&&!graphicsPaused){fit();render()}},90)}
+ addEventListener('resize',resize);addEventListener('pageshow',resize);addEventListener('hashchange',direct);
+ c.addEventListener('webglcontextlost',e=>{
+   e.preventDefault();graphicsPaused=true;resetInput();c.classList.remove('painted');
+   document.body.classList.add('interrupted');
+   if(raf)cancelAnimationFrame(raf);raf=0;
+   $('loading').hidden=false;$('loading').textContent=tr('Restoring this view…','正在恢复画面…');
+   clearTimeout(waitForGPU);waitForGPU=setTimeout(()=>{
+     if(graphicsPaused)$('loading').innerHTML=tr('Graphics paused. ','画面已暂停。')+'<a href="'+location.hash+'">'+tr('Reload','重新载入')+'</a>';
+     if(graphicsPaused)$('loading').querySelector('a').onclick=e=>{e.preventDefault();location.reload()}
+   },15000)
+ });
+ c.addEventListener('webglcontextrestored',()=>{
+   clearTimeout(waitForGPU);graphicsPaused=false;
+   requestAnimationFrame(()=>{fit();render();document.body.classList.remove('interrupted');if(scene)$('loading').hidden=true})
+ })
 }
 (async()=>{
  try{

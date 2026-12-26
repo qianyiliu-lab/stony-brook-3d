@@ -8,7 +8,12 @@ function makeDisplay(T,renderer,low=false){
   if(!renderer.capabilities.isWebGL2||!renderer.extensions.has('EXT_color_buffer_float'))return null;
   const sz=new T.Vector2(),view=new T.OrthographicCamera(-1,1,1,-1,0,1);
   const pixel=new T.Vector2(),frustum=new T.Vector4(),area=new T.Vector2(),blur=new T.Vector2();
-  const dst=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples:low?0:Math.min(4,renderer.capabilities.maxSamples),
+  // Only the scene buffer needs multisampling. The final display pass
+  // fills every pixel with a single quad, so the canvas needs no MSAA.
+  const supported=f=>Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,f,gl.SAMPLES)||[]);
+  const depth=supported(gl.DEPTH_COMPONENT24);
+  const samples=low?0:Math.max(0,...supported(gl.RGBA16F).filter(n=>n<=4&&depth.includes(n)));
+  const dst=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples,
       depthTexture:new T.DepthTexture(8,8,T.UnsignedIntType)});
   dst.texture.name='Campus • scene linear';
   const screen=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false});
@@ -144,25 +149,36 @@ function makeDisplay(T,renderer,low=false){
       }`});
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),tap);quad.frustumCulled=false;
   const sceneFx=new T.Scene();sceneFx.add(quad);
+  let check=true;
+  function select(target){
+    renderer.setRenderTarget(target);
+    if(check&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE&&!gl.isContextLost()){
+      if(target===dst&&dst.samples>0){
+        renderer.setRenderTarget(null);dst.dispose();dst.samples=0;
+        return select(dst)
+      }
+      throw Error('Incomplete display framebuffer')
+    }
+  }
   function draw(world,cam,n,linearTarget=null,jitter=0){
     renderer.getDrawingBufferSize(sz);
     if(!sz.x||!sz.y)return;
     if(dst.width!==sz.x||dst.height!==sz.y){
        dst.setSize(sz.x,sz.y);pixel.set(1/sz.x,1/sz.y);
-       screen.setSize(sz.x,sz.y);
+       screen.setSize(sz.x,sz.y);check=true;
     }
     const m=cam.projectionMatrix.elements;
     frustum.set(cam.near,cam.far,1/m[0],1/m[5]);area.set(m[8],m[9]);
     U.night.value=n;U.plate.value=linearTarget?1:0;U.sampleOffset.value=jitter;
-    renderer.setRenderTarget(dst);
+    select(dst);
     renderer.render(world,cam);
     let stats=renderer.info.render;
     const triangles=stats.triangles,calls=stats.calls;
-    renderer.setRenderTarget(screen);quad.material=tap;renderer.render(sceneFx,view);
+    select(screen);check=false;quad.material=tap;renderer.render(sceneFx,view);
     quad.material=film;
     renderer.setRenderTarget(linearTarget);renderer.render(sceneFx,view);
     stats.triangles+=triangles+2;
     stats.calls+=calls+1;
   }
-  return {draw,config:U};
+  return {draw,config:U,get samples(){return dst.samples},dispose(){dst.dispose();screen.dispose();tap.dispose();film.dispose();quad.geometry.dispose()}};
 }
