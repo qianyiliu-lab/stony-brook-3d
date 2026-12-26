@@ -3,8 +3,9 @@
 const campusPresentation=(()=>{
  const canvas=document.getElementById('view'),label=(en,zh)=>document.documentElement.lang.startsWith('zh')?zh:en;
  let state='boot',generation=0,boot,drawFrame,restore,raf=0;
- let lastImage='',snapAt=0,saving=false,lastEye,lastDir,lastLight,failed=0;
- let freshSize=true,resizeTimer;
+ let snapAt=0,lastEye,lastDir,lastLight,failed=0;
+ const still=document.createElement('canvas');
+ let freshSize=true,resizeTimer,photoTime=0,photoFov=0,photoAspect=0;
  // The browser can detach the GL layer one compositor frame before
  // webglcontextlost reaches JS. Keep a decoded image underneath at all times.
  const underlay=document.createElement('div');underlay.id='hdStill';underlay.setAttribute('aria-hidden','true');
@@ -103,34 +104,34 @@ const campusPresentation=(()=>{
    }
    requestAnimationFrame(reveal)
  }
+ // Prefer the end of a turn or a step. Coalesce taps, key releases and
+ // scroll bursts, and use a slower cadence for uninterrupted movement.
+ function settled(delay=130){
+   if(state==='live')snapAt=Math.min(photoTime+4500,Math.max(photoTime+820,performance.now()+delay))
+ }
  function remember(time){
-   if(saving||time<snapAt||!canvas.width||!canvas.height)return;
+   if(time<snapAt||!canvas.width||!canvas.height)return;
    const p=camera.position,q=camera.quaternion;
-   const changed=!lastEye||p.distanceToSquared(lastEye)>5||Math.abs(lastDir.dot(q))<.94||lastLight!==lightState;
-   if(!changed){snapAt=time+2000;return}
-   // Keep one small, private, local still for a graphics reset. Release
-   // both the previous object URL and scratch bitmap after encoding.
-   snapAt=time+12000;
+   const changed=!lastEye||p.distanceToSquared(lastEye)>.49||Math.abs(lastDir.dot(q))<.994||
+     lastLight!==lightState||Math.abs(photoFov-camera.fov)>3||Math.abs(photoAspect-camera.aspect)>.08;
+   if(!changed){snapAt=time+1000;return}
+   // Reuse one small CPU-backed still. Encoding a JPEG can wait for an idle
+   // task for over a second and display the direction before the last turn.
+   photoTime=time;snapAt=time+4500;
+   if(renderer.getContext().isContextLost())return;
    const scale=Math.min(1,960/Math.max(canvas.width,canvas.height));
-   const backup=document.createElement('canvas');
-   backup.width=Math.max(1,Math.round(canvas.width*scale));backup.height=Math.max(1,Math.round(canvas.height*scale));
+   const w=Math.max(1,Math.round(canvas.width*scale)),h=Math.max(1,Math.round(canvas.height*scale));
    try{
-     backup.getContext('2d',{alpha:false}).drawImage(canvas,0,0,backup.width,backup.height);
-     saving=true;lastEye=p.clone();lastDir=q.clone();lastLight=lightState;
-     const id=generation;
-     backup.toBlob(blob=>{
-       backup.width=backup.height=1;saving=false;
-       if(!blob||id!==generation)return;
-       const url=URL.createObjectURL(blob),img=new Image();
-       img.onload=()=>{
-         if(id!==generation){URL.revokeObjectURL(url);return}
-         img.alt='';underlay.replaceChildren(img);
-         if(lastImage)URL.revokeObjectURL(lastImage);
-         lastImage=url
-       };
-       img.onerror=()=>URL.revokeObjectURL(url);img.src=url
-     },'image/jpeg',.88)
-   }catch{saving=false}
+     if(still.width!==w||still.height!==h){still.width=w;still.height=h}
+     const copy=still.getContext('2d',{alpha:false,willReadFrequently:true});
+     if(!copy)return;
+     if(copy.isContextLost?.())return;
+     copy.drawImage(canvas,0,0,w,h);
+     if(renderer.getContext().isContextLost()||copy.isContextLost?.()){still.remove();lastEye=null;return}
+     if(!still.parentNode)underlay.appendChild(still);
+     lastEye=p.clone();lastDir=q.clone();lastLight=lightState;
+     photoFov=camera.fov;photoAspect=camera.aspect
+   }catch{still.remove();lastEye=null}
  }
  function fit(){
    const w=innerWidth,h=innerHeight;if(w<2||h<2)return;
@@ -148,9 +149,12 @@ const campusPresentation=(()=>{
  }
  if(!location.search.includes('render')){
    canvas.before(underlay);document.body.append(hold);
+   still.addEventListener('contextlost',()=>{still.remove();lastEye=null});
    canvas.addEventListener('webglcontextlost',lost);
    canvas.addEventListener('webglcontextrestored',restored);
    addEventListener('resize',resize);
+   for(const name of ['keyup','pointerup','pointercancel','wheel'])
+     addEventListener(name,()=>settled(),{passive:true});
    const resume=()=>{
      if(document.hidden){cancelAnimationFrame(raf);raf=0;return}
      freshSize=true;schedule()
@@ -166,7 +170,7 @@ const campusPresentation=(()=>{
      drawFrame=fn;restore=restoreFn;
      if(state==='boot'){state='warming';schedule()}
    },
-   changed(){if(state==='live')snapAt=performance.now()+350},
+   changed(){settled(350)},
    get state(){return state}
  }
 })();

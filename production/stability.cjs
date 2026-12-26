@@ -47,7 +47,7 @@ run(async({b,out,base,errors})=>{
    }
  });
  await cdp.send('Page.startScreencast',{format:'png',maxWidth:275,maxHeight:165,everyNthFrame:1});
- let f,device,elapsed;
+ let f,device,elapsed,still;
  try{
    const id=opts.VIEW||'west-campus',begin=Date.now();
    if(opts.DIRECT){
@@ -111,6 +111,18 @@ run(async({b,out,base,errors})=>{
      }
    }
    if(opts.LOSS){
+     if(opts.VERIFY){
+       // Compare the backing still to the current view before inducing
+       // loss. Only inspect the small 2D copy outside the live renderer.
+       still=await f.evaluate(()=>{
+         const el=document.querySelector('#hdStill canvas');
+         if(!el)return null;
+         const px=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+         let sum=0;for(let i=0;i<px.length;i+=16)sum+=px[i]+px[i+1]+px[i+2];
+         return {size:[el.width,el.height],mean:Math.round(sum*16/(px.length*3))}
+       });
+       assert(still?.mean>8&&Math.max(...still.size)<=960,'No usable fallback frame');
+     }
      mark('lost');
      await f.evaluate(()=>{const ext=renderer.getContext().getExtension('WEBGL_lose_context');if(!ext)throw Error('No simulation extension');ext.loseContext();setTimeout(()=>ext.restoreContext(),1600)});
      await pause(960);await shot('lost');
@@ -118,6 +130,17 @@ run(async({b,out,base,errors})=>{
      if(!opts.VERIFY)await pause(12000);
      if(opts.VERIFY)await f.waitForFunction(()=>window.ready&&!renderer.getContext().isContextLost(),undefined,{timeout:90000});
      await pause(1200);await shot('recovered');
+     if(opts.VERIFY){
+       mark('resumed');
+       const before=await f.evaluate(()=>camera.quaternion.toArray());
+       await p.mouse.move(width*.48,height*.48);await p.mouse.down();
+       await p.mouse.move(width*.58,height*.48,{steps:16});await p.mouse.up();
+       await pause(400);
+       const moved=await f.evaluate(q=>camera.quaternion.angleTo(new T.Quaternion(...q)),before);
+       assert(moved>.05,'Camera did not respond after graphics recovery');
+       still.resumedDegrees=+(moved*180/Math.PI).toFixed(1);
+       await shot('resumed')
+     }
    }
  }finally{
    await cdp.send('Page.stopScreencast').catch(()=>{});
@@ -125,7 +148,7 @@ run(async({b,out,base,errors})=>{
      const a=frames.filter(v=>v.step===s),dim=a.filter(v=>v.dark).length;
      report[s]=[a.length,dim,Math.min(...a.map(v=>v.mean)),Math.max(...a.map(v=>v.mean))]
    }
-   fs.writeFileSync(file('frames.json'),JSON.stringify({device,elapsed,events,errors,report,frames},null,1));
+   fs.writeFileSync(file('frames.json'),JSON.stringify({device,elapsed,still,events,errors,report,frames},null,1));
    console.log('frames / dark / min / max',report,'errors',errors.slice(0,2));
    await context.close();
    if(opts.VERIFY){

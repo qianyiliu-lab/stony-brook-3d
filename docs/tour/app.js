@@ -16,7 +16,7 @@ let catalogue,renderer,scene,cam,room,sky,tex,current=null,idx=0,serial=0,spot=0
 const keys=new Set(),pointers=new Map(),pad=[0,0];
 let memory;
 try{let q=JSON.parse(read('sbu-isc-pin'));if(q&&q.date&&!Object.hasOwn(q,"u"))memory=q;else if(q&&q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)memory=q}catch{}
-const hd=id=>'hd.html?v=steady2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hd=id=>'hd.html?v=steady3&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?145:innerWidth<740?150:innerWidth<820?155:160;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
