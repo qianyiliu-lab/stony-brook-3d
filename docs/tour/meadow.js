@@ -181,9 +181,10 @@ function addMeadow(T,root,D){
   const mesh=new Fabric(T,null),uniform={value:0};
   const blades=mesh.surface('Meadow • moving fescue',{roughness:.881,side:T.DoubleSide});
   const geometry=new T.BufferGeometry(),p=mesh.part(blades);
+  const outer=[];
   for(let i=0;i<9;i++){
-    const ang=i*2.3999+random()*.96,nx=cos(ang),nz=sin(ang),radius=random()*.036;
-    const width=.00137+.00146*random(),len=.036+.034*random(),bend=.024*random()+.008;
+    const ang=i*2.3999+random()*.96,nx=cos(ang),nz=sin(ang),radius=random()*.043;
+    const width=.00158+.00163*random(),len=.031+.033*random(),bend=.026*random()+.01;
     const angle=ang+random()*1.7-.861,x=nx*radius,z=nz*radius;
     let id=p.p.length/3;
     const col=[0x858448,0x7b833f,0x6e7a45,0x888c44,0x60743d,0x7b8139,0x717e40,0x647341,0x737146][i];
@@ -192,14 +193,29 @@ function addMeadow(T,root,D){
       const nx1=cos(g),nz1=sin(g),ny=.87-q*.16;
       for(let k of j===3?[0]:[-1,1]){
         mesh.pt(p,x+nx*b-nz1*k*w,len*q*(1.-.065*f),z+nz*b+nx1*k*w,
-         nx1*.544-k*.094,ny,nz1*.544+k*.093,col,k,q,.34+.829*q)
+         nx1*.544-k*.094,ny,nz1*.544+k*.093,col,k,q,.45+.746*q)
       }
     }
     for(let idx of [0,1,3,0,3,2,2,3,5,2,5,4,4,5,6])p.i.push(id+idx)
+    for(const index of [0,1,3,0,3,2,2,3,6])outer.push(id+index)
+  }
+  // Shorter fine blades fill in the clipped understorey from sitting height.
+  // At grazing angles each is one face. The far index shares the same buffers.
+  for(let i=0;i<9;i++){
+    const ang=i*2.3999+random()*.938,nx=cos(ang),nz=sin(ang);
+    const r=.024+random()*.021,w=.00122+.00068*random(),bend=.013+random()*.011;
+    const x=nx*r,z=nz*r,tip=.019+random()*.02,j=p.p.length/3;
+    const col=[0x787a38,0x8a893f,0x757f3e,0x798046,0x69793b][i%5];
+    for(const k of [-1,1])mesh.pt(p,x-nz*k*w,.0002,z+nx*k*w,nx*.38,.934,nz*.38,col,k,0,.51);
+    mesh.pt(p,x+bend*nx,tip,z+bend*nz,nx*.45,.873,nz*.45,col,0,1,1.13);
+    p.i.push(j,j+1,j+2)
   }
   for(let [key,arr,n] of [['position',p.p,3],['color',p.c,3],['normal',p.n,3],['uv',p.t,2]])geometry.setAttribute(key,new T.Float32BufferAttribute(arr,n));
   geometry.setIndex(p.i);
-  blades.customProgramCacheKey=()=> 'sbu-blades-v3';
+  const fine=new T.BufferGeometry();
+  for(const [k,attr] of Object.entries(geometry.attributes))fine.setAttribute(k,attr);
+  fine.setIndex(outer);
+  blades.customProgramCacheKey=()=> 'sbu-blades-v4';
   blades.onBeforeCompile=s=>{
     s.uniforms.turfClock=uniform;
     s.vertexShader='uniform float turfClock;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -211,8 +227,14 @@ function addMeadow(T,root,D){
       mat2 plane=mat2(instanceMatrix[0].xz,instanceMatrix[2].xz);
       transformed.xz+=offset*plane;
       float variation=sin(originXZ.x*2.73+originXZ.y*1.83)*.48+sin(dot(originXZ,vec2(-7.3,2.2)))*.17;
-      float clipAway=smoothstep(4.4+variation,10.1+variation,length(originXZ-cameraPosition.xz));
-      transformed.y=transformed.y*(1.-clipAway)-clipAway*.011;
+      float seed=fract(52.982*fract(dot(originXZ,vec2(2.03,1.612))));
+      float fadeAt=length(originXZ-cameraPosition.xz)+2.83*(seed-.5)-variation;
+      float clipAway=smoothstep(3.7,10.38,fadeAt);
+      // The turf thins gradually, without exposing a circle of dark roots.
+      transformed.y=transformed.y*(1.-clipAway)-clipAway*.013;
+      #ifdef USE_COLOR
+        vColor.rgb*=mix(vec3(1.),vec3(1.13,1.041,1.),clipAway);
+      #endif
     `);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
@@ -254,7 +276,10 @@ function addMeadow(T,root,D){
       if(i< -4||i>16||j< -17||j>10||hypot(i-a,j-b)>5.08)continue;
       const key=i+100*j;
       if(!cells.has(key))cells.set(key,{mesh:tile(i,j)});
-      const row=cells.get(key);row.stamp=stamp;if(row.mesh)row.mesh.visible=true
+      const row=cells.get(key);row.stamp=stamp;if(row.mesh){
+        row.mesh.geometry=hypot(i-a,j-b)>2.76?fine:geometry;
+        row.mesh.visible=true
+      }
     }
     for(const [key,row] of cells){
       if(row.stamp<stamp-3){

@@ -16,16 +16,23 @@ let catalogue,renderer,scene,cam,room,sky,tex,current=null,idx=0,serial=0,spot=0
 const keys=new Set(),pointers=new Map(),pad=[0,0];
 let memory;
 try{let q=JSON.parse(read('sbu-isc-pin'));if(q&&q.date&&!Object.hasOwn(q,"u"))memory=q;else if(q&&q.u>=0&&q.u<=1&&q.v>=0&&q.v<=1)memory=q}catch{}
-const hd=id=>'hd.html?v=steady3&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const restViews=campusSeats.previews();
+const isSeated=()=>current?.zone==='seat';
+function browseSeats(){
+  dialog('<h2>'+tr('Take a seat','选个地方坐坐')+'</h2><p>'+tr('Look around from a seated view. Open HD walk for live birds, changing light and free movement.','先坐下环顾四周。打开高清步行后，还能观鸟、切换光线或起身走走。')+'</p>'+campusSeats.cards(tr)+'<button id="watchWild" type="button">'+tr('Watch deer in HD   ↗','高清步行 · 去看鹿   ↗')+'</button>');
+  $('watchWild').onclick=()=>{modal.close();chooseWalk('deer')};
+  sheet.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>go(b.dataset.seat))
+}
+const hd=id=>'hd.html?v=grove1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?145:innerWidth<740?150:innerWidth<820?155:160;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
 const corridor=()=>interior()&&current!==isc;
 const walking=corridor;
 const doorId='melville-library-galleria';
-function chooseWalk(){
+function chooseWalk(destination){
  if($('fullStage'))return;
- const id=current.id,frame=document.createElement('iframe'),bar=document.createElement('div'),status=document.createElement('button'),cancel=document.createElement('button');
+ const source=current.id,id=destination||source,frame=document.createElement('iframe'),bar=document.createElement('div'),status=document.createElement('button'),cancel=document.createElement('button');
  const url=hd(id).replace('hd.html?','hd.html?walk=1&');
  frame.id='fullStage';frame.title=tr('Full campus','高清校园');frame.allow='fullscreen';frame.src=url;
  status.disabled=true;bar.id='fullProgress';cancel.textContent='×';cancel.ariaLabel=tr('Cancel','取消');bar.append(status,cancel);
@@ -40,7 +47,7 @@ function chooseWalk(){
    const page=frame.contentDocument;if(!page)return;
    const splash=page.getElementById('splash'),message=page.getElementById('status');
    if(frame.contentWindow.ready){
-      if(current.id===id&&!modal.open)show();
+      if(current.id===source&&!modal.open)show();
       else{status.disabled=false;status.textContent=tr('Enter HD walk','进入高清步行');clearInterval(timer)}
    }else if(frame.contentWindow.hdNotice){
       status.textContent=frame.contentWindow.hdNotice;status.disabled=false
@@ -85,6 +92,7 @@ function enterDoor(){
  passage=performance.now();invalidate()
 }
 function visit(){
+ if(isSeated()){go(current.at);return}
  if(current===isc){go(doorId);return}
  if(corridor()){enterDoor();return}
  if(current.id==='melville'){go(doorId);return}
@@ -101,6 +109,9 @@ function labels(){
  $('visit').hidden=false;$('visit').textContent=inside?tr('← Melville Library','← 返回梅尔维尔图书馆'):tr('Visit the International Student Center  ↗','国际学生中心打卡  ↗');
  if(corridor())$('visit').textContent=tr('Enter International Student Center · S-1450','走进国际学生中心 · S-1450');
  if(current.id==='melville')$('visit').textContent=tr('Enter Melville Library · 1F','进入图书馆一层');
+ const label=tr(isSeated()?'Change seat':'Take a seat',isSeated()?'换座':'坐一会儿');
+ $('takeSeat').hidden=inside||walking();$('takeSeat').innerHTML=campusSeats.icon+'<span>'+label+'</span>';
+ $('takeSeat').ariaLabel=label;$('takeSeat').title=label;
  $('places').textContent=tr('Places','地点');$('act').textContent=inside?(memory?tr('✓ Checked in','✓ 已打卡'):tr('Check in','去打卡')):walking()?tr('South hall','南侧走廊'):tr('HD walk','高清步行');
  $('card').textContent=tr('Postcard','明信片');
  $('pad').hidden=!(inside||walking());
@@ -110,6 +121,11 @@ function labels(){
  if(walking()){
   $('type').textContent=tr('Melville Library   /   Walk','梅尔维尔图书馆  /  步行');
   $('hint').textContent=tr('Drag to look · Joystick or WASD to walk','拖动环顾 · 摇杆或 WASD 走动');
+ }
+ if(isSeated()){
+   $('type').textContent=tr('Seated view   /   360°','坐姿全景   /   360°');
+   $('hint').textContent=tr('Drag to look around · Open HD walk to explore from this seat','拖动环顾 · 高清步行可在此处起身自由探索');
+   $('visit').textContent=tr('Stand up ↗','起身 ↗')
  }
  if(current.id===doorId)document.querySelector('h1').textContent=tr('Melville Library','梅尔维尔图书馆');
  document.title=(zh?current.name:current.en)+' · '+$('brand').textContent;
@@ -215,7 +231,7 @@ async function loadDetail(){
  const token=fetching=new AbortController(),id=current.id;
  let url;
  try{
-   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=steady2',{signal:token.signal});
+   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=grove1',{signal:token.signal});
    if(!response.ok)throw Error(response.status);
    url=URL.createObjectURL(await response.blob());
    const t=await new T.TextureLoader().loadAsync(url);
@@ -235,7 +251,7 @@ async function loadDetail(){
 }
 async function openPlace(id){
  const ticket=++serial;clearTimeout(settle);fetching?.abort();
- const dest=['isc','international-student-center','s-1450'].includes(id)?isc:catalogue.find(q=>q.id===id)||catalogue[0];
+ const dest=['isc','international-student-center','s-1450'].includes(id)?isc:restViews.find(v=>v.id===id)||catalogue.find(q=>q.id===id)||catalogue[0];
  $('loading').hidden=false;$('loading').textContent=tr('Opening ','正在进入 ')+(zh?dest.name:dest.en)+'…';
  resetInput();passage=0;
  try{
@@ -259,7 +275,7 @@ async function openPlace(id){
    }
    releaseAtlas()
   }else{
-   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=steady2';
+   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=grove1';
    const newtex=await loader.loadAsync(url).catch(async e=>{
       if(ticket!==serial)throw e;
       await new Promise(ok=>setTimeout(ok,280));return loader.loadAsync(url)
@@ -271,25 +287,34 @@ async function openPlace(id){
    sky.forEach((_,i)=>bindFace(i,tex));
    skyScene.rotation.set(dest.pitch,-dest.yaw,0,'YXZ');
    inverseBasis.copy(skyScene.quaternion).invert();
-   scene=skyScene;current=dest;idx=catalogue.indexOf(dest);
-   cam.position.set(0,0,0);yaw=dest.yaw;pitch=dest.pitch;fov=innerWidth<innerHeight?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18)
+   scene=skyScene;current=dest;idx=isSeated()?catalogue.findIndex(v=>v.id===dest.at):catalogue.indexOf(dest);
+   cam.position.set(0,0,0);yaw=dest.yaw-(innerWidth<innerHeight&&dest.portrait||0);pitch=dest.pitch;fov=innerWidth<innerHeight?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18)
   }
-  cam.far=180;cam.near=.03;fit();labels();render();$('loading').hidden=!graphicsPaused;
+  cam.far=180;cam.near=.03;fit();labels();render();
+  document.documentElement.dataset.view=current.id;
+  $('loading').hidden=!graphicsPaused;
   history.replaceState(null,'',location.pathname+location.search+'#'+current.id)
  }catch(e){if(ticket===serial)fail(e)}
 }
 function fail(e){
  console.error(e);$('loading').hidden=false;$('loading').innerHTML=tr('Cannot load this scene. Check the connection and WebGL.','无法打开场景，请检查网络和 WebGL。')+'<br><a href="">'+tr('Reload','重试')+'</a> · <a href="cover.jpg">'+tr('Still view','查看静帧')+'</a>'
 }
-function go(id){if(modal.open)modal.close();if(location.hash==='#'+id)openPlace(id);else location.hash=id}
+function go(id){
+ if(modal.open)modal.close();
+ // Begin the transition in this event, before the next key or touch.
+ // Back/forward and pasted links still come through hashchange.
+ if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+ return openPlace(id)
+}
 const direct=()=>openPlace(location.hash.slice(1));
-function shift(k){if(current===isc)goSpot(spot+k);else go(catalogue[(idx+catalogue.length+k)%catalogue.length].id)}
+function shift(k){if(isSeated())go(restViews[(restViews.indexOf(current)+restViews.length+k)%restViews.length].id);else if(current===isc)goSpot(spot+k);else go(catalogue[(idx+catalogue.length+k)%catalogue.length].id)}
 function dialog(content){
  resetInput();sheet.innerHTML=content;if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 function places(){
  const opt=q=>'<button data-open="'+q.id+'" class="'+(q===isc?'new':current===q?'here':'')+'">'+(zh?q.name:q.en)+'</button>';
  let s='<h2>'+tr('Explore West Campus','探索西校区')+'</h2><div class="options">'+opt(isc)+'</div>';
+ s+='<h3>'+tr('Take a seat','小憩')+'</h3><div class="options">'+restViews.map(opt).join('')+'</div>';
  if(current===isc)s+='<div class="options">'+spots.map((p,i)=>'<button data-spot="'+i+'">'+p[+zh]+'</button>').join('')+'</div>';
  for(const [zone,en,cn] of [['out','Campus','校园'],['library','Melville Library','图书馆'],['water','Water views','水景'],['theatre','Staller Center','艺术中心'],['wang','Wang Center','王嘉廉中心'],['admin','Administration','行政楼'],['sac','Student Activities Center','学生活动中心']]){
    s+='<h3>'+tr(en,cn)+'</h3><div class="options">'+catalogue.filter(q=>q.zone===zone).map(opt).join('')+'</div>'
@@ -298,7 +323,7 @@ function places(){
  sheet.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{modal.close();goSpot(+b.dataset.spot)})
 }
 function info(){
- dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures, music and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p>')
+ dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures, music and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p><p><a href="between-classes/?lang='+(zh?'zh':'en')+'" target="_blank" rel="noopener">'+tr('Compare five views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗')+'</a></p>')
 }
 function localDate(){const d=new Date();return new Date(+d-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
 function checkIn(){
@@ -355,7 +380,7 @@ function hit(e){
 function bind(){
  $('next').onclick=()=>shift(1);$('prev').onclick=()=>shift(-1);$('places').onclick=places;
  $('act').onclick=()=>current===isc?checkIn():walking()?go(doorId):chooseWalk();
- $('visit').onclick=visit;
+ $('visit').onclick=visit;$('takeSeat').onclick=browseSeats;
  $('close').onclick=()=>modal.close();$('card').onclick=postcard;
  $('clean').onclick=$('show').onclick=quiet;$('help').onclick=info;
  $('language').onclick=()=>{
@@ -387,6 +412,10 @@ function bind(){
   const k=e.key.toLowerCase();
   if(k==='h'&&!e.repeat)quiet();
   if(k==='m')places();
+  if(k==='r'&&!e.repeat){
+    const leaving=isSeated()&&!location.hash.startsWith('#sit-');
+    if(isSeated()&&!leaving)visit();else browseSeats()
+  }
   if(['w','s','a','d','arrowright','arrowleft','arrowup','arrowdown'].includes(k)){e.preventDefault();keys.add(k);invalidate()}
  });
  addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',resetInput);

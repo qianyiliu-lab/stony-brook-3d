@@ -1,0 +1,122 @@
+/* Small image menu shared by the two renderers. */
+.seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seat-grid button,#sheet .seat-grid button+button{min-width:0;border-radius:12px;overflow:hidden;background:#223746;text-align:left;color:#fff9eb;font:500 14px/1.4 system-ui,sans-serif;white-space:normal;padding:0;margin:0;box-shadow:inset 0 0 0 1px #ffffff14}
+.seat-grid img{width:100%;height:auto;display:block;aspect-ratio:2;object-fit:cover}
+.seat-grid span{padding:10px;display:flex;align-items:center;gap:9px}
+.seat-grid b{font:italic 15px Georgia,serif;color:#ffcc91}
+.seat-grid button:is(:hover,:focus-visible),#sheet .seat-grid button:is(:hover,:focus-visible){background:#365566;outline:2px solid #f6cc9a;outline-offset:-2px}
+#rest,#sitHere,#seatPin,#takeSeat{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#rest svg,#sitHere svg,#seatPin svg,#takeSeat svg{flex-shrink:0}
+#rest{color:#ffdaae}
+#rest[aria-expanded=true]{background:#455563}
+#takeSeat{position:fixed;top:calc(var(--top) + 79px);right:3.5vw;display:inline-flex;backdrop-filter:blur(10px)}
+.quiet #takeSeat{display:none}
+#breaks{z-index:14;bottom:125px;left:var(--edge);width:min(462px,100vw - 2 * var(--edge));max-height:min(75dvh,100dvh - 147px);overflow:auto;padding:20px;background:#10212ff5}
+#breaks .close{top:14px}
+#restGuide{line-height:1.55;color:#cedddf;font-size:13px;margin:8px 0 15px}
+#seatPin,#sitHere,#seatTools button{border-radius:99px;background:#102330ea;color:#fff7e8;font-size:14px;font-weight:500;letter-spacing:.02em;padding:8px 15px;min-height:42px;border:1px solid #ffffff44;box-shadow:0 3px 13px #09141920;backdrop-filter:blur(10px)}
+#seatPin{position:absolute;left:0;top:0;will-change:transform;min-height:37px;z-index:2;font-size:13px}
+#seatPin:after{content:'';position:absolute;bottom:-14px;left:calc(50% - 3px);width:6px;height:6px;background:#ffddad;box-shadow:0 1px 4px #24140c90;border-radius:50%}
+#seatTools button:is(:hover,:focus-visible),#seatPin:hover{background:#374e5e}
+#sitHere,.is-seated #walk{color:#35291c;background:#ffdcab;text-shadow:none}
+#sitHere{margin-bottom:12px}
+#sitHere:hover,.is-seated #walk:hover{background:#ffefd5}
+#sitHere kbd{font:12px system-ui;border-radius:5px;padding:1px 5px;background:#43250615;border:1px solid #805d3140}
+#seatTools{display:flex;flex-flow:row wrap;gap:10px 14px;align-items:center;max-width:calc(100vw - max(225px,23vw));margin-bottom:13px}
+#seatTools strong{font-weight:500;font-size:23px;line-height:1.2;letter-spacing:.02em;text-shadow:0 2px 8px #000e}
+#seatTools div{display:flex;gap:7px}
+#species{color:#ffdfb2;font-size:14px;text-shadow:0 2px 6px #000}
+#hud.is-seated :is(.pad,#place),#hud.watching #mini,
+#hud:has(.pane:not([hidden])) :is(#sitHere,#seatTools,#seatPin),
+#hud:has(#breaks:not([hidden])) :is(#place,.pad){display:none}
+#hud.watching:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse closest-side,#08162600 70%,#06161b44 130%,#05121bbd 176%)}
+@media(pointer:coarse){#sitHere kbd{display:none}}
+@media(max-width:970px){
+ .bottom .control button{padding:0 10px}
+ html:lang(en) #rest span{display:none}
+ #seatTools{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:759px){
+ #seatTools{max-width:calc(100vw - 2 * var(--edge));gap:7px}
+ #seatTools button{font-size:13px;padding:8px 13px}
+ #seatTools strong{font-size:21px}
+ #seatTools div{flex-wrap:wrap;gap:5px}
+ #rest{padding:0 11px}
+ #breaks{bottom:109px;max-height:calc(100dvh - 135px - env(safe-area-inset-bottom));padding:17px}
+ .bottom .control{gap:1px}
+ .bottom .control button{padding-inline:8px}
+ .seat-grid{gap:8px}
+ .seat-grid span{font-size:13px;line-height:1.2;padding:9px}
+}
+@media(max-width:700px){
+ #takeSeat{top:calc(var(--top) + 60px);font-size:12px;padding:9px 13px}
+}
+@media(max-width:540px){
+ #hud:not(.is-seated) #sitHere{position:absolute;bottom:calc(100% + 2px);left:0}
+ #place small{display:none}
+ .seat-grid b{display:none}
+ html:lang(en) .seat-grid span{min-height:51px}
+ #hud:has(#sitHere:not([hidden])) #place:not(.wild-pair) #shortcut{display:none}
+ .bottom .control button{padding-inline:7px}
+}
+@media(max-width:399px){
+ html:lang(en) #takeSeat span{display:none}
+ #takeSeat{padding:0 12px}
+ html:lang(en) .bottom .control button{padding-inline:6px}
+}
+@media(max-width:365px){
+ html:lang(zh) #rest svg{display:none}
+}
+@media(max-width:359px){
+ .bottom .control button{font-size:12px;padding-inline:4px}
+ #seatTools button{padding-inline:9px;font-size:12px}
+}
+@media(max-height:510px){
+ #takeSeat{top:61px}
+ #breaks{bottom:89px;max-height:calc(100dvh - 105px)}
+ #seatTools{flex-direction:row;align-items:center;max-width:calc(100vw - 50px);gap:5px 9px;margin-bottom:5px}
+ #seatTools strong{font-size:17px}
+ #seatTools button,#sitHere{font-size:12px;min-height:36px}
+ #sitHere{margin-bottom:4px}
+ #hud:has(#breaks:not([hidden])) aside{display:none}
+}
+
+#hud.reading :is(aside,#mini,#place,#seatTools,.bottom>.control){display:none}
+#hud.reading .bottom{left:50%;transform:translateX(-50%);bottom:max(42px,env(safe-area-inset-bottom))}
+#pages{display:flex;align-items:center;background:#122432ed;border-radius:15px;border:1px solid #fff3;box-shadow:0 4px 20px #0c172950;padding:5px;gap:7px}
+#pages button{height:42px;min-width:42px;font-size:22px}
+#pageIndex{min-width:48px;text-align:center;font-size:14px}
+#pages #bookEnd{font-size:14px;color:#231f1a;background:#ffe3b3;padding-inline:16px}
+#noteText{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+@media(max-width:490px){#seatTools div{gap:4px}#seatTools button{padding-inline:11px}}
+@media(max-height:520px){#hud.reading .bottom{bottom:24px}#pages button{height:36px}}
+
+#pages #noteZoom{font:600 17px Georgia,serif}
+#pages #noteZoom[aria-pressed=true]{color:#ffdcad;background:#ffffff19}
+@media(max-width:360px){
+ #pages{gap:4px}
+ #pages button{min-width:35px}
+ #pages #bookEnd{padding-inline:11px}
+}
+
+#sheet #watchWild,#breaks #findDeer{margin-top:12px;width:100%;min-height:42px;padding:9px 12px;border-radius:12px;white-space:pre;color:#fff1c9;background:#39544c;border:1px solid #fff2;font-size:14px}
+#sheet #watchWild:is(:hover,:focus-visible),#breaks #findDeer:is(:hover,:focus-visible){background:#4c685b}
+@media(max-height:670px){#breaks{max-height:calc(100dvh - 130px)}#restGuide{font-size:12px}}
+
+/* A still from a wildlife watch goes straight to the visitor's device. */
+#place.wild-pair{align-items:center;gap:9px}
+#place.wild-pair :is(.wild-button,#shortcut){display:inline-flex;align-items:center;justify-content:center;min-height:36px;border-radius:30px;padding:6px 13px;color:#fff8e7;border:1px solid #ffebc762;background:#122537e0;font:500 13px/1.2 system-ui,sans-serif;letter-spacing:.021em;backdrop-filter:blur(14px)}
+#place.wild-pair #deerPhoto{width:36px;padding:0}
+#place.wild-pair button:is(:focus-visible,:hover,[aria-pressed=true]){background:#436360}
+#hud.deer-close :is(#sitHere,#mini,.pad,#seatPin){display:none}
+@media(max-width:630px){
+ #place.wild-pair{gap:6px}
+ #place.wild-pair :is(b,small){display:none}
+ #place.wild-pair :is(.wild-button,#shortcut){font-size:12px;padding-inline:10px}
+}
+@media(max-width:398px){
+ html:lang(en) #place.wild-pair span{font-size:14px}
+}
+@media(max-width:358px){
+ html:lang(en) #place.wild-pair span{display:none}
+}

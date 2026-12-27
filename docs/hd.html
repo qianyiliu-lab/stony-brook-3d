@@ -80,7 +80,7 @@ const campusLanguage=(()=>{
  });
 }
 </script>
-<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=steady3"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js"></script><script>(async()=>{
+<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=grove1"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=steady3"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js"></script><script>(async()=>{
  const msg=document.querySelector('#status'),bar=document.querySelector('#splash progress');
  const {choose,t}=campusLanguage;
  function announce(text){msg.dataset.step=text;msg.textContent=t(text)}
@@ -138,7 +138,7 @@ const campusLanguage=(()=>{
    }});
    const bytes=source.pipeThrough(new DecompressionStream('gzip')).getReader();
    async function script(url){
-     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+"?v=steady2":url;
+     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+"?v=grove1":url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
    }
@@ -159,6 +159,41 @@ const campusLanguage=(()=>{
       if(i===69||i===72)continue;
       const overrides={11:'melville',19:'meadow',65:'daylight',67:'surfaces',68:'grade-view'};
       if(overrides[i]){await script('tour/'+overrides[i]+'.js');continue}
+      // The water mirror resizes after rotations on a phone. Release its
+      // old GPU handles in the lost context, before the first resize.
+      if(i===43){
+        const wave=await new Blob(slices).text();
+        slices.length=0;
+        slices.push(wave.replace('return {matrix,tex:tex.texture,capture,sheets};',
+          "renderer.domElement.addEventListener('webglcontextlost',()=>tex.dispose());return {matrix,tex:tex.texture,capture,sheets};"))
+      }
+      // The people and wardrobe are in one verified asset bundle. Keep its
+      // measured rigs and motion IDs but avoid repeating both readers on each
+      // side of the same terrace. Gaze and wrist offsets follow the role.
+      if(i===55){
+         const source=await new Blob(slices).text();
+         const recast=source
+           .replace('2.28,9,\'cross\',\'read\'', '2.28,10,\'cross\',\'read\'')
+           .replace('-2.57,2,\'relax\',\'talk\'', '-2.57,5,\'relax\',\'talk\'')
+           .replace('28.63,16.91,-.99','28.96,16.98,-.99')
+           .replace('gap<.043?max(-.025','gap<.043?max(P.path.indoors?-.025:-.037')
+           // The student seated next to the reader checks the book between
+           // glances at the lawn. Lead the eyes slightly ahead of the neck.
+           .replace('const attending=f.grass?', `const sharedBook=P.id===36&&sit&&!f.indoors&&!f.grass;
+             const pageLook=dt=>.5+.5*Math.tanh(3.8*(cos((t+dt-6.3)*TAU/10.7)-.53));
+             const peek=sharedBook?pageLook(0):0;
+             const attending=f.grass?`)
+           .replace(':.539):0;',':.539):peek*.869;')
+           .replace('attending*.819:P.talk?', 'attending*.819:sharedBook?attending*.86:P.talk?')
+           .replace('if(f.grass)q[3].premultiply','if(f.grass||sharedBook)q[3].premultiply')
+           .replace('breathe+nod+.022','breathe+nod+peek*.284+.022')
+           .replace('f.partner?.413:1)-twist','f.partner?.413:1-.91*peek)-twist')
+           .replace('const scan=down+', 'const scan=down+peek*.118+')
+           .replace('glance+attending*.217', 'glance+attending*.217+(sharedBook?(pageLook(.176)-peek)*.28:0)')
+           .replaceAll('P.avatar===2?', "f.activity==='talk'?")
+           .replace('row.bag&&P.sit&&P.path.indoors','row.bag&&P.sit&&(P.path.indoors||P.path.grass)');
+         slices.length=0;slices.push(recast)
+      }
       // Preserve the verified archive and the original capture as a fallback.
       // Four views each for Staller, Roth, the plaza and the science quad.
       if(i===13||i===14||i===52){
@@ -173,7 +208,7 @@ const campusLanguage=(()=>{
       const url=URL.createObjectURL(new Blob(slices,{type:'text/javascript'}));
       try{await script(url)}finally{URL.revokeObjectURL(url)}
       if(i===59){
-        await Promise.all(['light-cache','hd-light','glazing','landscape','people-detail'].map(n=>script('tour/'+n+'.js')));
+        await Promise.all(['light-cache','hd-light','glazing','landscape','people-detail','shore-seating','seats','rest','tailor','notebook','geese','deer'].map(n=>script('tour/'+n+'.js')));
         building=init().then(()=>null,e=>e)
       }
    }

@@ -27,6 +27,7 @@ gl_FragColor=vec4(col,1.);
 sky.name='Sky';sky.renderOrder=3;scene.add(sky);
 let opticsSuite,people,branches,air,updateOptics,lm,lightState=1,night=0;
 function light(p=1){
+ displayView?.invalidate();
  lightState=p;let w=Math.min(p,1),n=night=clamp(p-1,0,1);
  let tint=(a,b,c)=>C(a).lerp(C(b),w).lerp(C(c),n);
  skyU.top.value.copy(tint(0x5386bf,0x5881a2,0x142444));skyU.low.value.copy(tint(0xd8e8ef,0xf5ddc7,0x836477));skyU.warm.value=(.12+w*.85)*(1-n);skyU.night.value=n;
@@ -63,7 +64,7 @@ function pose(from,target,fov=45,wide=0){
  let span=wide||clamp(hypot(from[0]-target[0],from[1]-target[1],from[2]-target[2])*1.3,85,1100);
  shadows(Math.round(target[0]/25)*25,Math.round(target[2]/25)*25,Math.ceil(span/50)*50)
 }
-let displayView=null,verge=null;
+let displayView=null,verge=null,wardrobe=null,geese=null,herd=null;
 const contactPlanes=[];
 // These are transparent floor decals spanning a room. A decal on another
 // level must not intersect the eye plane when crossing the theatre stairs.
@@ -83,20 +84,28 @@ function draw(t,plate=null,jitter=0){
    decal.visible=f>0;decal.material.opacity=opacity*f*f*(3-2*f)
  }
  D.meadow?.(camera,t,land.visible);
- sky.position.copy(camera.position);lm.update(t,night);people?.update(t,night);air?.update(t,night);branches?.update(t);updateOptics?.(t);D.pond.material.map.offset.y=t*.017;
+ sky.position.copy(camera.position);lm.update(t,night);people?.update(t,night);air?.update(t,night);branches?.update(t);
+ geese?.(camera,t,night);herd?.(camera,t,night);
+ updateOptics?.(t);D.pond.material.map.offset.y=t*.017;
+ if(wardrobe?.(camera,t))displayView?.invalidate();
  D.venueFloor?.(camera,t);verge?.(camera,t,night);
  if(camera.position.y<42)renderer.shadowMap.needsUpdate=true;
  if(displayView)displayView.draw(scene,camera,night,plate,jitter);
  else renderer.render(scene,camera)
 }
+// Drop disposable GL objects in their original (lost) context. Calling
+// dispose on old targets after a restore deletes handles in the new context.
+canvas3.addEventListener('webglcontextlost',()=>{
+ if(displayView){displayView.dispose();displayView=null}
+ opticsSuite?.lost?.();
+ wardrobe?.lost?.()
+});
 async function restoreDisplay(){
  renderer.setRenderTarget(null);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  renderer.shadowMap.needsUpdate=true;
- if(displayView){
-   displayView.dispose();
-   displayView=makeDisplay(T,renderer,matchMedia('(pointer:coarse)').matches)
- }
+ if(!location.search.includes('plain')&&!location.search.includes('model'))
+   displayView=makeDisplay(T,renderer,matchMedia('(pointer:coarse)').matches);
  await opticsSuite?.restore?.();
  await displayView?.warm(scene,camera);
  renderer.shadowMap.needsUpdate=true
@@ -118,7 +127,7 @@ function filterPond(D){
  const mat=D.roth?.surface.material;
  if(!mat)return;
  const previous=mat.onBeforeCompile,key=mat.customProgramCacheKey();
- mat.customProgramCacheKey=()=>key+'-pond-aa1';
+ mat.customProgramCacheKey=()=>key+'-pond-aa2';
  mat.onBeforeCompile=function(s,r){
    previous.call(this,s,r);
    s.fragmentShader=s.fragmentShader
@@ -137,7 +146,84 @@ function filterPond(D){
      vec3 reflected=mix(central,mean,.82*blur);
    `)
  }
+ if(!offline)pondTouches(D,mat)
 }
+// Three short-lived dispersive wave packets anchored to actual points on the
+// lake. The displaced surface and its analytic normal use the same phase.
+function pondTouches(D,mat){
+ const touches=[new T.Vector4(),new T.Vector4(),new T.Vector4()];
+ const cursor=new T.Vector2(),ray=new T.Raycaster(),hit=new T.Vector3();
+ const pond=new T.Plane(new T.Vector3(0,1,0),-D.siteSurvey.pond);
+ const outline=D.water[2],last=new T.Vector3();
+ let total=0,born=-99;
+ function contains(x,z){
+   let ok=false;
+   for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+     const [u,v]=outline[i],[a,b]=outline[j];
+     if((z<v)!==(z<b)&&x<u+(a-u)*(z-v)/(b-v))ok=!ok
+   }
+   return ok
+ }
+ const point=(x,y)=>{
+   camera.updateMatrixWorld();
+   ray.setFromCamera(cursor.set(x,y),camera);
+   if(!ray.ray.intersectPlane(pond,hit)||hit.distanceTo(camera.position)>45||
+      !contains(hit.x,hit.z))return false;
+   for(let i=1;i<12;i++){
+     const x=camera.position.x+(hit.x-camera.position.x)*i/12;
+     const z=camera.position.z+(hit.z-camera.position.z)*i/12;
+     if(!contains(x,z)&&D.outdoorY(x,z)>camera.position.y+(hit.y-camera.position.y)*i/12+.035)return false
+   }
+   born=performance.now()*.001;
+   last.copy(hit);
+   touches[total++%3].set(hit.x,hit.z,born,1);
+   return true
+ };
+ D.roth.tap={
+   point,nearest(){
+     for(const y of [-.219,-.133,-.084,-.036,.055,.192,.289,-.41,-.56,.389])
+       for(const x of [0,-.22,.27,-.47,.46,-.64,.7])if(point(x,y))return true;
+     return false
+   },
+   get total(){return total},get last(){return last},get born(){return born}
+ };
+ const patch=mat.onBeforeCompile;
+ mat.onBeforeCompile=function(shader,renderer){
+   patch.call(this,shader,renderer);shader.uniforms.splashPoints={value:touches};
+   const wave=`
+    uniform vec4 splashPoints[3];
+    vec3 impact(vec2 p,float time,float width){
+      vec3 result=vec3(0.);
+      for(int sampleId=0;sampleId<3;sampleId++){
+        vec4 trigger=splashPoints[sampleId];
+        float age=time-trigger.z;
+        if(trigger.w==0.||age<0.||age>4.5)continue;
+        vec2 delta=p-trigger.xy;
+        if(dot(delta,delta)>12.25)continue;
+        float r=sqrt(dot(delta,delta)+.00046);
+        float envelope=smoothstep(.0,.067,age)*(1.-smoothstep(2.55,4.48,age));
+        float power=envelope/(1.+.63*age+.24*r);
+        for(int n=0;n<2;n++){
+          float k=n==0?10.74:21.87,omega=sqrt(9.81*k);
+          float a=n==0?.022:.0094;
+          float q=r-.5*age*omega/k;
+          float sigma=(n==0?.204:.137)+age*.064;
+          float angle=k*r-omega*age;
+          float amp=a*power*exp(-q*q/(sigma*sigma))*(1.-smoothstep(2.3,7.2,k*width));
+          result.y+=sin(angle)*amp;
+          result.xz+=delta/r*amp*(cos(angle)*k-sin(angle)*2.*q/(sigma*sigma));
+        }
+      }
+      return result;
+    }
+   `;
+   shader.vertexShader=wave+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\ntransformed.y+=impact(position.xz,waveTime,0.).y;');
+   shader.fragmentShader=wave+shader.fragmentShader.replace('gradient/=1.+1.298*length(gradient);',
+     'gradient+=impact(wp,waveTime,length(fwidth(wp))).xz;\n gradient/=1.+1.298*length(gradient);')
+ };
+}
+
 // The fountain is often in the frustum but hidden by the plaza or the
 // hillside. Reuse its last reflection only at an identical viewpoint after
 // two completed GPU queries saw no water. Keep testing the actual water,
@@ -222,10 +308,85 @@ function restrictMirrors(T,D){
      if(!visible.length){test?.clear();return false}
      if(test?.reuse(cam,level,visible))return true
    }
-   const success=capture(cam,level,hidden);
+   D.mirrorDrawing=true;
+   let success;
+   try{success=capture(cam,level,hidden)}finally{D.mirrorDrawing=false}
    if(!success)test?.clear();
    return success
  }
+}
+
+// The posts and light fittings cover nearly 2.4 km. Compact their immutable
+// transforms per pass. The reflection, sun and viewer use independent buffers
+// and retain the exact instance order, colours, geometry and material.
+function fittingLists(T,scene,D){
+ const lists=new WeakMap(),rows=[],shadow=sun.shadow.getFrustum();
+ scene.traverse(o=>{
+   if(!o.isInstancedMesh||!o.frustumCulled||!o.visible||o.count<100||
+      !/^(?:(?:Architectural metal|Luminaires|Stone and concrete|Gallery • (?:dark aluminium|shadowed reveals|anodized silver)) × |Melville • sculpted keycaps|Staller • (?:house seats|hinged pads) • )/.test(o.name)||
+      o.children.length||o.instanceMatrix.version||o.instanceMatrix.usage!==T.StaticDrawUsage||
+      (o.instanceColor&&o.instanceColor.itemSize!==3)||Array.isArray(o.material)||o.material.transparent||
+      o.material.displacementMap||o.onBeforeRender!==T.Object3D.prototype.onBeforeRender||
+      Object.values(o.geometry.attributes).some(a=>a.isInstancedBufferAttribute))return;
+   rows.push(o)
+ });
+ const mat=new T.Matrix4(),sphere=new T.Sphere();
+ let groups=0,instances=0;
+ for(const o of rows){
+   const count=o.count,centres=new Float32Array(4*count);
+   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+   if(!o.boundingSphere)o.computeBoundingSphere();
+   const bounds=o.geometry.boundingSphere;
+   for(let i=0,j=0;i<count;i++,j+=4){
+      o.getMatrixAt(i,mat);mat.premultiply(o.matrixWorld);
+      sphere.copy(bounds).applyMatrix4(mat);
+      sphere.center.toArray(centres,j);centres[j+3]=sphere.radius+.08
+   }
+   const matrices=o.instanceMatrix.array,colours=o.instanceColor?.array;
+   const batch=new T.Group();batch.name=o.name;instances+=count;
+   for(let pass=0;pass<(o.castShadow?3:2);pass++){
+     const copy=o.clone(false);
+     copy.castShadow=pass===2;
+     copy.instanceMatrix.setUsage(T.DynamicDrawUsage);copy.instanceColor?.setUsage(T.DynamicDrawUsage);
+     const visible=new Int32Array(count).fill(-1),last=new T.Frustum();
+     let known=false;
+     const output=copy.instanceMatrix.array,rgb=copy.instanceColor?.array;
+     function cull(frustum){
+       if((frustum===shadow?2:D.mirrorDrawing?1:0)!==pass)return false;
+       const p=frustum.planes;
+       if(known&&p.every((v,i)=>v.equals(last.planes[i])))return copy.count>0;
+       last.copy(frustum);known=true;
+       let size=0,lo=count,hi=0;
+       outer:for(let i=0,j=0;i<count;i++,j+=4){
+         const x=centres[j],y=centres[j+1],z=centres[j+2],r=centres[j+3];
+         for(let k=0;k<6;k++){
+           const plane=p[k],n=plane.normal;
+           if(n.x*x+n.y*y+n.z*z+plane.constant < -r)continue outer
+         }
+         if(visible[size]!==i){
+           visible[size]=i;lo=Math.min(lo,size);hi=size+1;
+           for(let k=0;k<16;k++)output[16*size+k]=matrices[16*i+k];
+           if(rgb)for(let k=0;k<3;k++)rgb[3*size+k]=colours[3*i+k]
+         }
+         size++
+       }
+       copy.count=size;
+       if(hi>lo){
+         for(const attr of [copy.instanceMatrix,copy.instanceColor]){
+           if(!attr)continue;
+           attr.clearUpdateRanges();
+           attr.addUpdateRange(lo*attr.itemSize,(hi-lo)*attr.itemSize);
+           attr.needsUpdate=true
+         }
+       }
+       return size>0
+     }
+     lists.set(copy,cull);batch.add(copy);groups++
+   }
+   o.parent.add(batch);o.removeFromParent();o.dispose()
+ }
+ D.fittingTiles={groups,instances};
+ return lists
 }
 
 // Normalized attributes retain > 15 bits per channel. Positions, texture
@@ -448,11 +609,23 @@ async function init(){
  if(typeof addPeople==='function')people=addPeople(T,street,D);
  await people?.ready;
  enrichPeople(T,D,scene,people);
- if(typeof addAtmosphere==="function")air=addAtmosphere(T,flora,D);updateOptics=await optics();build.visible=false;light(.83);
+ if(!location.search.includes('model'))wardrobe=fitCloseWardrobe(T,people,offline,D);
+ if(typeof addAtmosphere==="function")air=addAtmosphere(T,flora,D);updateOptics=await optics();
+ if(!location.search.includes('model')){
+   if(typeof campusGeese==='function')geese=campusGeese(T,D,scene);
+ }
+ build.visible=false;light(.83);
  await window.finishData;
+ if(!location.search.includes('model')&&typeof campusDeer==='function'){
+   // Walking and wildlife consult the same static planting footprints.
+   D.walkData=walkObstacles(T,D,branches);
+   herd=campusDeer(T,D,scene);
+   if(offline)await D.deer.ready
+ }
  await progress(5,"加载石材、砖墙与玻璃");
  if(typeof upgradeSurfaces==='function')await upgradeSurfaces(T,land,civic,D);
  verge=enrichLandscape(T,D,scene);
+ refineShoreSeating(T,D,scene);
  await progress(6,"计算天光与立面反射");
  if(!location.search.includes('plain')&&!location.search.includes('model'))displayView=makeDisplay(T,renderer,matchMedia('(pointer:coarse)').matches);
  lobbyFill(T,D);D.rooms?.reserve(scene);registerContacts();
@@ -484,8 +657,10 @@ async function init(){
       geo.computeBoundingBox();const box=geo.boundingBox.clone().expandByScalar(2);
       tested.set(o,{box,world:new T.Box3(),matrix:new T.Matrix4().makeScale(0,0,0)})
     });
+    const fittings=fittingLists(T,scene,D);
     const intersects=T.Frustum.prototype.intersectsObject;
     T.Frustum.prototype.intersectsObject=function(o){
+      const fit=fittings.get(o);if(fit)return intersects.call(this,o)&&fit(this);
       if(!intersects.call(this,o))return false;
       const b=tested.get(o);if(!b)return true;
       if(!b.matrix.equals(o.matrixWorld)){

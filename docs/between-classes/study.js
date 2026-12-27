@@ -1,0 +1,116 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search),local=location.protocol==='file:';
+let zh=params.get('lang')?params.get('lang')==='zh':local||navigator.language.startsWith('zh');
+let portrait=matchMedia('(max-width: 660px)').matches;
+const root=local?'https://qianyiliu-lab.github.io/stony-brook-3d/':'../';
+const urls=local?['SBU-Between-Classes-EN.mp4','SBU-Between-Classes-vertical-ZH.mp4']:['../tour/clips/between-classes-en.mp4','../tour/clips/between-classes-zh.mp4'];
+const strings={
+ title:['Between Classes','两节课之间'],
+ lead:['What would you notice if you stayed by the pond a little longer?','下节课还早，去湖边坐一会儿吧。'],
+ film:['Film','短片'],walk:['Campus walk ↗','逛校园 ↗'],
+ early:['Earlier','之前'],late:['Now','现在'],
+ hint:['Drag the line or use the arrow keys to compare the same camera angle.','左右拖动或按方向键，对比同一机位的两次渲染。'],
+ find:['Find the deer ↗','去看鹿 ↗'],
+ wild:['Four pairs of white-tailed deer pick new patches of grass when the HD walk loads. Step closer and one may look up. Press G to visit another pair.','每次打开高清步行，四对小鹿都会重新选一片草地。走近点，看看哪只先抬头。按 G 或点「去看鹿」，可以去找下一对。'],
+ grass:['On the library lawn ↗','坐在图书馆旁 ↗'],
+ book:['The grass drops away towards Staller. Settle in, open the notebook and turn a page. Use the on-screen buttons or press J for the notebook and R to stand.','草坪顺着坡度延伸到斯托勒艺术中心。坐下后点开手记，翻几页再走。键盘按 J 打开手记，按 R 起身。'],
+ short:['Watch the short film','看一段校园短片'],wide:['Landscape · EN','英文横版'],tall:['Portrait · 中文','中文竖版'],
+ score:['Music only · Original AI-assisted score','纯音乐短片 · AI 辅助原创配乐'],open:['Open MP4 ↗','打开视频 ↗'],
+ sources:['Sources & credits ↗','资料与署名 ↗'],
+ credit:['An independent 3D study of Stony Brook University’s West Campus. People and wildlife are simulated.','石溪大学西校区的个人三维重建作品。人物与动物的活动均为模拟。'],
+ slider:['Compare earlier and current renders','比较新旧画面'],play:['Play short film','播放短片']
+};
+const scenes=[
+ {id:'shore5',share:'shore',target:'sit-pond',short:['Pond','湖岸'],title:['A pause at Roth Pond','湖边来了几只加拿大鹅'],
+ copy:['Two geese pick their way along the water’s edge. Three more leave small wakes as they swim past. From the west bench, tap the water to send a ripple across the reflections.','西岸草丛里有两只，水里还有三只。坐到长椅上，能看见它们身后的水纹。试试点一下水面，看涟漪怎么穿过倒影。'],
+ cta:['Sit by the pond ↗','坐到湖边 ↗']},
+ {id:'head36',share:'reading',target:'reading-break',short:['Readers','共读'],title:['Room for two readers','凑近看同一本书'],
+ copy:['The student in the red hoodie glances at the open book. Look at the frames of her glasses, the lettering on the fabric and the folds around her elbows.','穿红色卫衣的同学侧过头，看向身旁摊开的书。仔细看眼镜的反光、胸前的字母，还有手肘处挤出的褶皱。'],
+ cta:['Visit the readers ↗','去草阶旁 ↗']},
+ {id:'lawn13',share:'blanket',target:'sit-picnic',short:['Picnic','野餐'],title:['An afternoon on the lawn','午后的野餐毯'],
+ copy:['The plaid blanket dips under the weight of a knee. A hand rests on a raised leg, while the edge of the cloth follows the slope.','一只手搭在膝上，鞋底压着毯子。格纹跟着草地的坡度起伏，坐下的地方有细微的凹陷。'],
+ cta:['Sit on the grass ↗','坐到草地上 ↗']},
+ {id:'approach3',share:'joinery',target:'sit-east',short:['Details','细节'],title:['The grain of the bench','长椅的木纹'],
+ copy:['Watch how light catches the edges of the slats, the metal brackets and the bolt heads. Small pockets of shadow anchor the feet to the lawn.','迎光的一面能看见木条边缘、金属支架和螺栓。椅脚下有一圈浅浅的阴影。'],
+ cta:['Try another bench ↗','去另一张长椅 ↗']},
+ {id:'walk5',share:'path',target:'sit-pond',short:['Path','小径'],title:['On the way back','从小径回望湖面'],
+ copy:['A few steps back, the grass, scattered leaves and shoreline come into the same frame. Press R by a free bench to sit, then press it again to carry on.','退回小径，草叶、落叶和水边的鹅就都入了画。在空长椅旁按 R 坐下，再按一次就能继续散步。'],
+ cta:['Return to the water ↗','回到湖边 ↗']}
+];
+let index=Math.max(0,scenes.findIndex(v=>v.share===location.hash.slice(1))),ticket=0;
+const t=pair=>pair[+zh];
+function target(id){
+ const lang=zh?'zh':'en';
+ return root+(id==='home'?'?lang='+lang+'&v=grove1':'hd.html?walk=1&lang='+lang+'&v=grove1#'+id)
+}
+function anchor(key){
+ if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'#'+key)
+}
+function slide(){
+ const value=+$('blade').value;
+ $('plate').style.setProperty('--part',value+'%');
+ $('labelA').hidden=value<18;$('labelB').hidden=value>82;
+ const left=Math.round(value);
+ $('blade').setAttribute('aria-valuetext',t([left+'% earlier, '+(100-left)+'% now','之前 '+left+'%，现在 '+(100-left)+'%']))
+}
+function caption(){
+ const s=scenes[index];
+ $('count').textContent='0'+(index+1)+' / 05';
+ $('scene').textContent=t(s.title);$('detail').textContent=t(s.copy);
+ $('now').alt=t(s.title);$('then').alt=t(strings.early)+' · '+t(s.short);
+ $('enter').textContent=t(s.cta);$('enter').href=target(s.target);
+ [...$('tabs').children].forEach((b,i)=>{
+   b.textContent=t(scenes[i].short);b.setAttribute('aria-pressed',String(i===index))
+ })
+}
+async function select(i,share=true){
+ const current=++ticket,s=scenes[i];
+ const images=['a','b'].map(k=>{const img=new Image();img.src='plates/'+s.id+k+'.webp';return img});
+ $('plate').setAttribute('aria-busy','true');
+ try{await Promise.all(images.map(img=>img.decode()))}
+ catch{if(current===ticket)$('tip').textContent=t(['Couldn’t load the view. Select it again to retry.','画面加载失败，请再点一次。']);return}
+ finally{if(current===ticket)$('plate').removeAttribute('aria-busy')}
+ if(current!==ticket)return;
+ $('then').src=images[0].src;$('now').src=images[1].src;index=i;
+ $('tip').textContent=t(strings.hint);
+ if(share)anchor(s.share);
+ caption()
+}
+scenes.forEach((s,i)=>{
+ const button=document.createElement('button');
+ button.type='button';button.onclick=()=>select(i);$('tabs').append(button)
+});
+$('blade').oninput=slide;
+$('blade').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();
+ $('blade').value=+$('blade').value+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)*(e.shiftKey?10:2);slide()
+};
+function format(tall){
+ portrait=tall;
+ const player=$('player');
+ player.pause();player.removeAttribute('src');player.load();
+ player.hidden=true;$('play').hidden=false;
+ $('film').classList.toggle('tall',portrait);
+ $('wide').setAttribute('aria-pressed',String(!portrait));$('tall').setAttribute('aria-pressed',String(portrait));
+ $('still').src='plates/'+(portrait?'vertical':'movie')+'.webp';
+ $('movie').href=urls[+portrait]
+}
+$('wide').onclick=()=>format(false);$('tall').onclick=()=>format(true);
+$('play').onclick=()=>{
+ const player=$('player');player.src=$('movie').href;
+ $('play').hidden=true;player.hidden=false;
+ player.play().catch(()=>{});player.focus({preventScroll:true})
+};
+function language(){
+ document.documentElement.lang=zh?'zh-Hans':'en';document.title=t(strings.title)+' · Courts of Light';
+ $('language').textContent=zh?'EN':'中文';
+ document.querySelectorAll('[data-i]').forEach(node=>node.textContent=t(strings[node.dataset.i]));
+ document.querySelectorAll('[data-go]').forEach(a=>a.href=target(a.dataset.go));
+ $('sources').href=root+(zh?'credits-zh.html':'credits.html');
+ $('blade').setAttribute('aria-label',t(strings.slider));$('play').setAttribute('aria-label',t(strings.play));
+ $('player').setAttribute('aria-label',t(strings.title));caption();slide()
+}
+$('language').onclick=()=>{zh=!zh;language();anchor(location.hash==='#film'?'film':scenes[index].share)};
+format(portrait);language();if(index)select(index,false);

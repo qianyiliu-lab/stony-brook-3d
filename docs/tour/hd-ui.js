@@ -7,7 +7,7 @@ function startUI(){
  // Append without changing authored route or interior indices.
  items.push({i:items.length,...{"id":"reading-break","name":"草阶上的阅读时光","en":"Reading on the Steps","zone":"out","indoor":false,"eye":[108.269,0.147,-45.433],"aim":[106.931,-0.167,-43.759],"fov":45,"spawn":[108.269,-45.433]}});
  protectWalk(D);
- const step=campusWalk(walkObstacles(T,D,branches));
+ const step=campusWalk(D.walkData||walkObstacles(T,D,branches));
  const compact=()=>innerWidth<760,num=i=>String(i+1).padStart(2,'0');
  const category=v=>v.indoor?'inside':v.zone;
  const groupButtons=Object.entries(groups).map(([key,name])=>'<button type="button" data-type="'+key+'">'+name+' <small>'+items.filter(v=>category(v)===key).length+'</small></button>').join('');
@@ -26,6 +26,8 @@ function startUI(){
     <p>在「去哪里」选择室内、校园或水景。进入室内后可沿走廊和楼梯走动。选择池塘水鸟会贴近水面跟拍，拖动画面能改变跟拍角度。</p>
     <p>拖动旋转视线，滚轮或双指缩放。使用 WASD、箭头键或触屏方向键移动，按 Shift 加速。飞行时 Q / E 控制高度。点小地图可俯瞰校园。</p>
     <p>双击画面回到当前机位。按 H 隐藏界面，空格切换导览，F 切换步行，L 更改光线。打卡面板内可保存当前视角的明信片。</p>
+    <p id="restHelp"></p>
+    <p><a id="album" target="_blank" rel="noopener" style="color:inherit"></a></p>
     <small>室内仅覆盖部分公共空间。高程、地图和公开影像的年代不同，局部为艺术推演。请勿用于现实导航。</small>
   </div>
   <section id="picker" class="pane" aria-label="选择地点" hidden>
@@ -33,10 +35,26 @@ function startUI(){
     <button class="close" aria-label="关闭地点列表">×</button>
     <div class="kinds">${groupButtons}</div><div class="options">${options}</div>
   </section>
+  <section class="pane" id="breaks" hidden>
+    <button class="close" type="button">×</button><h3></h3>
+    <p id="restGuide"></p><div id="restCards"></div>
+    <button id="findDeer" aria-keyshortcuts="G"></button>
+  </section>
+  <button id="seatPin" hidden></button>
   <section class="bottom">
+   <button id="sitHere" aria-keyshortcuts="R" hidden></button>
+   <section id="seatTools" hidden><strong id="restTitle"></strong>
+    <span id="species" aria-live="polite" hidden></span>
+    <div><button id="seatFocus" aria-keyshortcuts="B"></button><button id="seatNext" hidden></button><button id="ripple" aria-keyshortcuts="P" hidden></button><button id="readNotes" aria-keyshortcuts="J"></button><button id="sitCard"></button></div>
+   </section>
    <div id="place" aria-live="polite"></div>
+   <div id="pages" role="group" hidden>
+    <button id="earlier">‹</button><span id="pageIndex" aria-live="polite"></span><button id="later">›</button>
+    <button id="noteZoom" aria-pressed="false">A+</button><button id="bookEnd"></button><span id="noteText" aria-live="polite"></span>
+   </div>
    <div class="control">
     <button id="list" aria-controls="picker">去哪里 ⌃</button><button id="prev" aria-label="上一个">‹</button><button id="next" aria-label="下一个">›</button>
+    <button id="rest" aria-controls="breaks" aria-expanded="false" aria-keyshortcuts="R"></button>
     <button id="walk">进入步行</button><button id="tour">▶ 导览</button>
    </div>
   </section>
@@ -54,7 +72,7 @@ function startUI(){
  $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
  const pos=camera.position,dir=()=>camera.getWorldDirection(V());
  let keys={},idx=0,walk=false,anchor=null,tour=false,tourAt=0,tourIdx=0,play=0,last=0,tick=0,free=false,track=false,phi=0,height=0,distance=1;
- let focus=V(),viewStart=V(),mapZone='',which='out',eyeHeight=step.tall,changedAt=0;
+ let wild=null,focus=V(),viewStart=V(),mapZone='',which='out',eyeHeight=step.tall,changedAt=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function pickGroup(name,active=false){
    which=name;
@@ -68,11 +86,96 @@ function startUI(){
    }
  }
  for(let btn of all('.kinds button'))btn.onclick=()=>pickGroup(btn.dataset.type);
+ // Stay on the same patch of ground while observing one animal. Framing
+ // follows the shoulder and head, so an animal can dip and lift its nose.
+ let lens=null;
+ const lensMatrix=new T.Matrix4(),goal=new T.Quaternion(),offsetRot=new T.Quaternion();
+ const lensAim=V(),pan=new T.Euler(0,0,0,'YXZ');
+ function lensReset(restore=false){
+   if(!lens)return;
+   if(restore){
+     camera.fov=lens.fov;camera.quaternion.copy(lens.origin);
+     camera.updateProjectionMatrix()
+   }
+   lens=null;$('hud').classList.remove('deer-close');campusPresentation.changed()
+ }
+ function observe(n=0){
+   if(!wild||!D.deer?.loaded)return;
+   if(lens&&!n)lensReset(true);
+   else{
+     hidePanes();stopTour();keys={};pointers.clear();
+     if(!lens)lens={i:0,origin:camera.quaternion.clone(),fov:camera.fov,zoom:1};
+     else{lens.i=1-lens.i;lens.zoom=1}
+     pan.set(0,0,0);
+     $('hud').classList.add('deer-close');campusPresentation.changed()
+   }
+   setPlace()
+ }
+ const lensPoint=V(),right=V(),upward=V(),backward=V();
+ let x0,x1,y0,y1;
+ function include(point){
+   const v=lensPoint.copy(point).sub(pos);
+   const d=Math.max(.1,-v.dot(backward)),x=v.dot(right)/d,y=v.dot(upward)/d;
+   x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)
+ }
+ function frameDeer(dt){
+   if(!lens||!wild)return;
+   const a=wild.pair[lens.i],r=a.rig;
+   if(!r||!r.root.visible)return;
+   // Bound the current pose in projected coordinates. This also handles
+   // the perspective difference between an upturned head and near hooves.
+   lensAim.copy(r.root.position);lensAim.y+=.715*a.size;
+   lensMatrix.lookAt(pos,lensAim,camera.up);
+   lensMatrix.extractBasis(right,upward,backward);
+   x0=y0=Infinity;x1=y1=-Infinity;
+   for(const p of r.hooves)include(lensPoint.copy(p).setY(p.y-.077).applyMatrix4(r.root.matrixWorld));
+   const mark=(bone,x,y,z)=>include(lensPoint.set(x,y,z).applyMatrix4(r.bones[bone].matrixWorld).applyMatrix4(r.root.matrixWorld));
+   mark(7,-.28,1.646,.561);mark(8,.28,1.646,.561);
+   mark(6,0,1.261,.899);mark(0,0,1.072,.185);mark(0,0,1.058,-.404);
+   mark(10,0,1.137,-.807);mark(0,-.21,.853,-.51);mark(0,.21,.853,-.51);
+   const side=.5*(x0+x1),rise=.5*(y0+y1)-.038*(y1-y0);
+   lensAim.copy(pos).sub(backward).addScaledVector(right,side).addScaledVector(upward,rise);
+   lensAim.lerp(lensPoint.copy(r.aim).sub(pos).normalize().add(pos),clamp((lens.zoom-1)*.51,0,.9));
+   const size=Math.max(.5*(x1-x0)/camera.aspect,.56*(y1-y0),.57*a.size/pos.distanceTo(r.root.position));
+   const fov=clamp(Math.atan(size*1.27/lens.zoom)*360/Math.PI,5.9,84);
+   lensMatrix.lookAt(pos,lensAim,camera.up);
+   goal.setFromRotationMatrix(lensMatrix).multiply(offsetRot.setFromEuler(pan));
+   const f=reduced?1:1-Math.exp(-dt*11.4);
+   camera.quaternion.slerp(goal,f);
+   camera.fov+=(fov-camera.fov)*f;
+   camera.updateProjectionMatrix()
+ }
+ function snap(){
+   if(wild){
+     const pair=lens?[wild.pair[lens.i]]:wild.pair;
+     resting.postcard({id:'deer-'+(wild.k+1),en:'White-tailed deer',name:'白尾鹿',
+       ready:()=>pair.every(p=>(p.rig?.detail.morphTargetInfluences[0]||0)<.115)})
+   }
+   else if(resting.active)resting.postcard()
+ }
+ function deerTools(){
+   const bar=$('place');
+   const action=(id,key,label,go,icon='')=>{
+     const b=document.createElement('button');
+     b.id=id;b.className='wild-button';b.title=label+' · '+key;b.ariaLabel=label;
+     b.setAttribute('aria-keyshortcuts',key);
+     if(icon)b.innerHTML=icon;else b.textContent=label;
+     b.onclick=go;bar.appendChild(b);return b
+   };
+   action('deerLens','B',lens?choose('Back','拉远'):choose('Closer','近看'),()=>observe())
+     .setAttribute('aria-pressed',String(!!lens));
+   action('deerPhoto','C',choose('Photo','拍照'),snap,'<svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6.7h3.6L9.3 4h5.4l1.7 2.7H20a2 2 0 0 1 2 2v9.1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.7a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.15"/></svg>')
+ }
  function setPlace(){
    const x=items[idx],zone=anchor?.id;
    let title=choose(x.en,x.name),subtitle=choose('',x.en);
    if(walk&&zone&&zone!==x.zone&&zone in zones){title=choose(items[zones[zone][0]].en,zones[zone][1]);subtitle=choose('','Indoor walk')}
    if(free){title=t('自由探索');subtitle=choose('','Free camera')}
+   if(wild){
+     subtitle=choose('','White-tailed deer');
+     title=choose('White-tailed deer','白尾鹿')
+   }
+   $('place').classList.toggle('wild-pair',!!wild);
    $('place').innerHTML='<b>'+(free?'✦':num(idx))+'</b><span>'+title+'</span><small>'+subtitle+'</small>';
    let button=document.createElement('button');button.id='shortcut';
    if(walk&&zone in zones||x.indoor){
@@ -85,15 +188,20 @@ function startUI(){
      else if(idx===0){button.textContent='室内漫游 ↗';button.onclick=()=>openPicker('inside')}
      else if(idx===1){button.textContent='水景特写 ↗';button.onclick=()=>openPicker('water')}
    }
+   if(wild){
+      deerTools();
+      button.textContent=lens?choose('Other deer','换一只'):choose('Next pair ↗','下一对鹿 ↗');
+      button.onclick=()=>lens?observe(1):findPair()
+   }
    if(button.textContent){button.textContent=t(button.textContent);$('place').appendChild(button)}
    for(let o of all('.loc')){
      const cur=+o.dataset.id===idx&&!free;
      o.classList.toggle('cur',cur);o.setAttribute('aria-current',cur?'true':'false')
    }
-   $('walk').textContent=t(track?'上岸步行':walk?'切到飞行':'进入步行');
+   $('walk').textContent=resting.active?choose('Stand up','起身'):t(track?'上岸步行':walk?'切到飞行':'进入步行');
    $('walk').classList.toggle('walking',walk);
  }
- function hidePanes(){$('picker').hidden=$('helpbox').hidden=true;if($('journey'))$('journey').hidden=true}
+ function hidePanes(){resting.close();$('picker').hidden=$('helpbox').hidden=true;if($('journey'))$('journey').hidden=true}
  function openPicker(key){hidePanes();stopTour();$('picker').hidden=false;pickGroup(key,true)}
  function stopTour(){tour=false;$('tour').textContent=t('▶ 导览');$('tour').setAttribute('aria-pressed','false')}
  function enter(q,keep=false){
@@ -115,6 +223,8 @@ function startUI(){
    camera.lookAt(o.x+dx*cos(o.yaw)+dz*sin(o.yaw),o.y+H,o.z-dx*sin(o.yaw)+dz*cos(o.yaw));
  }
  function toView(i,auto=false){
+   lensReset();wild=null;
+   resting.clear();
    campusPresentation.changed();
    if(!auto)stopTour();
    hidePanes();idx=(i+items.length)%items.length;
@@ -136,6 +246,11 @@ function startUI(){
    }
  }
  function walking(route){
+   lensReset(true);wild=null;
+   if(resting.active){
+     if(!route)return resting.stand();
+     resting.clear()
+   }
    hidePanes();stopTour();
    const item=items[idx];
    if(walk&&!route){
@@ -182,19 +297,62 @@ function startUI(){
  function toggle(){$('hud').classList.toggle('clean');$('restore').hidden=!$('hud').classList.contains('clean')}
  $('restore').onclick=toggle;
  addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||e.key===' '&&e.target.id==='locale')return;
+    if(e.ctrlKey||e.metaKey||e.altKey||e.key===' '&&e.target.matches?.('button,a'))return;
     let k=e.key.toLowerCase();
+    if(resting.readKeys(k,e))return;
     if([' ','arrowup','arrowdown','arrowright','arrowleft'].includes(k))e.preventDefault();
     keys[k]=1;
     if(!e.repeat){
        if(k==='h')toggle();
        if(k===' ')$('tour').click();
-       if(k==='escape'){hidePanes();stopTour();if($('hud').classList.contains('clean'))toggle()}
+       if(k==='r')resting.toggle(anchor);
+       if(k==='j')resting.read();
+       if(k==='g')findPair();
+       if(k==='c')snap();
+       if(k==='b'&&wild)observe();
+       if(k==='n'&&lens)observe(1);
+       if(k==='p')resting.ripple();
+       if(k==='b'&&resting.active)resting.beginWatch();
+       if(k==='n'&&resting.watching!=null)resting.birdNext();
+       if(k==='escape'){
+          if($('hud').classList.contains('clean'))toggle();
+          else if(!$('picker').hidden||!$('helpbox').hidden||$('journey')&&!$('journey').hidden)hidePanes();
+          else if(lens)observe();
+          else resting.cancel();
+          stopTour()
+       }
        if(k==='f')walking();if(k==='l')changeTime();if(k==='m')$('list').click();
        if(k==='[')toView(idx-1);if(k===']')toView(idx+1);
     }
  });
  addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+ // In an embedded walk Chromium may suppress the compatibility click
+ // after a canvas drag. Complete a single, stationary touch on release.
+ // Keep dragging, scrolling, pinch, keyboard, mouse and long presses native.
+ let pendingTap=null;
+ const endTap=()=>{pendingTap=null};
+ const panel=$('hud');
+ panel.addEventListener('touchstart',e=>{
+    const b=e.target.closest?.('#seatTools button,#place button,#pages button,#sitHere,#seatPin,#rest,#walk,#findDeer,[data-seat]');
+    const f=e.touches[0];
+    pendingTap=b&&!b.disabled&&e.touches.length===1?
+      {b,id:f.identifier,x:f.clientX,y:f.clientY,at:e.timeStamp}:null
+ },{passive:true});
+ panel.addEventListener('touchmove',e=>{
+    if(!pendingTap)return;
+    const f=e.touches[0];
+    if(e.touches.length!==1||f.identifier!==pendingTap.id||
+       hypot(f.clientX-pendingTap.x,f.clientY-pendingTap.y)>10)endTap()
+ },{passive:true});
+ panel.addEventListener('touchcancel',endTap,{passive:true});
+ panel.addEventListener('touchend',e=>{
+    const touch=pendingTap;endTap();
+    if(!touch||!e.cancelable||e.defaultPrevented||e.touches.length||e.timeStamp-touch.at>650)return;
+    const {b,x,y,id}=touch,f=e.changedTouches[0];
+    if(!f||id!==f.identifier||hypot(f.clientX-x,f.clientY-y)>10||b.disabled||
+       !b.contains(document.elementFromPoint(f.clientX,f.clientY)))return;
+    e.preventDefault();b.click()
+ },{passive:false});
  const pointers=new Map();let gap=0;
  addEventListener('blur',()=>{keys={};pointers.clear()});
  all('[data-key]').forEach(b=>{
@@ -204,14 +362,25 @@ function startUI(){
  const separation=()=>{let [a,b]=pointers.values();return hypot(a[0]-b[0],a[1]-b[1])};
  canvas3.onpointerdown=e=>{
     stopTour();hidePanes();canvas3.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2)gap=separation()
+    if(resting.reading){resting.pointer(e);return}
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2)gap=separation();
+    resting.down(e,pointers.size)
  };
+ canvas3.onpointerup=e=>{if(resting.reading)resting.pointer(e);else resting.up(e)};
  canvas3.onlostpointercapture=canvas3.onpointercancel=e=>pointers.delete(e.pointerId);
  canvas3.onpointermove=e=>{
     const prev=pointers.get(e.pointerId);if(!prev)return;
+    resting.drag(e);
     const p=[e.clientX,e.clientY];pointers.set(e.pointerId,p);
     if(pointers.size===2){let d=separation();zoom((d-gap)*.003);gap=d;return}
     let x=p[0]-prev[0],y=p[1]-prev[1];
+    if(resting.point())return;
+    if(lens){
+       const unit=camera.fov*.019;
+       pan.y=clamp(pan.y-x*.0026*unit,-.39*unit,.39*unit);
+       pan.x=clamp(pan.x-y*.0026*unit,-.29*unit,.29*unit);
+       return
+    }
     if(track){
        phi-=x*.0068;height=clamp(height+y*.002,-.143,2.13);return
     }
@@ -220,13 +389,14 @@ function startUI(){
     a.y-=x*rate;a.x=clamp(a.x-y*rate,-1.526,1.526);camera.quaternion.setFromEuler(a)
  };
  function zoom(amount){
-    stopTour();
+    stopTour();if(resting.adjust(amount))return;
+    if(lens){lens.zoom=clamp(lens.zoom+amount*1.57,.71,2.89);return}
     if(track)distance=clamp(distance-amount,.58,2.2);
     else if(walk||items[idx].indoor&&!free){camera.fov=clamp(camera.fov-amount*66,32,88);camera.updateProjectionMatrix()}
     else pos.addScaledVector(dir(),amount*Math.max(9.12,pos.y-g(pos.x,pos.z)))
  }
  canvas3.onwheel=e=>{e.preventDefault();zoom(clamp(-e.deltaY*.0012,-.29,.29))};
- canvas3.ondblclick=()=>toView(idx);
+ canvas3.ondblclick=()=>wild?observe():resting.active?(resting.rippled()||resting.restore()):toView(idx);
  const inset=document.createElement('canvas');inset.width=440;inset.height=362;
  let miniBox;
  function mini(){
@@ -277,13 +447,15 @@ function startUI(){
     }
     const near=items.filter(v=>zonesKey(v.i)||v.i===6||v.i===7).map(v=>[hypot(x-v.aim[0],z-v.aim[2]),v.i]).sort((a,b)=>a[0]-b[0]);
     if(near[0]?.[0]<54)return toView(near[0][1]);
-    walk=track=false;anchor=null;free=true;pose([x,164,z+99],[x,g(x,z),z],49);setPlace()
+    lensReset();wild=null;resting.clear();walk=track=false;anchor=null;free=true;pose([x,164,z+99],[x,g(x,z),z],49);setPlace()
  };
  let first=true;
  function frameUI(now){
     let dt=last?clamp((now-last)/1000,0,.094):0;last=now;
     const dx=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),dy=(keys.e||0)-(keys.q||0);
-    if(dx||dz||dy){
+    if(lens&&(dx||dz||dy))observe();
+    if(resting.active)resting.update(now,dt,dx,dz);
+    else if(dx||dz||dy){
        stopTour();
        if(track){
           phi+=dx*dt*1.09;distance=clamp(distance-dz*dt*.89,.58,2.2);height=clamp(height+dy*dt*.7,-.14,2.1)
@@ -320,13 +492,14 @@ function startUI(){
        }
     }
     if(track)follow(now*.001,items[idx]);
-    else if(walk){
+    else if(walk&&!resting.active){
        let y=anchor.floor+eyeHeight;
        pos.y+=(y-pos.y)*(1.-Math.exp(-dt*17.1))
-    }else if(free||!items[idx].indoor){
+    }else if(!resting.active&&(free||!items[idx].indoor)){
        pos.x=clamp(pos.x,-1240,1300);pos.z=clamp(pos.z,-1135,1300);
        pos.y=clamp(pos.y,g(pos.x,pos.z)+.342,950)
     }
+    frameDeer(dt);
     if(!tour||track){
        let d=dir(),near=track||walk||(!free&&items[idx].indoor),pitch=near?13:48;
        const reach=near?(track?2:10):Math.min(181,Math.max(29,pos.y));
@@ -341,13 +514,31 @@ function startUI(){
          anchor=step.move(anchor,delta*Math.cos(.157),delta*Math.sin(.157));pos.x=anchor.x;pos.z=anchor.z
        }
     }
+    if(wild&&(!walk||anchor?.id||hypot(pos.x-wild.x,pos.z-wild.z)>10.5)){
+      lensReset(true);wild=null;setPlace()
+    }else if(!wild&&walk&&!tour&&!resting.active&&!anchor?.id&&D.deer?.loaded){
+      const at=D.deer.rows.findIndex(r=>hypot(pos.x-r.x,pos.z-r.z)<5.93);
+      if(at>=0){wild=D.deer.rows[at];D.deer.at=at;setPlace()}
+    }
     nearRoom();
-    checkTrail(walk,idx);
+    resting.scan(walk&&!tour?anchor:null);
+    checkTrail(walk&&!resting.active,idx);
    if(D.playAction&&(!song.paused||D.playhead)){D.playhead=!song.paused;D.playAction(D.playhead?song.currentTime:-1)}
     draw(now*.001);
+    resting.afterDraw();
     if(first){first=false;tourAt=performance.now()}
  }
 
+ const resting=campusRest({T,D,scene,people,camera,step,reduced,choose,
+   hide:hidePanes,stop:stopTour,reset:()=>{keys={};pointers.clear()},
+   depart(q,place,keep){
+     lensReset(true);wild=null;
+     idx=items.findIndex(v=>v.id===place);
+     mapZone='';free=track=false;crossing=false;
+     if(!keep)enter(q)
+   },
+   arrive(){setPlace();tick=0;campusPresentation.changed()}
+ });
  const checkTrail=trail(views,toView,walking);
  const hall=D.library,door=hall.door;
  const badge=document.createElement('button');badge.id='reachCenter';badge.hidden=true;$('hud').append(badge);
@@ -375,11 +566,37 @@ function startUI(){
    badge.hidden=!state;badge.textContent=state==='inside'?choose('Check in · S-1450','国际学生中心 · 去打卡'):state==='door'?choose('Walk in · S-1450','走进国际学生中心'):choose('International Student Center · S-1450','前往国际学生中心 · S-1450');
    badge.onclick=state==='inside'?()=>stampAtCenter(boardView):state==='door'?()=>{atDoor();crossing=true}:atDoor;
  }
- const direct=()=>{let x=items.find(x=>x.id===location.hash.slice(1));toView(x?.i??0)};
+ // A natural starting distance above a legal walk anchor. The animal
+ // positions were chosen when this scene loaded, not on each menu click.
+ function findPair(target){
+   const herd=D.deer;
+   if(!herd?.rows.length||herd.error)return;
+   const at=target==null?(herd.at+1)%herd.rows.length:Math.max(0,Math.min(target,herd.rows.length-1));
+   const group=herd.rows[at],{x,z}=group,level=D.outdoorY(x,z);
+   const q=meadowLookout(D,group,step,innerHeight>innerWidth);
+   if(!q)return;
+   toView(items.findIndex(v=>v.id===group.at));
+   enter(q);herd.at=at;wild=group;
+   camera.lookAt(x,level+.68,z);
+   camera.fov=clamp(2*Math.atan(q.width/q.dist*innerHeight/innerWidth)*180/Math.PI,33,89);
+   camera.updateProjectionMatrix();
+   mapZone='';tick=0;setPlace();campusPresentation.changed();
+   try{history.replaceState(null,'',location.pathname+location.search+'#deer'+(at?'-'+(at+1):''))}catch{}
+ }
+ $('findDeer').onclick=()=>findPair();
+ const direct=()=>{
+   const id=location.hash.slice(1);
+   if(/^deer(-[2-4])?$/.test(id)&&D.deer?.rows.length){findPair((+id.slice(-1)||1)-1);if(wild)return}
+   if(!resting.locate(id))toView(items.find(v=>v.id===id)?.i??0)
+ };
  addEventListener('hashchange',direct);
  const paintStatic=campusLanguage.staticLabels($('hud'),'aside h1,aside small,nav,nav button,#helpbox *,#picker,#picker button.close,.kinds button,.bottom button,#map,footer a,#restore');
  function changeLocale(){
    paintStatic();
+   $('album').textContent=choose('Compare five views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗');
+   $('album').href='between-classes/?lang='+choose('en','zh');
+   $('findDeer').hidden=!D.deer?.rows.length;
+   $('findDeer').textContent=choose('Watch the deer   ↗','去看鹿   ↗');
    for(const el of all('.loc')){
      const v=items[+el.dataset.id];
      el.querySelector('span').firstChild.data=choose(v.en,v.name);
@@ -391,10 +608,13 @@ function startUI(){
    $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');
    document.querySelector('footer a:last-child').href=choose('credits.html','credits-zh.html');
-   checkTrail.language();mapZone='';setPlace()
+   checkTrail.language();resting.languageUpdate();mapZone='';setPlace()
  }
  pickGroup('out');direct();campusLanguage.button($('locale'),changeLocale);changeLocale();
- D.journey={door:atDoor,items,zones,route,step,go:toView,walk:walking,shot:()=>({idx,walk,track,tour,anchor,free,looking:dir().toArray()})};
+ D.journey={door:atDoor,items,zones,route,step,go:toView,walk:walking,shot:()=>({
+   idx,walk,track,tour,anchor,free,deer:wild?.k??null,deerLens:lens?.i??null,looking:dir().toArray(),seat:resting.active?.id||null,
+   nearby:resting.here?.id||null,sitting:resting.busy,bird:resting.watching,marker:resting.marker,page:resting.reading?resting.spread:null
+ })};
  const params=new URLSearchParams(location.search);
  if(params.has('walk')&&!walk)walking();
  if(params.has('threshold'))atDoor();
@@ -469,11 +689,43 @@ function walkObstacles(T,D,branches){
    for(const [u,v,r]of [[-55.121,9.918,1.01],[-50.18,6.848,.917],[-60.417,-1.412,1.065],[-59.711,-1.731,.706]])
      circle(...room.world(u,v),r)
  }
+ // Keep feet out of the bench frame. A seated visitor keeps their standing
+ // anchor just outside it, so standing up does not require collision retries.
+ const bank=D.shoreSeats||[];
+ for(const p of people.actors){
+   if(p.sit&&!p.path.indoors)circle(p.path.x,p.path.z,p.path.grass?.64:.48)
+ }
  const data=Object.create(D);
- data.traffic={blocked(x,z){
+ data.staticObstacle=(x,z)=>{
+   if(x>-118&&x<-48&&z>330&&z<403){
+     for(const s of bank){
+       const [a,b]=s.facing,dx=x-s.x,dz=z-s.z;
+       const u=Math.max(0,Math.abs(dx*b-dz*a)-.914);
+       const v=Math.max(0,Math.abs(dx*a+dz*b+.037)-.291);
+       if(u*u+v*v<.0581)return true
+     }
+   }
    const candidates=bins.get(key(x,z));
    if(candidates)for(const t of candidates)if((x-t.x)**2+(z-t.z)**2<t.r2)return true;
    return D.traffic?.blocked(x,z)
+ };
+ // The whole viewing cone should be free of trunks. Inspect only the
+ // nearby bins, including trees which currently use a distant mesh.
+ data.clearView=(x,z,tx,tz,width)=>{
+   const dx=tx-x,dz=tz-z,den=dx*dx+dz*dz||1;
+   for(let u=Math.floor((Math.min(x,tx)-width)/4);u<=Math.floor((Math.max(x,tx)+width)/4);u++)
+   for(let v=Math.floor((Math.min(z,tz)-width)/4);v<=Math.floor((Math.max(z,tz)+width)/4);v++){
+     const list=bins.get(u*8192+v);if(!list)continue;
+     for(const o of list){
+       const a=o.x-x,b=o.z-z,t=Math.max(0,Math.min(1,(a*dx+b*dz)/den));
+       const r=Math.sqrt(o.r2)+width*t;
+       if((a-dx*t)**2+(b-dz*t)**2<r*r)return false
+     }
+   }
+   return true
+ };
+ data.traffic={blocked(x,z){
+   return data.staticObstacle(x,z)||!!(D.deer?.loaded&&D.deer.blocked(x,z))
  }};
  D.walkFootprints=count;
  return data

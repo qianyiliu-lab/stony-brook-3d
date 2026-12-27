@@ -4,7 +4,7 @@ module.exports=async function run(test,{bake=false}={}){
  const server=http.createServer((req,res)=>{
   const f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
   if(!f.startsWith(root+path.sep)||!fs.statSync(f,{throwIfNoEntry:false})?.isFile()){res.writeHead(404);return res.end()}
-  res.setHeader('Content-Type',({js:'text/javascript',html:'text/html',css:'text/css',webp:'image/webp',json:'application/json',jpg:'image/jpeg'})[path.extname(f).slice(1)]||'application/octet-stream');
+  res.setHeader('Content-Type',({js:'text/javascript',html:'text/html',css:'text/css',webp:'image/webp',mp4:'video/mp4',json:'application/json',jpg:'image/jpeg'})[path.extname(f).slice(1)]||'application/octet-stream');
   res.setHeader('Content-Length',fs.statSync(f).size);fs.createReadStream(f).pipe(res)
  });await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
  const base=!bake&&process.argv[3]?.startsWith('https:')?process.argv[3]:'http://127.0.0.1:'+server.address().port+'/';

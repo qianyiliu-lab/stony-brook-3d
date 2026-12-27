@@ -6,9 +6,17 @@
 
 An independent 3D reconstruction of Stony Brook University's West Campus by **Qianyi Liu**. Take a seat on the Staller Steps, explore the Melville Library Galleria or follow a mallard across Roth Pond. The tour has 47 viewpoints and selected public interiors in five buildings.
 
-**[Start the browser tour](https://qianyiliu-lab.github.io/stony-brook-3d/)** · No installation or account required. Open on a phone or computer with WebGL 2. The landing view uses about 1.53 MB of assets before HTTP compression. A 360° frame appears first. The browser then fetches a sharper 2048 × 2048 view of the direction you face (about 0.87 MB extra on the opening shot). Try [Reading on the Steps](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#reading-break) or [the Wang Center](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#wang-center). **HD walk** loads the [full 3D campus](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1#west-campus) with the original tree models, terrain materials, dynamic water, lighting and shadows. The first full download is about 160 MB on desktop and 150 MB on a narrow screen, including the prepared reflections. Data Saver mode skips that extra transfer and computes reflections locally (about 145 MB). You can look around while it loads. Verified chunks can be reused on subsequent visits if the browser permits caching.
+**[Start the browser tour](https://qianyiliu-lab.github.io/stony-brook-3d/)** · No installation or account required. Open on a phone or computer with WebGL 2. The landing view uses about 1.55 MB of assets before HTTP compression. A 360° frame appears first. The browser then fetches a sharper 2048 × 2048 view of the direction you face (about 0.87 MB extra on the opening shot). Try [Reading on the Steps](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#reading-break) or [the Wang Center](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#wang-center). **HD walk** loads the [full 3D campus](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1#west-campus) with the original tree models, terrain materials, dynamic water, lighting and shadows. The first full download is about 160 MB on desktop and 150 MB on a narrow screen, including the prepared reflections. Data Saver mode skips that extra transfer and computes reflections locally (about 145 MB). You can look around while it loads. Verified chunks can be reused on subsequent visits if the browser permits caching.
 
 The first-person view appears once the first HD frame is ready. If the browser interrupts graphics, the viewer can briefly show a still while rebuilding the scene. [View the Melville east approach](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#east-walk). Its stair landing, paving joints and planting edges are estimates pending field photographs.
+
+### A pause between classes
+
+[Watch the birds at Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove1#sit-pond) · [Sit on the library lawn](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove1#sit-lawn) · [Find the deer](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove1#deer)
+
+**Take a seat** opens four seated panoramas in the quick tour. Choose **HD walk** to stay at that spot, stand up and explore. Sit on any of the four empty benches around Roth Pond or pick a patch of grass or a suitable stone ledge by the Staller Steps. Open the field notes to turn the pages, or use the camera to save a JPEG on your device.
+
+Three Canada geese swim off the west bank and two graze by the water. Four pairs of white-tailed deer visit different patches of grass when a new HD scene opens. The animals and their behaviour are simulated. The [original deer mesh and textures](https://mint.gg/free-3d-models/white-tailed-doe) are by Mint (CC0). The walk adds a new rig and coat, and adapts the animals' movements to the local terrain.
 
 ### International Student Center · S-1450
 
@@ -32,9 +40,15 @@ The interface starts in English and remembers your choice. Select **中文** or 
 | F, WASD, arrows | Toggle walking and move |
 | Q / E, Shift | Change altitude in flight or speed up |
 | L, Space, H | Change lighting, toggle the tour or hide controls |
+| R, J | Sit or stand, open or close the field notes |
+| B, N | Observe a bird or deer, then switch subjects |
+| P, G | Make a ripple from a pond bench or find another deer pair |
+| C | Save a photo when seated or watching deer |
 | Trail | Collect five stamps and save a postcard |
 
 ## Films and offline tour
+
+[**Between Classes** · Compare five scenes](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en) · A 30-second walk from Roth Pond to the library lawn, rendered with the live campus models. [Watch in English · landscape](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4) or [watch in Chinese · portrait](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4). The tour never preloads the films.
 
 The two 90-second edits feature real Blender screen recordings, Cycles animation, camera moves over still renders and real-time WebGL shots. Both are 24 fps with a stereo mix. Development and the original score were AI-assisted.
 
@@ -68,9 +82,15 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 首次访问默认英文。点击顶部「中文」或「EN」即可切换，浏览器会记住你的选择。分享时可使用上方的中文直达链接。
 
+[在罗斯池塘观鸟](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove1#sit-pond) · [坐在图书馆旁的草坪上](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove1#sit-lawn) · [去看鹿](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove1#deer)
+
+[五个机位的新旧画面对照](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh) · [《两节课之间》中文竖版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4) · [英文横版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4) ｜ 30 秒，从湖岸到草坪，沿路看看加拿大鹅、读书的同学和低头吃草的鹿。
+
+快速版的「坐一会儿」可以预览四处坐姿全景。在高清步行里，走到空长椅、草阶或平缓的草坪上按 **R** 坐下，再按一次起身。按 **J** 翻开校园手记。在湖边点水面试试涟漪，按 **B** 观察水鸟。按 **G** 找鹿，再按 **B** 近看、**N** 换一只、**C** 保存照片。手机可以点画面里的按钮。每次重新加载高清校园，四对鹿会在合适的绿地中重新选位置，留在同一次漫游里就能回到原处找它们。动物位置和活动均为模拟。
+
 [国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#isc) 位于梅尔维尔图书馆一层 S-1450。从[馆内走廊](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#melville-library-galleria)直接走进 S-1450，房间与走廊共享三维空间，摇杆或 WASD 可自由移动。点击地图标记家乡，或选择仅盖章。打卡记录留在当前浏览器。门位、空间尺度和家具布局根据现有平面与照片估算。中心模型、二维码与双语海报见上方链接。旧版离线包与影片保持原样。
 
-校园首屏约 1.53 MB，图书馆和中心合计约 1.13 MB，均为传输压缩前的资源量。通过「地点」切换 47 个校园视点。首屏显示后，网页会按视线方向补充高清细节，首页正前方约 0.87 MB。可直接查看[草阶阅读近景](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#reading-break)和[王嘉廉中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#wang-center)。点「高清步行」直接载入完整三维场景，首次下载含预先生成的玻璃反射，桌面约 160 MB，窄屏约 150 MB。省流量模式会在本机计算反射，下载量约 145 MB。加载期间可继续环顾，浏览器允许时会缓存通过校验的资源。高清场景画好第一帧再切入。若浏览器绘图中断，恢复期间会短暂显示静帧。[图书馆东侧入口](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#east-walk)的平台、铺装接缝和绿化边界为估算，仍待现场照片核实。支持按 F 步行、L 改变光线、M 打开地点菜单。可在本机从 docs 目录运行 `python -m http.server 8000 --bind 127.0.0.1` 后访问 http://127.0.0.1:8000/ 。
+校园首屏约 1.55 MB，图书馆和中心合计约 1.13 MB，均为传输压缩前的资源量。通过「地点」切换 47 个校园视点。首屏显示后，网页会按视线方向补充高清细节，首页正前方约 0.87 MB。可直接查看[草阶阅读近景](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#reading-break)和[王嘉廉中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#wang-center)。点「高清步行」直接载入完整三维场景，首次下载含预先生成的玻璃反射，桌面约 160 MB，窄屏约 150 MB。省流量模式会在本机计算反射，下载量约 145 MB。加载期间可继续环顾，浏览器允许时会缓存通过校验的资源。高清场景画好第一帧再切入。若浏览器绘图中断，恢复期间会短暂显示静帧。[图书馆东侧入口](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#east-walk)的平台、铺装接缝和绿化边界为估算，仍待现场照片核实。支持按 F 步行、L 改变光线、M 打开地点菜单。可在本机从 docs 目录运行 `python -m http.server 8000 --bind 127.0.0.1` 后访问 http://127.0.0.1:8000/ 。
 
 This independent, unofficial 3D reconstruction includes estimated geometry and interiors. It is intended for visual exploration only. It is not a campus navigation service.
 

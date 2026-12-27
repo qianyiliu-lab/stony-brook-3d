@@ -90,9 +90,19 @@ function makeDisplay(T,renderer,low=false){
         float ao=clamp(horizon*(2.196/float(TAPS)),0.,.679)*(1.-smoothstep(105.,420.,d));
         gl_FragColor=vec4(highlights/float(TAPS),ao);
      }`});
-  const film=new T.ShaderMaterial({uniforms:U,vertexShader,depthTest:false,depthWrite:false,defines:{SMALL:low?1:0, CUBE_VIEW:location.search.includes('panorama')?1:0},
+  // A stationary camera resolves four extra subpixel locations over its
+  // next frames. Never change the backing resolution. One centre sample
+  // remains untouched for identifying motion when the view is still.
+  const refine=typeof T.FramebufferTexture==='function'&&(!location.search.includes('render')||location.search.includes('aaProof'))&&!location.search.includes('singleFrame');
+  const centre={value:null},detail={value:null},weight={value:0};
+  Object.assign(U,{centre,detailImage:detail,detailWeight:weight});
+  const film=new T.ShaderMaterial({uniforms:U,vertexShader,depthTest:false,depthWrite:false,defines:{REFINE:refine?1:0,SMALL:low?1:0, CUBE_VIEW:location.search.includes('panorama')?1:0},
     fragmentShader:basis+`
       uniform sampler2D aux;
+      #if REFINE == 1
+        uniform sampler2D centre,detailImage;
+        uniform float detailWeight;
+      #endif
       // Limit sharpening to small, resolved variations in linear light.
       // Luma bounds and an edge mask keep the sky free of dark ringing.
       vec3 restore(vec3 c){
@@ -146,6 +156,45 @@ function makeDisplay(T,renderer,low=false){
         #endif
         float grain=rng(gl_FragCoord.xy);
         gl_FragColor.rgb=clamp((gl_FragColor.rgb-.42)*contrast+.42,0.,1.)*(1.-.072*vignette)+.0024*(grain-.5);
+        #if REFINE == 1
+          if(detailWeight>0.){
+            vec3 now=gl_FragColor.rgb;
+            vec3 ref=texture2D(centre,q).rgb;
+            vec3 old=texture2D(detailImage,q).rgb;
+            vec3 gap=abs(ref-now);
+            float diff=max(gap.x,max(gap.y,gap.z));
+            // A fresh centre pixel, even in the middle of a duck's wake,
+            // replaces the old sample at the first sign of motion.
+            float w=1.-smoothstep(.004,.023,diff);
+            if(detailWeight<1.){
+              // A thin stationary edge can change a lot under a subpixel
+              // offset. Reject colours outside its local reference range.
+              vec3 a=texture2D(centre,q+vec2(pixel.x,0.)).rgb;
+              vec3 b=texture2D(centre,q-vec2(pixel.x,0.)).rgb;
+              vec3 c0=texture2D(centre,q+vec2(0.,pixel.y)).rgb;
+              vec3 d0=texture2D(centre,q-vec2(0.,pixel.y)).rgb;
+              vec3 lo=min(ref,min(min(a,b),min(c0,d0)));
+              vec3 hi=max(ref,max(max(a,b),max(c0,d0)));
+              // Diagonals matter around fine railings and foliage. Range
+              // clipping is needed only during the four refinement draws.
+              vec3 u0=texture2D(centre,q+pixel).rgb;
+              vec3 u1=texture2D(centre,q-pixel).rgb;
+              vec3 u2=texture2D(centre,q+vec2(pixel.x,-pixel.y)).rgb;
+              vec3 u3=texture2D(centre,q+vec2(-pixel.x,pixel.y)).rgb;
+              lo=min(lo,min(min(u0,u1),min(u2,u3)));
+              hi=max(hi,max(max(u0,u1),max(u2,u3)));
+              vec3 v=abs(now-clamp(now,lo,hi));
+              vec3 span=hi-lo;
+              float edge=smoothstep(.055,.5,max(span.x,max(span.y,span.z)));
+              float move=max(max(v.x,v.y),v.z);
+              // Reject a transient from the accumulation, not the accumulated
+              // colour. Otherwise a tail can cross only the last shifted sample,
+              // vanish on the next frame, and remain in history permanently.
+              w=mix(detailWeight,1.,smoothstep(.017+.087*edge,.106+.206*edge,move));
+            }
+            gl_FragColor.rgb=mix(now,old,w);
+          }
+        #endif
       }`});
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),tap);quad.frustumCulled=false;
   const sceneFx=new T.Scene();sceneFx.add(quad);
@@ -160,25 +209,69 @@ function makeDisplay(T,renderer,low=false){
       throw Error('Incomplete display framebuffer')
     }
   }
+  const origin=new T.Vector2(),eye=new T.Vector3(),rot=new T.Quaternion(),lens=new T.Matrix4();
+  const offsets=[[-.125,.375],[.125,-.375],[.375,.125],[-.375,-.125]];
+  let stable=0,prev=-1;
+  function release(){
+    for(const u of [centre,detail]){u.value?.dispose();u.value=null}
+    weight.value=0;stable=0
+  }
+  function resolve(cam,n,plate){
+    weight.value=0;
+    if(!refine||plate||sz.x*sz.y>(low?2250000:9800000)){
+      stable=0;return -1
+    }
+    const same=prev===n&&eye.distanceToSquared(cam.position)<1e-12&&
+      Math.abs(rot.dot(cam.quaternion))>1-1e-13&&lens.equals(cam.projectionMatrix);
+    if(!same){
+      eye.copy(cam.position);rot.copy(cam.quaternion);lens.copy(cam.projectionMatrix);
+      prev=n;stable=0;return -1
+    }
+    // Two normal frames after moving. Only copy on the five build
+    // frames, then compare to the unshifted reference in the display pass.
+    const phase=Math.min(5,stable++);
+    if(phase===0&&!centre.value){
+      for(const u of [centre,detail]){
+        const tex=new T.FramebufferTexture(sz.x,sz.y,T.RGBAFormat);
+        tex.magFilter=tex.minFilter=T.NearestFilter;tex.generateMipmaps=false;
+        u.value=tex
+      }
+    }
+    weight.value=phase===5?1:phase/(phase+1);
+    return phase
+  }
   function draw(world,cam,n,linearTarget=null,jitter=0){
     renderer.getDrawingBufferSize(sz);
     if(!sz.x||!sz.y)return;
     if(dst.width!==sz.x||dst.height!==sz.y){
-       dst.setSize(sz.x,sz.y);pixel.set(1/sz.x,1/sz.y);
+       release();dst.setSize(sz.x,sz.y);pixel.set(1/sz.x,1/sz.y);
        screen.setSize(sz.x,sz.y);check=true;
     }
-    const m=cam.projectionMatrix.elements;
+    const phase=resolve(cam,n,linearTarget);
+    const m=cam.projectionMatrix.elements,shift=offsets[phase-1];
+    if(shift){
+       m[8]+=shift[0]*2*pixel.x;m[9]+=shift[1]*2*pixel.y;
+       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+       jitter+=phase*.61803399
+    }
     frustum.set(cam.near,cam.far,1/m[0],1/m[5]);area.set(m[8],m[9]);
     U.night.value=n;U.plate.value=linearTarget?1:0;U.sampleOffset.value=jitter;
-    select(dst);
-    renderer.render(world,cam);
+    try{select(dst);renderer.render(world,cam)}
+    finally{
+      if(shift){
+        cam.projectionMatrix.copy(lens);
+        cam.projectionMatrixInverse.copy(lens).invert()
+      }
+    }
     let stats=renderer.info.render;
     const triangles=stats.triangles,calls=stats.calls;
     select(screen);check=false;quad.material=tap;renderer.render(sceneFx,view);
     quad.material=film;
     renderer.setRenderTarget(linearTarget);renderer.render(sceneFx,view);
+    if(phase===0)renderer.copyFramebufferToTexture(origin,centre.value);
+    if(phase>=0&&phase<5)renderer.copyFramebufferToTexture(origin,detail.value);
     stats.triangles+=triangles+2;
     stats.calls+=calls+1;
   }
-  return {draw,warm:(world,cam)=>prelight(world,cam,dst,'view'),config:U,get samples(){return dst.samples},dispose(){dst.dispose();screen.dispose();tap.dispose();film.dispose();quad.geometry.dispose()}};
+  return {draw,invalidate(){stable=0;prev=-1},get stable(){return stable},warm:(world,cam)=>prelight(world,cam,dst,'view'),config:U,get samples(){return dst.samples},dispose(){release();dst.dispose();screen.dispose();tap.dispose();film.dispose();quad.geometry.dispose()}};
 }

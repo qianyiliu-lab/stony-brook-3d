@@ -1,0 +1,52 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),run=require('./browser.cjs');
+run(async({b,out,base,errors})=>{
+ const local=process.env.ALBUM;
+ const page=local?require('node:url').pathToFileURL(path.resolve(local,'index.html')).href:base+'between-classes/';
+ for(const [w,h,lang] of [[1400,907,'zh'],[1152,720,'en'],[390,844,'zh'],[320,568,'en']]){
+   const mobile=w<700;
+   const p=await b.newPage({viewport:{width:w,height:h},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1});
+   p.on('pageerror',e=>errors.push(e.message));
+   p.on('console',m=>{if(m.type()==='error'&&!/ERR_ABORTED/.test(m.text()))errors.push(m.text().slice(0,181))});
+   p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+   const videos=[];
+   p.on('request',r=>{if(r.url().includes('.mp4'))videos.push(r.url())});
+   const shot=tag=>p.screenshot({path:path.join(out,w+'-'+tag+'.jpg'),quality:93});
+   const activate=async loc=>mobile?loc.tap():loc.click();
+   await p.goto(page+'?lang='+lang,{waitUntil:'load',timeout:55000});
+   await p.waitForFunction(()=>document.querySelector('#now').naturalWidth>0&&document.querySelector('#detail').textContent.length>0);
+   await shot('start');
+   const metric=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.getElementById('tabs').getBoundingClientRect().height,document.querySelector('h1').clientHeight]);
+   assert.equal(metric[0],metric[1]);
+   assert(metric[2]<=45,'Wrapped tab row');
+   assert(await p.evaluate(()=>[...document.querySelectorAll('header .mark, #language')].every(o=>o.getBoundingClientRect().height<42)),'Wrapped header');
+   const range=p.locator('#blade');
+   if(mobile)await range.tap({position:{x:64,y:49}});
+   else {await range.focus();await range.press('ArrowRight');assert.equal(await range.inputValue(),'38')}
+   const ratio=Number(await range.inputValue());if(mobile&&ratio>=32)throw Error('Touch slider '+ratio);
+   for(let i of [1,2,3,4,0]){
+     await activate(p.locator('#tabs button').nth(i));
+     await p.waitForFunction(i=>document.querySelectorAll('#tabs button')[i].getAttribute('aria-pressed')==='true'&&document.querySelector('#now').naturalWidth>0,i);
+     assert.match(await p.locator('#enter').getAttribute('href'),/hd.html\?walk=1/);
+     if(i===1)await shot('read')
+   }
+   await activate(p.locator('#language'));
+   assert.equal(await p.locator('html').getAttribute('lang'),lang==='zh'?'en':'zh-Hans');
+   await p.locator('#play').scrollIntoViewIfNeeded();
+   await p.waitForFunction(()=>document.querySelector('#still').naturalWidth>100);
+   assert.equal(videos.length,0,'MP4 was requested before playback');
+   await shot('theater');
+   for(let i=0;i<(w===1400||w===390?2:0);i++){
+     if(i)await activate(p.locator(mobile?'#wide':'#tall'));
+     await activate(p.locator('#play'));
+     await p.waitForFunction(()=>document.querySelector('video').currentTime>.12,undefined,{timeout:55000});
+     const m=await p.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration]);
+     const tall=i?!mobile:mobile;
+     assert.deepEqual(m.slice(0,2),tall?[1080,1920]:[1920,1080]);assert(Math.abs(m[2]-30)<.1);
+     await shot('play'+i);
+     await p.locator('video').evaluate(v=>v.pause())
+   }
+   console.log(w,metric[2],metric[3],ratio,videos.length,'ok');
+   await p.close()
+ }
+ if(errors.length)throw Error(errors.slice(0,3).join(', '))
+}).catch(e=>{console.error(e.message);process.exitCode=1})

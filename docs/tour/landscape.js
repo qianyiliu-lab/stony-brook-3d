@@ -24,12 +24,70 @@ function enrichLandscape(T,D,scene){
       data=ctx.getImageData(0,0,w,h).data
     }
   }catch(_){/* A custom ground shader need not supply the campus atlas. */}
+  // Rasterize the actual surveyed paths once rather than estimating their
+  // width from a centreline. A six-centimetre buffer protects curb edges.
+  const shore=(()=>{
+    const seats=D.shoreSeats||[];
+    const walk=scene.getObjectByName('Roth • asphalt footpath')?.geometry;
+    if(!seats.length||!walk)return ()=>false;
+    const x0=-126,z0=319,res=11,W=88*res,H=92*res;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const c=cv.getContext('2d',{willReadFrequently:true});
+    c.scale(res,res);c.translate(-x0,-z0);c.lineWidth=.16;
+    c.fillStyle=c.strokeStyle='#fff';
+    for(const s of seats){
+      const [fx,fz]=s.facing;
+      c.beginPath();c.arc(s.x+fx*2.37,s.z+fz*2.37,8.75,0,TAU);c.fill()
+    }
+    c.fillStyle=c.strokeStyle='#000';c.lineJoin='round';
+    function clearPolygon(path){
+      c.beginPath();for(const [x,z] of path)c.lineTo(x,z);
+      c.closePath();c.fill();c.stroke()
+    }
+    clearPolygon(D.water[2]);
+    // Include building envelopes behind the red reading bench.
+    for(const b of D.b){
+      if(Math.abs(b.x+84)<120&&Math.abs(b.z-364)<120)clearPolygon(b.p)
+    }
+    const a=walk.attributes.position,k=walk.index?.array;
+    for(let i=0;i<(k?.length||a.count);i+=3){
+      const x=k?k[i]:i;
+      if(a.getZ(x)<z0-1)continue;
+      c.beginPath();
+      for(let j=i;j<i+3;j++){
+        const m=k?k[j]:j;
+        c.lineTo(a.getX(m),a.getZ(m))
+      }
+      c.closePath();c.fill();c.stroke()
+    }
+    for(const [x,z,h,w] of D.measuredGrove||[]){
+      if(x<x0-2||x>x0+90||z<z0-2||z>z0+94)continue;
+      c.beginPath();c.arc(x,z,Math.max(.31,Math.min(1.35,.098*w)),0,TAU);c.fill()
+    }
+    const rgba=c.getImageData(0,0,W,H).data,bits=new Uint8Array(W*H);
+    // The low-contrast secondary paths are painted into the base map.
+    // Match the grass/paver hue test in the material so no blades poke through.
+    c.setTransform(1,0,0,1,0,0);
+    const plan=D.earth.map.image,q=plan.width/(2*D.R);
+    c.drawImage(plan,(x0+D.R)*q,(z0+D.R)*q,W*q/res,H*q/res,0,0,W,H);
+    const map=c.getImageData(0,0,W,H).data;
+    for(let i=0;i<bits.length;i++){
+      const k=i*4;bits[i]=rgba[k]>214&&map[k+1]-map[k]>3&&map[k+2]<.846*map[k+1]
+    }
+    return (x,z)=>{
+      const i=Math.floor((x-x0)*res),j=Math.floor((z-z0)*res);
+      return i>=0&&i<W&&j>=0&&j<H&&!!bits[i+W*j]
+    }
+  })();
+  const waterside=(x,z)=>x>=-126&&x< -38&&z>=319&&z<411;
   const grassAt=(x,z)=>{
+    if(waterside(x,z))return shore(x,z);
     if(!data||x<L||z<N||x>=R||z>=S)return false;
     const i=4*(((x-L)*scale|0)+w*((z-N)*scale|0)),g=data[i+1];
     return g>data[i]+5&&g>data[i+2]+21&&g>53
   };
   const bare=(x,z)=>{
+    if(waterside(x,z))return true;
     const [u,v]=D.toLawn(x,z);
     if(v<30.26||D.forecourtY(u,v)!=null)return false; // last surveyed pour ends at 30.063 m
     const [a,b,,r]=D.siteSurvey.a;
@@ -83,7 +141,7 @@ function enrichLandscape(T,D,scene){
         transformed*=1.-smoothstep(5.0,8.5,distance(sbuPlant,cameraPosition));
       `)
     };
-    const stride=3,perCell=236;
+    const stride=3,perCell=421;
     const mesh=new T.InstancedMesh(geo,mat,49*perCell);
     mesh.name=mat.name;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.count=0;
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);layer.add(mesh);
@@ -95,14 +153,17 @@ function enrichLandscape(T,D,scene){
       const rng=stream((Math.imul(452627,i)^Math.imul(113983,j))>>>0);
       const a=new Float32Array(perCell*16),c=new Float32Array(perCell*3);
       const extent=new T.Box3(),v=new T.Vector3();let n=0;
-      for(let k=0;k<perCell;k++){
+      const shoreTile=waterside(i*stride+1,j*stride+1);
+      for(let k=0;k<(shoreTile?perCell:236);k++){
         const x=stride*(i+rng()),z=stride*(j+rng());
         if(!grassAt(x,z)||!bare(x,z))continue;
         const y=ground(x,z);
         if(abs(ground(x+.083,z)-y)+abs(ground(x,z+.083)-y)>.042)continue;
         const edge=!grassAt(x+.268,z)||!grassAt(x-.268,z)||!grassAt(x,z+.268)||!grassAt(x,z-.268);
         const mown=.95+.1*sin(1.81*x+.15*z),vigor=.82+.19*sin(.533*x+z)*cos(z*2.36-x*.38)+rng()*.37;
-        const ht=vigor*mown*(.76+rng()*.62)*(edge?1.21:1);
+        if(shoreTile&&y<D.siteSurvey.pond+.052)continue;
+        const worn=shoreTile&&D.shoreSeatNear(x,z,.04);
+        const ht=vigor*mown*(.76+rng()*.62)*(edge?1.21:1)*(worn?.47:shoreTile?1.04:1);
         const yaw=TAU*rng(),co=1.18*cos(yaw),si=1.18*sin(yaw);
         const l=n*16,q=n*3;
         // Column-major affine matrix, with only yaw and vertical growth.
@@ -110,6 +171,10 @@ function enrichLandscape(T,D,scene){
         a[l+12]=x;a[l+13]=y-.004;a[l+14]=z;a[l+15]=1;
         extent.expandByPoint(v.set(x,y,z));
         c[q]=vigor*(rng()<(edge?.17:.044)?1.87:.87);c[q+1]=vigor*.91;c[q+2]=vigor*.81;
+        if(shoreTile){
+          const gain=worn?.69:1.01+.153*sin(x*2.76+z*.72)*cos(z*2.67-x);
+          c[q]*=gain;c[q+1]*=gain;c[q+2]*=gain
+        }
         n++
       }
       return {n,extent,matrices:a.subarray(0,n*16),colors:c.subarray(0,n*3)}
@@ -118,13 +183,15 @@ function enrichLandscape(T,D,scene){
     return camera=>{
       const p=camera.position;
       mesh.visible=false;
-      if(p.x<L-10||p.x>R+10||p.z<N-10||p.z>S+10||abs(p.y)>10)return;
+      const byPond=p.x<-29&&p.x> -136&&p.z>310&&p.z<421;
+      if(abs(p.y)>10||!byPond&&(p.x<L-10||p.x>R+10||p.z<N-10||p.z>S+10))return;
       const a=Math.floor(p.x/stride),b=Math.floor(p.z/stride);
       if(a!==prevX||b!==prevZ){
         prevX=a;prevZ=b;stamp++;
         let count=0;bounds.makeEmpty();
         for(let i=a-3;i<=a+3;i++)for(let j=b-3;j<=b+3;j++){
-          if((i+1)*stride<L||(j+1)*stride<N||i*stride>R||j*stride>S)continue;
+          if(!byPond&&((i+1)*stride<L||(j+1)*stride<N||i*stride>R||j*stride>S))continue;
+          if((i-a)**2+(j-b)**2>14)continue;
           const key=i*1000+j;
           if(!tiles.has(key))tiles.set(key,patch(i,j));
           const row=tiles.get(key);row.last=stamp;
@@ -198,9 +265,10 @@ function enrichLandscape(T,D,scene){
   const shadeMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   shadeMat.name='Verge • soft leaf contact';
   function flush(title){
-    if(!points.length)return;
+    if(!points.length&&!shade.length)return;
     const group=new T.Group();group.name=title;layer.add(group);
     for(const [pos,color,ix,mat,n] of [[points,colors,indices,leafMat,3],[shade,shadeColors,shadeIx,shadeMat,4]]){
+      if(!pos.length)continue;
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
       g.setAttribute('color',new T.Float32BufferAttribute(color,n));g.setIndex(ix);
@@ -265,9 +333,51 @@ function enrichLandscape(T,D,scene){
     }
   }
   flush('Academic Mall • promenade');
+  // Slightly wider penumbra under a real seat than under a small fallen leaf.
+  // Lower the turf under the frame rather than flattening an entire patch.
+  for(const s of D.shoreSeats||[]){
+    const {x,z,facing:[fx,fz]}=s;
+    const n=16,m=12;
+    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+      const u=i/n*2-1,v=j/m*2-1,r=1.33*u,t=.763*v-.031;
+      const X=x+r*fz+t*fx,Z=z-r*fx+t*fz,b=shade.length/3;
+      shade.push(X,ground(X,Z)+(s.id===4?.053:.0036),Z);
+      const ao=.36*(1-u**4)**2*(1-v*v)**3;
+      shadeColors.push(.019,.013,.009,ao);
+      if(i&&j)shadeIx.push(b-n-2,b-1,b,b-n-2,b,b-n-1)
+    }
+    // Drifts collect in the lee of the bench and at the two ends, never
+    // on the paved route. The near waterline is already dressed separately.
+    for(let i=0;i<76;i++){
+      const side=random()<.32?1:-1;
+      const r=i<34?side*(.68+.36*(random()+random())):(random()-.5)*10;
+      const t=i<34?-.64+1.17*(random()+random()-1):-.56+random()*6;
+      const X=x+r*fz+t*fx,Z=z-r*fx+t*fz;
+      if(!shore(X,Z))continue;
+      const y=ground(X,Z);
+      const dx=(ground(X+.056,Z)-ground(X-.056,Z))/.112,dz=(ground(X,Z+.056)-ground(X,Z-.056))/.112;
+      if(y>D.siteSurvey.pond+.08&&abs(dx)+abs(dz)<.37)
+         leaf(X,y+.007+random()*.007,Z,.032+.056*random(),.41+random()*4.52,dx,dz)
+    }
+    flush('Roth • October drift '+s.id)
+  }
+  // A few windrows follow the contours of the library lawn, where the five
+  // existing blade patches already avoid the blanket and stair nosings.
+  const fields=StallerTurf(D);
+  for(const [u,v] of [[8.31,5.6],[21.1,1.45],[17.5,13.86],[12.5,7.4],[28.64,20.01],[18.39,-12.6],[27.75,-5.55],[13.87,-17.65]]){
+     for(let i=0;i<22;i++){
+       const a=u+2.68*(random()+random()-1),b=v+1.17*(random()+random()-1);
+       if(!fields.mask(a,b))continue;
+       const [x,z]=D.fromLawn(a,b),y=ground(x,z);
+       if(Math.abs(y-D.outdoorY(x,z))>.04||y>-.48)continue;
+       const gx=(ground(x+.08,z)-ground(x-.08,z))/.16,gz=(ground(x,z+.08)-ground(x,z-.08))/.16;
+       if(abs(gx)+abs(gz)<.19)leaf(x,y+.011+.011*random(),z,.048+.064*random(),1.53+random()*3.78,gx,gz)
+     }
+  }
+  flush('Staller • leaf litter');
   return function(camera,t){
     const p=camera.position;
-    layer.visible=p.y<48&&p.x>20&&p.x<224&&p.z> -140&&p.z<100;
+    layer.visible=p.y<48&&((p.x>20&&p.x<224&&p.z> -140&&p.z<100)||(p.x> -162&&p.x< -14&&p.z>282&&p.z<444));
     if(!layer.visible)return;
     clock.value=t;
     if(tufts)tufts(camera);

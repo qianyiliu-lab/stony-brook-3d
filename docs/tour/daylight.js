@@ -10,7 +10,7 @@ async function initDaylight(){
  const patina=await prepareMaterials(T,tex);D.physical=patina;
  const env=await new RGBELoader().loadAsync(SUNSET.autumn_park_2k);env.mapping=T.EquirectangularReflectionMapping;
  let pm=new T.PMREMGenerator(renderer);pm.compileEquirectangularShader();
- const litTarget=pm.fromEquirectangular(env),envLit=litTarget.texture;pm.dispose();
+ let litTarget=pm.fromEquirectangular(env),envLit=litTarget.texture;pm.dispose();
  const envTargets=[],skyPatch=sky.material;
  skyPatch.uniforms.cloudPlate={value:patina.dome};
  skyPatch.fragmentShader='uniform sampler2D cloudPlate;\n'+skyPatch.fragmentShader.replace('gl_FragColor=vec4(col,1.);',`
@@ -128,7 +128,12 @@ async function initDaylight(){
   }
   if(/corneal gloss/i.test(nm)){m.envMap=envLit;m.envMapIntensity=1.24;m.needsUpdate=true}
   if(/feathers|plumage/i.test(nm)){m.envMap=envLit;m.envMapIntensity=.158;envTargets.push([m,.158]);m.needsUpdate=true}
-  if(/aluminium|silver|metal|brushed steel|stainless/i.test(nm)){m.envMap=envLit;m.envMapIntensity=.62;m.metalness=.57;m.roughness=m.userData.rolledRoof?1.:.32;envTargets.push([m,.62]);m.needsUpdate=true}
+  if(nm==='Roth • coated metal and fittings'){
+    // The dark enamel is dielectric. A broad, dim sky reflection keeps
+    // upward-facing rails and foot plates from clipping to pure white.
+    m.envMap=envLit;m.envMapIntensity=.085;m.metalness=.16;m.roughness=.636;
+    envTargets.push([m,.085]);m.needsUpdate=true
+  }else if(/aluminium|silver|metal|brushed steel|stainless/i.test(nm)){m.envMap=envLit;m.envMapIntensity=.62;m.metalness=.57;m.roughness=m.userData.rolledRoof?1.:.32;envTargets.push([m,.62]);m.needsUpdate=true}
   if(o.parent===blocks||o.parent===detail||o.parent===street||o.parent===land||o.parent?.name.includes('Campus life')||/Terraced sod|Walk •|Plaza •|flamed face|Stone and timber/.test(nm)){
    if(m!==D.pond.material)bounce(m,m===D.earth)
   }
@@ -172,8 +177,17 @@ async function initDaylight(){
  function restore(){
    // Render targets are empty after WebGL context restoration. Rebuild
    // the environment from the same HDR input and recapture the probe.
-   const bake=new T.PMREMGenerator(renderer);
-   bake.fromEquirectangular(env,litTarget);bake.dispose();
+   // A fresh generator needs its own ping-pong buffers and roughness
+   // levels. Supplying the previous target skips that allocation in r160.
+   const bake=new T.PMREMGenerator(renderer),prior=litTarget;
+   try{litTarget=bake.fromEquirectangular(env)}finally{bake.dispose()}
+   envLit=litTarget.texture;
+   const bind=m=>{
+     if(m?.envMap===prior.texture){m.envMap=envLit;m.needsUpdate=true}
+   };
+   for(const m of processed)bind(m);
+   // Include material copies made after the original daylight pass.
+   scene.traverse(o=>Array.isArray(o.material)?o.material.forEach(bind):bind(o.material));
    if(stored)return; // DataTexture reuploads from CPU memory.
    for(const m of reflectionGroup)if(m.envMap===probe.texture)m.envMap=envLit;
    const prev=sky.position.clone();
@@ -183,5 +197,5 @@ async function initDaylight(){
      for(const m of reflectionGroup)if(!m.name.includes('Washi'))m.envMap=probe.texture
    }
  }
- return {indirect,restore,update(n){for(let [m,k]of envTargets)m.envMapIntensity=k*(1-.93*n)}}
+ return {indirect,restore,lost(){litTarget.dispose()},update(n){for(let [m,k]of envTargets)m.envMapIntensity=k*(1-.93*n)}}
 }

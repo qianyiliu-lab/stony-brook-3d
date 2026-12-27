@@ -2,6 +2,7 @@
 // between its quick atlas and its independently compressed detail texture.
 const sharp=require('sharp'),assert=require('node:assert/strict'),path=require('node:path');
 const root=process.argv[2]||'docs/tour',places=require('../docs/tour/places.json').filter(p=>p.zone!=='library');
+const featured=require('../docs/tour/seats.js').featured;
 const pixel=48;
 async function verify(id){
   const open=(filename,width,height)=>{
@@ -31,6 +32,7 @@ async function verify(id){
 }
 (async()=>{
   assert.equal(places.length,38);
+  places.push(...featured);assert.equal(places.length,42);
   let high=0,worst;
   for(let i=0;i<places.length;i+=4){
     const ids=places.slice(i,i+4).map(p=>p.id),values=await Promise.all(ids.map(verify));
