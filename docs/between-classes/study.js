@@ -46,8 +46,8 @@ const scenes=[
  copy:['A few steps back, the grass, scattered leaves and shoreline come into the same frame. Press R by a free bench to sit, then press it again to carry on.','退回小径，草叶、落叶和水边的鹅就都入了画。在空长椅旁按 R 坐下，再按一次就能继续散步。'],
  cta:['Return to the water ↗','回到湖边 ↗']},
  {id:'above',share:'sky',target:'clouds',short:['Sky','天空'],title:['A little sky between classes','坐下来，看看云'],
- copy:['Pick a time of day, then head to the library lawn. Tap Time-lapse or press T to watch the light fade behind the trees. Press V to look back at the grass.','选一个时段，再去图书馆旁的草坪坐下。点「暮色延时」或按 T，看积云飘过屋顶，太阳落到树梢后面。按 V 就能看回草坪。'],
- cta:['Watch the clouds ↗','去草坪看云 ↗']}
+ copy:['Pick a time, then watch the light change over the library. The 360° view keeps the lawn still while the clouds drift. Open HD walk to get up and explore.','选一个时段，去图书馆旁看云。轻量全景里，草坪上的人和鹿定格在这一刻，云在头顶慢慢飘。想起身走走，可以进入高清步行。'],
+ cta:['HD walk ↗','高清步行 ↗']}
 ];
 const initial=location.hash.slice(1).split('-');
 let index=Math.max(0,scenes.findIndex(v=>v.share===initial[0])),ticket=0;
@@ -57,10 +57,10 @@ const t=pair=>pair[+zh];
 function target(id){
  const lang=zh?'zh':'en';
  const mode=id==='clouds'&&sun!=='warm'?'&light='+sun:'';
- return root+(id==='home'?'?lang='+lang+'&v=grove3':'hd.html?walk=1&lang='+lang+'&v=grove3'+mode+'#'+id)
+ return root+(id==='home'?'?lang='+lang+'&v=lawn1':'hd.html?walk=1&lang='+lang+'&v=lawn1'+mode+'#'+id)
 }
 function anchor(key){
- if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=grove3#'+key)
+ if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=lawn1#'+key)
 }
 function slide(){
  const value=+$('blade').value;
@@ -84,6 +84,9 @@ function caption(){
    t(['How does the sky change over West Campus?','从白天到傍晚，看看西校区上空的云。']):t(strings.lead);
  $('scene').textContent=t(s.title);$('detail').textContent=t(s.copy);
  $('now').alt=t(s.title);$('then').alt=t(strings.early)+' · '+t(s.short);
+ $('panorama').hidden=!sky;
+ $('panorama').href=root+'sky.html?lang='+(zh?'zh':'en')+'&v=lawn1'+(sun==='warm'?'':'&light='+sun);
+ $('panorama').textContent=t(['Clouds in 360° ↗','轻量看云 · 360° ↗']);
  $('enter').textContent=t(s.cta);$('enter').href=target(s.target);
  [...$('tabs').children].forEach((b,i)=>{
    b.textContent=t(scenes[i].short);b.setAttribute('aria-pressed',String(i===index))

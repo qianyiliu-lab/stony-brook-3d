@@ -12,7 +12,7 @@ run(async({b,out,base,errors})=>{
    const ctx=await b.newContext({viewport:{width,height},isMobile:phone,hasTouch:phone,deviceScaleFactor:phone?2:1,
      reducedMotion:opts.REDUCED?'reduce':'no-preference',acceptDownloads:true});
    const p=await ctx.newPage();p.setDefaultTimeout(14000);
-   const pause=n=>p.waitForTimeout(n),key=v=>p.keyboard.press(v),suffix='?lang='+language+'&v=grove3';
+   const pause=n=>p.waitForTimeout(n),key=v=>p.keyboard.press(v),suffix='?lang='+language+'&v=lawn1';
    const click=(s,f=p)=>phone?f.locator(s).tap():f.locator(s).click();
    p.on('pageerror',e=>errors.push(e.message.slice(0,320)));
    p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().slice(-100))});

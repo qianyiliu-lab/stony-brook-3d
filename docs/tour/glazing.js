@@ -75,9 +75,27 @@ function finishStudioRoof(T,detail){
  old.geometry.dispose();old.geometry=windows.geom();
 }
 
+// The four cells use the same orientation and projection as the local
+// reflection sheets. Loading the optional mask never blocks a walk.
+const gallerySkyHoles=(()=>{
+ const image=new Image();
+ image.decoding='async';image.src='tour/sky/open-sky.webp?v=lawn1';
+ return image.decode().then(()=>image,()=>null)
+})();
+
 // Finish the captured planar reflections after the gallery's local lighting pass.
 function refineGlazing(T,scene){
  const seen=new Set();
+ const apertures={value:null},live={value:false};
+ const names=['Theatre lobby','East reading room','South reading room','Arts studios'];
+ const materialSky=typeof campusClouds!=='undefined'&&campusClouds.field&&
+     typeof skyU!=='undefined'&&skyU.skyTime;
+ if(materialSky)gallerySkyHoles.then(img=>{
+   if(img?.width!==1536||img.height!==960)return;
+   const t=new T.Texture(img);
+   t.name='Campus • reflected sky visibility';t.needsUpdate=true;
+   apertures.value=t;live.value=true
+ })
  scene.traverse(o=>{
    const m=o.material;
    if(!m||seen.has(m)||!m.name)return;
@@ -117,10 +135,39 @@ function refineGlazing(T,scene){
    if(!mirror||!m.map)return;
    const prior=m.onBeforeCompile,key=m.customProgramCacheKey();
    const upper=m.name.endsWith('gallery glass');
-   m.customProgramCacheKey=()=>key+' / reflection falloff 3';
+   const index=names.indexOf(m.name.split(' • ')[0]);
+   const dynamic=materialSky&&index>=0;
+   m.customProgramCacheKey=()=>key+' / reflection falloff 4 '+!!dynamic;
    m.onBeforeCompile=function(s,r){
      prior.call(this,s,r);
      if(!s.fragmentShader.includes('vec3 galleryIncident'))return;
+     if(dynamic){
+       for(const key of ['sun','warm','night','skyTime','weather','weatherReady','iceReady','crystals','cloudPlate'])
+         s.uniforms[key]=skyU[key];
+       s.uniforms.facadeMask=apertures;s.uniforms.liveReflection=live;
+       s.uniforms.facadeCell={value:new T.Vector2(index%2,1-Math.floor(index/2))};
+       s.fragmentShader=campusClouds.field+`
+         uniform bool liveReflection;
+         uniform sampler2D facadeMask;
+         uniform vec2 facadeCell;
+       `+s.fragmentShader
+     }
+     const skyReturn=dynamic?`
+      if(liveReflection&&weatherReady&&f>.0&&reflectWeight>.001){
+        vec2 paneUV=clamp(mUV,.002,.998);
+        float openSky=texture2D(facadeMask,.5*(paneUV+facadeCell)).r;
+        if(openSky>.004){
+          // Buildings use their finite-distance parallax. The sky lies at
+          // infinity, so the reflection follows the actual ray, with only
+          // a slight change of slope between adjacent tempered panels.
+          float roll=(varPane-.5)*.004;
+          vec3 ray=reflectedRay+roll*gallerySide+vec3(0.,.00085*sin(facadeXY.x*2.09),0.);
+          vec3 litSky=campusRadiance(ray);
+          vec3 glassSky=campusGlass(litSky);
+          lin=mix(lin,glassSky,smoothstep(.035,.968,openSky));
+        }
+      }
+     `:'';
      s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
       // Keep a view through the entrance. The upper stories reflect the
       // landscaped courtyard and a secondary, warm interior plane.
@@ -130,6 +177,7 @@ function refineGlazing(T,scene){
       float shaded=1.-smoothstep(.35,.89,fract(facadeXY.y*.263+.04));
       float rGlow=smoothstep(.51,.72,varPane)*(.04+.34*galleryNight);
       vec3 lin=site*vec3(.752,.903,1.035);
+      ${skyReturn}
       float skyPart=clamp((reflectedRay.y+.097)*3.6,0.,1.);
       vec3 tint=mix(vec3(.012,.023,.023),vec3(.027,.062,.10),skyPart);
       vec3 paneColor=lin*(.40+.18*varPane+.39*fresnel)+tint*(1.-galleryNight*.92);

@@ -47,12 +47,12 @@ run(async({b,out,base,errors})=>{
  }
  try{
    if(FROM_ALBUM){
-     await p.goto(base+'between-classes/?lang=zh&v=grove3#sky');
+     await p.goto(base+'between-classes/?lang=zh&v=lawn1#sky');
      await p.waitForFunction(()=>document.getElementById('now').naturalWidth>0&&document.getElementById('now').src.includes('aboveb.webp'));
      await tap('[data-sun=dusk]');
      await p.waitForFunction(()=>document.getElementById('enter').href.endsWith('&light=dusk#clouds'));
      await tap('#enter')
-   }else await p.goto(base+'hd.html?walk=1&lang=zh&v=grove3#clouds');
+   }else await p.goto(base+'hd.html?walk=1&lang=zh&v=lawn1#clouds');
    await wait('sit-lawn',true);
    if(!FALLBACK)await p.waitForFunction(()=>skyU.weatherReady.value&&skyU.iceReady.value);
    if(FROM_ALBUM){

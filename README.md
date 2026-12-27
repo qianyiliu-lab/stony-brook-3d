@@ -10,11 +10,19 @@ An independent 3D reconstruction of Stony Brook University's West Campus by **Qi
 
 The first-person view appears once the first HD frame is ready. If the browser interrupts graphics, the viewer can briefly show a still while rebuilding the scene. [View the Melville east approach](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#east-walk). Its stair landing, paving joints and planting edges are estimates pending field photographs.
 
+### Watch the sky on your phone
+
+[Open the library lawn in 360°](https://qianyiliu-lab.github.io/stony-brook-3d/sky.html?lang=en&v=lawn1) · [中文看云](https://qianyiliu-lab.github.io/stony-brook-3d/sky.html?lang=zh&v=lawn1)
+
+Drag to turn, pinch to zoom and scrub the light from day to dusk. Tap **Time-lapse** or press **T**. Use **V** to reframe, **L** to cycle the light, **H** to hide the controls and **C** to save a photo. **Share** or **P** makes a postcard and a link to the same direction, zoom, sun and cloud time. The image stays on the device. The receiving screen can have a different aspect ratio.
+
+The foreground is a fixed panorama rendered from the walk. Seven lighting samples, moving clouds and their reflections bring the view to life. A portrait opening with the first detailed face uses about 4.3 MB before HTTP compression. Turning to a different face or making a wider postcard may fetch more detail. For animated people, deer and free movement, choose **HD walk**.
+
 ### A pause between classes
 
-[Watch the clouds from the lawn](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove3#clouds) · [Follow the Canada geese](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove3#geese) · [Sit at Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove3#sit-pond) · [Sit on the library lawn](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove3#sit-lawn) · [Find the deer](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove3#deer)
+[Watch the clouds from the lawn](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=lawn1#clouds) · [Follow the Canada geese](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=lawn1#geese) · [Sit at Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=lawn1#sit-pond) · [Sit on the library lawn](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=lawn1#sit-lawn) · [Find the deer](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=lawn1#deer)
 
-On the grass or steps, press **V** to look up. Press **T** to watch the clouds drift as the light fades, or **L** to switch the time of day. Press **V** again to return to your previous view. The sky and sunset are artistic interpretations. [Compare the three light settings](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en&v=grove3#sky).
+On the grass or steps, press **V** to look up. Press **T** to watch the clouds drift as the light fades, or **L** to switch the time of day. Press **V** again to return to your previous view. The sky and sunset are artistic interpretations. [Compare the three light settings](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en&v=lawn1#sky).
 
 **Take a seat** opens four seated panoramas in the quick tour. Choose **HD walk** to stay at that spot, stand up and explore. Sit on any of the four empty benches around Roth Pond or pick a patch of grass or a suitable stone ledge by the Staller Steps. Open the field notes to turn the pages, or use the camera to save a JPEG on your device.
 
@@ -30,6 +38,7 @@ Three Canada geese swim off the west bank and two graze by the water. Four pairs
 | --- | --- | --- |
 | International Student Center | [Bilingual PNG](docs/qr/center-poster.png) | [Vector](docs/qr/center.svg) · [PNG](docs/qr/center.png) |
 | West Campus | [Bilingual PNG](docs/qr/campus-poster.png) | [Vector](docs/qr/campus.svg) · [PNG](docs/qr/campus.png) |
+| Library lawn in 360° | [English](docs/between-classes/share/Lawn-EN.jpg) · [中文](docs/between-classes/share/Lawn-ZH.jpg) | [English](docs/between-classes/share/QR-Lawn-EN.png) · [中文](docs/between-classes/share/QR-Lawn-ZH.png) |
 | Sunset at Stony Brook | [English](docs/between-classes/share/Sky-EN.png) · [中文](docs/between-classes/share/Sky-ZH.png) | [English](docs/between-classes/share/QR-Sky-EN.png) · [中文](docs/between-classes/share/QR-Sky-ZH.png) |
 | Between Classes | [English](docs/between-classes/share/Between-Classes-EN.png) · [中文](docs/between-classes/share/Between-Classes-ZH.png) | [English](docs/between-classes/share/QR-EN.png) · [中文](docs/between-classes/share/QR-ZH.png) |
 
@@ -53,7 +62,7 @@ The interface starts in English and remembers your choice. Select **中文** or 
 
 ## Films and offline tour
 
-[**Between Classes** · Compare six scenes](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en&v=grove3) · A 30-second walk from Roth Pond to the library lawn, rendered with the live campus models. [Watch in English · landscape](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) or [watch in Chinese · portrait](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3). The tour never preloads the films.
+[**Between Classes** · Compare six scenes](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en&v=lawn1) · A 30-second walk from Roth Pond to the library lawn, rendered with the live campus models. [Watch in English · landscape](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) or [watch in Chinese · portrait](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3). The tour never preloads the films.
 
 The two 90-second edits feature real Blender screen recordings, Cycles animation, camera moves over still renders and real-time WebGL shots. Both are 24 fps with a stereo mix. Development and the original score were AI-assisted.
 
@@ -87,11 +96,17 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 首次访问默认英文。点击顶部「中文」或「EN」即可切换，浏览器会记住你的选择。分享时可使用上方的中文直达链接。
 
-[坐在草坪上看云](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove3#clouds) · [跟拍加拿大鹅](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove3#geese) · [在罗斯池塘边坐下](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove3#sit-pond) · [坐在图书馆旁的草坪上](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove3#sit-lawn) · [去看鹿](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove3#deer)
+[**手机轻量看云 · 360°**](https://qianyiliu-lab.github.io/stony-brook-3d/sky.html?lang=zh&v=lawn1)　[中文明信片](docs/between-classes/share/Lawn-ZH.jpg)　[直达二维码](docs/between-classes/share/QR-Lawn-ZH.png)
 
-[六个机位的新旧画面对照](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=grove3) · [《两节课之间》中文竖版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3) · [英文横版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) ｜ 30 秒，从湖岸到草坪，沿路看看加拿大鹅、读书的同学和低头吃草的鹿。
+拖动环顾，双指缩放。滑动时间条可以改变光线，按 **T** 播放或暂停暮色延时。**V** 回到起始视角，**H** 隐藏界面，**C** 保存照片。点分享或按 **P** 可以生成明信片和二维码。链接记录方向、视野范围、日照和云层时间，图片在本机生成。不同宽高比的屏幕取景范围略有差异。
 
-快速版的「坐一会儿」可以预览四处坐姿全景。在高清步行里，走到空长椅、草阶或平缓的草坪上按 **R** 坐下，再按一次起身。在草坪和草阶上按 **V** 看云，再按一次回到原来的视角。按 **T** 播放或暂停暮色延时，**L** 切换时段。[对比三种光线下的云层](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=grove3#sky)。天空和时段均为模拟。按 **J** 翻开校园手记。在湖边点水面试试涟漪，按 **B** 观察水鸟。按 **G** 找鹿，再按 **B** 近看、**N** 换一只、**C** 保存照片。手机可以点画面里的按钮。每次重新加载高清校园，四对鹿会在合适的绿地中重新选位置，留在同一次漫游里就能回到原处找它们。动物位置和活动均为模拟。
+这个入口在图书馆草坪取景，竖屏打开并补齐正前方细节约需 4.3 MB（压缩传输前）。转身或导出更宽的明信片时会加载其他方向的细节。全景中的人和鹿保持取景时的姿态，云和玻璃反射实时变化。要自由走动、阅读或观鸟，请打开高清步行。
+
+[高清步行 · 草坪看云](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=lawn1#clouds) · [跟拍加拿大鹅](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=lawn1#geese) · [在罗斯池塘边坐下](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=lawn1#sit-pond) · [坐在图书馆旁的草坪上](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=lawn1#sit-lawn) · [去看鹿](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=lawn1#deer)
+
+[六个机位的新旧画面对照](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn1) · [《两节课之间》中文竖版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3) · [英文横版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) ｜ 30 秒，从湖岸到草坪，沿路看看加拿大鹅、读书的同学和低头吃草的鹿。
+
+快速版的「坐一会儿」可以预览四处坐姿全景。在高清步行里，走到空长椅、草阶或平缓的草坪上按 **R** 坐下，再按一次起身。在草坪和草阶上按 **V** 看云，再按一次回到原来的视角。按 **T** 播放或暂停暮色延时，**L** 切换时段。[对比三种光线下的云层](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn1#sky)。天空和时段均为模拟。按 **J** 翻开校园手记。在湖边点水面试试涟漪，按 **B** 观察水鸟。按 **G** 找鹿，再按 **B** 近看、**N** 换一只、**C** 保存照片。手机可以点画面里的按钮。每次重新加载高清校园，四对鹿会在合适的绿地中重新选位置，留在同一次漫游里就能回到原处找它们。动物位置和活动均为模拟。
 
 [国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#isc) 位于梅尔维尔图书馆一层 S-1450。从[馆内走廊](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#melville-library-galleria)直接走进 S-1450，房间与走廊共享三维空间，摇杆或 WASD 可自由移动。点击地图标记家乡，或选择仅盖章。打卡记录留在当前浏览器。门位、空间尺度和家具布局根据现有平面与照片估算。中心模型、二维码与双语海报见上方链接。旧版离线包与影片保持原样。
 

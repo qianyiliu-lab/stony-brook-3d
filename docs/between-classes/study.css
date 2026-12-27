@@ -50,6 +50,11 @@ p{line-height:1.72;color:var(--muted)}
 #tip,.line,footer{font-size:13px;color:var(--muted)}
 #tip{text-align:center;margin-top:12px}
 .description{padding:33px 0 55px;border-bottom:1px solid var(--rule)}
+.routes{display:flex;align-items:center;flex-wrap:wrap;flex-shrink:0;gap:10px}
+#panorama[hidden]{display:none}
+#panorama:not([hidden])+#enter{background:transparent;border:1px solid var(--rule);color:var(--ink)}
+#panorama:not([hidden])+#enter:is(:hover,:focus-visible){border-color:var(--rust);color:var(--rust)}
+@media(max-width:415px){.description .routes .go{padding-inline:14px;font-size:14px}.routes{gap:8px}}
 .description p{max-width:700px;margin-top:13px}
 .go{display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;background:var(--ink);color:var(--paper);padding:14px 24px;min-height:51px;border-radius:55px;line-height:1.2;font-size:15px}
 .go:hover{background:var(--rust);color:white}

@@ -99,7 +99,12 @@
  #pages #bookEnd{padding-inline:11px}
 }
 
-#sheet #watchWild,#breaks #findDeer{margin-top:12px;width:100%;min-height:42px;padding:9px 12px;border-radius:12px;white-space:pre;color:#fff1c9;background:#39544c;border:1px solid #fff2;font-size:14px}
+#sheet .restLinks{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap}
+#sheet .restLinks :is(#watchWild,#watchClouds){flex:1 0 auto;text-align:center;font:500 14px/1.4 system-ui,sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center}
+#sheet #watchClouds,#sheet #watchWild,#breaks #findDeer{margin-top:12px;width:100%;min-height:42px;padding:9px 12px;border-radius:12px;white-space:pre;color:#fff1c9;background:#39544c;border:1px solid #fff2;font-size:14px}
+#sheet .restLinks :is(#watchWild,#watchClouds){width:auto}
+#sheet .restLinks #watchClouds{background:#244567}
+#sheet .restLinks #watchClouds:is(:hover,:focus-visible){background:#325b82}
 #sheet #watchWild:is(:hover,:focus-visible),#breaks #findDeer:is(:hover,:focus-visible){background:#4c685b}
 @media(max-height:670px){#breaks{max-height:calc(100dvh - 130px)}#restGuide{font-size:12px}}
 

@@ -10,7 +10,7 @@ run(async({b,out,base,errors})=>{
    const r=await route.fetch(),s=await r.text();
    await route.fulfill({response:r,body:s.replace('const direct=()=>{','D.testSeatCamera=resting;const direct=()=>{')})
  });
- await p.goto(base+'hd.html?walk=1&lang='+(process.env.LANG_EN?'en':'zh')+'&v=grove3#geese');
+ await p.goto(base+'hd.html?walk=1&lang='+(process.env.LANG_EN?'en':'zh')+'&v=lawn1#geese');
  await p.waitForFunction(()=>window.ready&&D.journey.shot().bird==='g3',null,{timeout:172000});
  await p.waitForTimeout(925);
  const tap=selector=>mobile?p.locator(selector).tap():p.locator(selector).click();

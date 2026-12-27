@@ -28,6 +28,7 @@ run(async({b,out,base,errors})=>{
      await activate(p.locator('#tabs button').nth(i));
      await p.waitForFunction(i=>document.querySelectorAll('#tabs button')[i].getAttribute('aria-pressed')==='true'&&document.querySelector('#now').naturalWidth>0,i);
      assert.match(await p.locator('#enter').getAttribute('href'),/hd.html\?walk=1/);
+     assert.equal(await p.locator('#panorama').isVisible(),i===5);
      if(i===1)await shot('read');
      if(i===5){
        assert.match(await p.locator('#enter').getAttribute('href'),/#clouds$/);
@@ -52,7 +53,14 @@ run(async({b,out,base,errors})=>{
          assert((await p.locator('#now').getAttribute('src')).includes('above'+suffix+'b.webp'));
          const target=await p.locator('#enter').getAttribute('href');
          assert(target.endsWith((light==='warm'?'':'&light='+light)+'#clouds'));
-         if(light==='dusk')await shot('blue')
+         const watch=new URL(await p.locator('#panorama').getAttribute('href'),p.url());
+         assert(watch.pathname.endsWith('/sky.html'));
+         if(local)assert.equal(watch.origin,'https://qianyiliu-lab.github.io');
+         assert.equal(watch.searchParams.get('lang'),lang);
+         assert.equal(watch.searchParams.get('light')||'warm',light);
+         if(light==='dusk'){
+           await shot('blue');await p.locator('#panorama').scrollIntoViewIfNeeded();await shot('routes')
+         }
        }
      }
    }

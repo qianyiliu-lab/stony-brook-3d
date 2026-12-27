@@ -34,7 +34,9 @@ function light(p=1){
  scene.fog.color.copy(tint(0xb6d4eb,0xe0d2c3,0x596984));
  sun.color.copy(tint(0xfff2dd,0xffca8e,0xff8954));sun.intensity=(3.25+w*.94)*(1-n*.988);
  hemi.color.copy(tint(0xe0eeff,0xcddfff,0x779ce8));hemi.groundColor.copy(tint(0xdec9ae,0xeac4a9,0x584853));
- hemi.intensity=(1.86-.055*w)*(1-.48*n);soft.intensity=.29*(1-n);
+ // Retain a little more open-sky fill for faces and the grass after
+ // sunset. Direct sun, lamp emission and the colour of the sky stay independent.
+ hemi.intensity=(1.86-.055*w)*(1-.48*n)*(1+.25*clamp((n-.15)/.57,0,1));soft.intensity=.29*(1-n);
  renderer.toneMappingExposure=1.025+n*.145;
  for(let m of glows)m.emissiveIntensity=.032+w*.096+n*(m.name.includes("Washi")?.72:1.69);
  opticsSuite?.update(n);opal.emissiveIntensity=.16+n*2.6;

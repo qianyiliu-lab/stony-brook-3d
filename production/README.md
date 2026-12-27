@@ -63,6 +63,18 @@ In the HD walk, `#clouds`, `#clouds-picnic` and `#clouds-steps` look up from the
 
 * Recreate the two sunset posters with `python production/sky-codes.py`, then `node production/sky-poster.cjs docs/between-classes/share`. Use `python production/sky-codes.py --verify` to decode each poster at print size and after JPEG compression down to 540 pixels wide. The QR codes link to a comparison page with optional HD entry.
 
+### Library lawn and live reflections
+
+Use a WebGL 2 browser with floating-point colour attachments and the same settings as the HD viewer. A live sky in the walk and the lightweight viewer uses the same angular radiance calculation. The view across each glazed wall is a finite-distance capture, with the moving sky evaluated separately along the reflected ray. If the optional mask fails, the HD viewer keeps its prepared reflection.
+
+1. To change the high ice alone, run the cloud baker with `ICE_ONLY=1`. Keep the existing cumulus. Run `node production/window-sky.cjs docs/tour/sky` if the four glass camera positions, vegetation or buildings change. This measures sky transmission with two backgrounds, including alpha-tested leaves.
+2. Run `node production/lawn-layers.cjs ../lawn-plates` and then `node production/lawn-pack.cjs ../lawn-plates docs/tour/lawn`. The uncompressed working images are intermediate output. The five 2048 px faces use seven light settings. The zenith is completely sky. Dual-background coverage removes the dome, while separate unit responses isolate the two glass orientations. Set `REFERENCE=1` to keep the matching HD references for all seven settings.
+3. The player initially reads a 512 px per-face atlas, then resolves the visible directions at full size. Six RGB log gains preserve spatial detail across the lighting range. The red and green channels of a separate cropped texture carry glass response. Blue stores a signed correction for the brightest windows at dusk. The player reconstructs and lights those panes in linear colour. On a coarse pointer device two full-resolution faces remain cached. Postcards briefly use the extra faces visible in the print. People and animals are still in this mode.
+4. Run `node production/glass-check.cjs ../glass-proof`, `node production/lawn-check.cjs ../lawn-proof` and `node production/lawn-share.cjs ../cards`. The first test holds the camera fixed and moves the clouds, then rewinds. The second tests touch, keyboard, loss of the graphics context and recovery. Set `THROTTLE=1` for a cold simulated 8 Mbps connection with 80 ms latency. The third downloads cards and checks the camera state after opening the encoded links. All three accept a deployed base URL as their second argument.
+5. Run `python production/check-postcards.py ../cards` with Pillow and zxing-cpp. Use `CARDS=1` for the bilingual hero postcard exports, then copy the two Lawn JPEGs and two QR-Lawn PNGs to `docs/between-classes/share` after decoding. The original sunset posters continue to open the comparison page. The lawn cards open the 360° player directly.
+
+The card module dynamically imports [QR Code Generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase. `docs/tour/vendor/qrcode.js` is the unchanged ES module from `js/dist/qrcode.mjs`, Git blob `444522524987df3a4e37c2a5150dc5c8a052bd44`. Its [MIT license](../docs/tour/vendor/qrcode-LICENSE.txt) ships alongside it. No external QR service is used.
+
 ### Regenerating the reflections and panoramic views
 
 Use a WebGL 2 browser with floating-point colour attachments and install sharp alongside Playwright. Use the same edition, light and authored poses for both passes.

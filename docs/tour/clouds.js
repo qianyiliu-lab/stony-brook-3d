@@ -8,19 +8,21 @@ const campusClouds=(()=>{
    img.decoding='async';
    return new Promise(done=>{
      img.onload=()=>done(img);img.onerror=()=>done(null);
-     img.src='tour/sky/'+name+'.webp?v=grove3'
+     img.src='tour/sky/'+name+'.webp?v='+(name==='cirrus'?'lawn1':'grove3')
    })
  }
  const lowMap=load('cumulus'),highMap=load('cirrus');
- const fragment=`
- varying vec3 v;
+ // The dome and the four large window walls sample the same radiance.
+ // Keeping the linear calculation separate lets glass apply its tint and
+ // Fresnel response before the final display transform.
+ const field=`
  uniform vec3 sun;
  uniform float warm,night,skyTime;
  uniform sampler2D cloudPlate,weather,crystals;
  uniform bool weatherReady,iceReady;
 
- void main(){
-   vec3 d=normalize(v);
+ vec3 campusRadiance(vec3 sightline){
+   vec3 d=normalize(sightline);
    float h=clamp(d.y,0.,1.),mu=clamp(dot(d,sun),-1.,1.),a=max(0.,mu);
    float golden=smoothstep(.19,.947,warm+night);
    float blue=smoothstep(.02,.976,night);
@@ -49,6 +51,9 @@ const campusClouds=(()=>{
    float alt=asin(clamp(thin.y,0.,1.));
    vec2 uv=vec2(az/6.2831853+.60009766,clamp(.50+alt/3.14159265,.501,.9999));
    vec3 plate=texture2D(cloudPlate,uv).rgb;
+   #ifdef LAWN_PLATE
+     plate*=2.;
+   #endif
    float q=dot(plate,vec3(.213,.715,.072));
    float veil=smoothstep(.466,1.97,q)*smoothstep(.029,.134,h)*(1.-.96*glow);
    vec2 uvIce=.5+.5*thin.xz*inversesqrt(1.+max(.0,thin.y));
@@ -80,6 +85,29 @@ const campusClouds=(()=>{
    vec3 disk=mix(vec3(1.,.913,.764),vec3(1.,.694,.406),golden);
    disk*=.058*pow(a,17.)+.276*pow(a,154.)+3.15*pow(a,1485.)+58.*smoothstep(.999957,.999993,a);
    col+=disk*(1.-.991*opacity)*(1.-blue);
+   return col;
+ }
+ vec3 campusGlass(vec3 litSky){
+   float ev=smoothstep(.10,.72,night);
+   vec3 sky=min(litSky,vec3(2.5))*vec3(.70,.813,.919)*mix(1.,.697,ev);
+   return mix(sky,vec3(dot(sky,vec3(.213,.715,.072))),.172*ev);
+ }
+ // The lawn player presents the sky directly. The walk grades the full
+ // scene in the display pass, after reflection and ambient lighting.
+ vec3 campusAir(vec3 ray){
+   vec3 col=campusRadiance(ray);
+   #ifdef LAWN_PLATE
+     float l=dot(col,vec3(.213,.715,.072));
+     col=mix(col*vec3(1.008,1.,.994),vec3(l),.032);
+     col+=vec3(.0025,.0046,.0075)*(1.-.42*night);
+   #endif
+   return col;
+ }
+ `;
+ const fragment=field+`
+ varying vec3 v;
+ void main(){
+   vec3 col=campusAir(v);
    gl_FragColor=vec4(col,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -102,6 +130,6 @@ const campusClouds=(()=>{
                        bind(highMap,'crystals','iceReady','cirrus')])
  }
  let elapsed=0;
- return {attach,advance(seconds){if(!motion.matches)elapsed+=seconds},
+ return {attach,field,advance(seconds){if(!motion.matches)elapsed+=seconds},
    tick(u,t){if(u.skyTime)u.skyTime.value=motion.matches?6.3:t+elapsed}}
 })();

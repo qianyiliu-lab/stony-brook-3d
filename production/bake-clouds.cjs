@@ -204,6 +204,7 @@ run(async({b,out})=>{
        p.y+=.54*(field.x-.5)+.13*(dr.x-.5)+.224*sin(1.36*p.x+.65*p.y);
        p.x+=.429*(field.z-.45)+.077*dr.y;
        p.y+=.103*(textureLod(air,vec3(.451*p,.533),0.).r-.5);
+       p.y+=.078*(textureLod(air,vec3(p*vec2(.42,.852)+dr*.091,.621),0.).g-.47);
        p.y+=.031*(textureLod(air,vec3(1.16*p,.788),0.).r-.5);
        vec2 q=p*vec2(.245,1.672);
        q.y+=.038*(textureLod(air,vec3(q*.39,.21),0.).a-.5);
@@ -216,7 +217,13 @@ run(async({b,out})=>{
        float breaks=textureLod(air,vec3(p*vec2(.41,.204),.436),0.).r;
        float lace=textureLod(air,vec3(p*vec2(.18,.29),.053),0.).g;
        float wave=textureLod(air,vec3(p*.66,.772),0.).r;
-       float cloud=smoothstep(.26,.678,mask)*smoothstep(.421,.713,hair+.092*curl+.085*(wave-.5));
+       // Broken fall streaks. Patchy ice and changing shear let a single
+       // filament taper into the surrounding blue before the next one.
+       float holes=textureLod(air,vec3(p*vec2(.362,.742)+.129*field.rb,.194),0.).r;
+       float lace2=textureLod(air,vec3(q*vec2(1.02,.73)+dr*.142,.867),0.).g;
+       float weft=.632*holes+.243*lace2+.125*wave;
+       float cloud=smoothstep(.26,.678,mask)*smoothstep(.431,.705,hair+.092*curl+.095*(wave-.5)+.079*(weft-.492));
+       cloud*=mix(.44,.997,smoothstep(.298,.581,weft));
        return cloud*(.235+.695*curl)*smoothstep(.024,.163,d.y)*
               (.045+.955*smoothstep(.366,.628,breaks*.69+.31*lace))*mix(.735,1.03,smoothstep(.32,.61,wave));
      }
@@ -261,7 +268,7 @@ run(async({b,out})=>{
  const ice=Buffer.from(await p.evaluate(()=>bakeClouds(0,true)),'base64');
  const wisps=await sharp(ice).removeAlpha().resize(Math.min(1536,size)).webp({quality:92,effort:5}).toFile(path.join(out,'cirrus.webp'));
  console.log('cirrus',wisps.size);
- for(const seed of seeds){
+ if(!process.env.ICE_ONLY)for(const seed of seeds){
     const bytes=Buffer.from(await p.evaluate(seed=>bakeClouds(seed),seed),'base64');
     const stem=seeds.length===1?'cumulus':'cloud-'+seed;
     const s=await sharp(bytes).removeAlpha().webp({quality:96,smartSubsample:true,effort:5}).toFile(path.join(out,stem+'.webp'));

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sunset at Stony Brook · Courts of Light</title>
+<meta name="description" content="Watch clouds drift over Melville Library from the lawn. Drag to look around, or follow the light into blue hour. An independent 360° study of Stony Brook University by Qianyi Liu.">
+<meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/plates/above-duskb.webp">
+<meta name="theme-color" content="#15283a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tour/lawn-view.css?v=lawn1">
+<link rel="preload" href="tour/lawn/lawn.webp" as="image">
+<link rel="preload" href="tour/sky/cumulus.webp?v=grove3" as="image">
+<link rel="preload" href="tour/sky/cirrus.webp?v=lawn1" as="image">
+<link rel="preload" href="tour/lawn/glass.webp" as="image">
+<script defer src="tour/three.min.js"></script>
+<script defer src="tour/clouds.js?v=lawn1"></script>
+<script defer src="tour/lawn-view.js?v=lawn1"></script>
+</head>
+<body>
+<canvas id="view" aria-label="Drag to look around the library lawn"></canvas>
+<div class="screen">
+<header>
+ <a class="mark" id="campus" href="./#sit-lawn"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M1 38h46M6 38V6h36v32M12 38V12h24v26M18 38V18h12v20M24 38V24"/></svg><span>Courts of Light</span></a>
+ <nav><button id="locale">中文</button>
+ <button id="centre" aria-keyshortcuts="V" aria-label="Centre on the sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/><circle cx="12" cy="12" r="2.1"/></svg></button>
+ <button id="save" aria-keyshortcuts="C" aria-label="Save photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.7h3l2-3h6l2 3h3q2 0 2 2V18q0 2-2 2H4q-2 0-2-2V8.7q0-2 2-2Z"/><circle cx="12" cy="13" r="4.1"/></svg></button>
+ <button id="share" aria-keyshortcuts="P" aria-label="Share this view" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10H3v11h18V10h-2M12 15V2m-5 5 5-5 5 5"/></svg></button>
+ <button id="hide" aria-keyshortcuts="H" aria-label="Hide controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M3 16v5h5M16 21h5v-5M21 8V3h-5"/></svg></button></nav>
+</header>
+<div id="message" role="status"></div>
+<div class="shelf">
+ <div class="title">
+  <span class="tag">STONY BROOK &nbsp; / &nbsp; 360°</span>
+  <h1 id="title">The library lawn</h1>
+  <p id="hint">Drag to look around · Scroll to zoom</p>
+ </div>
+ <section id="dial" aria-label="Time of day">
+   <button id="play" class="accent" aria-keyshortcuts="T" type="button" aria-pressed="false">
+    <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg>
+    <svg class="hold" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6ZM14 5h4v14h-4Z"/></svg><span>Time-lapse</span>
+   </button>
+   <div class="times">
+    <input id="range" type="range" min="0" max="1600" value="710" step="1" aria-label="Time of day">
+    <div class="marks"><button data-sun="day">Daylight</button><button data-sun="warm">Golden hour</button><button data-sun="dusk">Blue hour</button></div>
+   </div>
+ </section>
+ <a class="walk" id="walk" href="hd.html?walk=1&amp;v=lawn1#clouds"><span>HD walk</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+</div>
+<footer><span id="about">Interactive sky · Still panorama</span><span>© OpenStreetMap contributors &nbsp;/&nbsp; NYS ITS · USGS &nbsp; · &nbsp; <a id="credits" href="credits.html">Credits</a></span></footer>
+</div>
+<button id="show" hidden aria-label="Show controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<dialog id="postcard" aria-labelledby="postTitle">
+ <div class="postHead"><h2 id="postTitle">Share this view</h2><button autofocus type="button" id="postClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+ <div class="postBody">
+  <button id="cardPreview" type="button" aria-pressed="false" disabled><img id="keepsake" alt=""></button>
+  <div class="postActions">
+   <p id="postHint" role="status"></p>
+   <input hidden readonly id="address" aria-label="View link">
+   <a id="saveCard" download hidden></a>
+   <button id="copyView"></button>
+   <button id="flipCard" hidden></button>
+  </div>
+ </div>
+</dialog>
+<div id="loading" role="status"><span>Stony Brook</span><small id="notice">Opening panorama…</small></div>
+<noscript>Enable JavaScript to explore the lawn. <a href="between-classes/#sky">Sunset gallery</a></noscript>
+</body></html>
