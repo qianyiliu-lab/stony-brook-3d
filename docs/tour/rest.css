@@ -129,3 +129,26 @@
 #seatTools #duskRun.running{background:#ffdda6;color:#182534;border-color:#ffe7c1}
 @media(max-width:400px){#hud.looking-up #seatTools button{padding-inline:9px}}
 @media(max-width:360px){#hud.looking-up #seatTools button{padding-inline:7px}}
+/* Keep the sky and the study blanket clear even on a short landscape
+   screen. The regular navigator returns on leaving the sky view. */
+@media (max-height:430px) and (min-width:530px){
+ #hud.looking-up aside .eyebrow,#hud.looking-up aside small{display:none}
+ #hud.looking-up aside h1{font-size:20px;line-height:43px;margin:0;text-shadow:0 2px 7px #0c1e35b3}
+ #hud.looking-up:not(.reading) .bottom{display:flex;align-items:center;gap:9px}
+ #hud.looking-up .bottom .control{width:auto}
+ #hud.looking-up #restTitle{display:none}
+ #hud.looking-up #seatTools{order:2;max-width:none;margin-bottom:0}
+ #hud.looking-up #seatTools div{flex-wrap:nowrap}
+ #hud.looking-up #seatTools button{padding:7px 10px;white-space:nowrap}
+}
+@media (max-height:430px) and (min-width:530px) and (max-width:800px){
+ #hud.looking-up .bottom .control :is(#prev,#next,#tour){display:none}
+ #hud.looking-up #seatTools div{gap:4px}
+ #hud.looking-up #seatTools button{padding-inline:8px}
+}
+@media (max-height:430px) and (min-width:530px) and (max-width:610px){
+ #hud.looking-up aside{display:none}
+ #hud.looking-up nav.control{left:auto}
+ #hud.looking-up .bottom .control #rest span{display:none}
+ #hud.looking-up .bottom .control button{font-size:12px;padding-inline:6px}
+}

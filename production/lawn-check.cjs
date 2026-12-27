@@ -34,7 +34,7 @@ run(async({b,base,out,errors})=>{
      await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
      await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:80,downloadThroughput:1e6,uploadThroughput:5e5,connectionType:'cellular4g'})
    }
-   await p.goto(base+'sky.html?lang='+lang+'&v=lawn1'+(start==='warm'?'':'&light='+start),{waitUntil:'commit'});
+   await p.goto(base+'sky.html?lang='+lang+'&v=lawn2'+(start==='warm'?'':'&light='+start),{waitUntil:'commit'});
    await p.locator('#loading').waitFor({state:'hidden',timeout:50000});
    await p.waitForFunction(()=>document.readyState!=='loading'&&document.querySelector('#loading')?.hidden);
    const ready=await p.evaluate(()=>Math.round(performance.now()));
@@ -140,7 +140,7 @@ run(async({b,base,out,errors})=>{
  // Open from the real seat menu, then navigate back to the instant tour.
  const q=await b.newPage(options(390,844,2));
  q.on('pageerror',e=>errors.push(e.message));
- await q.goto(base+'?lang=zh&v=lawn1#sit-lawn');
+ await q.goto(base+'?lang=zh&v=lawn2#sit-lawn');
  await q.tap('#takeSeat');
  const action=q.locator('#watchClouds');await action.scrollIntoViewIfNeeded();
  await q.screenshot({path:path.join(out,'menu.jpg'),quality:94});

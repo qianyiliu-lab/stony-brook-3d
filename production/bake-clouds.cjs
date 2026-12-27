@@ -113,7 +113,7 @@ run(async({b,out})=>{
        vec3 q=vec3(p.x+.191*h,p.y*.671,p.z-.077*h);
        vec4 w=textureLod(air,q*.087+j.yzx,0.);
        vec4 b=textureLod(air,q*.233+j.zxy+.071*w.gra,0.);
-       float height=h+.083*(w.a-.5)+.044*(b.a-.5);
+       float height=h+.107*(w.a-.5)+.069*(b.a-.5);
        float base=.412*cover+.257*w.r+.214*w.g+.117*b.g;
        // Wider dry patches beyond the immediate campus break up the
        // otherwise continuous line of overlapping cloud bases. A small
@@ -128,32 +128,38 @@ run(async({b,out})=>{
        base-=dryness*(1.-distant*.18);
        float top=mix(.24,1.04,sat(.307+3.61*(cover-.45)+1.21*(w.r-.51)));
        float humidity=base-.499-.195*smoothstep(.045,1.13,height/top)
-                         -.144*(1.-smoothstep(-.026,.108,height));
+                         -.136*(1.-smoothstep(-.020,.091,height));
        if(humidity<-.084)return 0.;
        float lobes=.142*(b.g-.482)+.071*(w.b-.48);
        float f=humidity+lobes;
        if(detail>0){
          vec4 t=textureLod(air,q*.639+j.zxy+.064*b.gra,0.);
-         f+=.060*(t.g-.465)+.035*(t.b-.47);
+         f+=.071*(t.g-.466)+.042*(t.b-.463);
          if(detail>1){
            vec4 u=textureLod(air,q*2.054+.069*t.gab+j.yxz,0.);
            vec4 v=textureLod(air,q*6.54+.07*u.rgb+j.xzy,0.);
-           f+=.042*(u.g-.46)+.020*(v.g-.46)+.013*(u.a-.49);
+           // Entrain dry air at the boundary. Use the largest lobes for
+           // the outline, and a fine eddy only where it can change opacity.
+           f+=.045*(u.g-.46)+.022*(v.g-.46)+.018*(u.a-.49);
+           if(f<.08){
+             vec4 fray=textureLod(air,q*13.32+j+.072*v.bgr,0.);
+             f+=.009*(fray.b-.466)+.012*(v.a-.46);
+           }
          }
        }
-       return smoothstep(-.016,.104,f)*smoothstep(-.035,.081,height)*(1.-smoothstep(.825,1.05,height));
+       return smoothstep(-.002,.077,f)*smoothstep(-.021,.066,height)*(1.-smoothstep(.825,1.05,height));
      }
      // The shorter initial steps preserve high-frequency light at the rim.
      // The long tail accounts for neighbouring towers obstructing the sun.
      float lightPath(vec3 pos,vec3 dir,float phase){
-       float t=.0,step=.009,sum=0.;
-       for(int k=0;k<13;k++){
+       float t=.0,step=.006,sum=0.;
+       for(int k=0;k<14;k++){
          vec3 p=pos+dir*(t+step*(.36+.26*phase));
          if(p.y>hi+.09)break;
          sum+=step*cloud(p,k<5?2:k<9?1:0);
          t+=step;step*=1.425;
        }
-       return sum*69.;
+       return sum*137.;
      }
      float irradiance(float tau,float mu,float wet,float h){
        // Multiple forward-scattering orders approximate lost directionality.
@@ -162,8 +168,8 @@ run(async({b,out})=>{
        float bottle=1.-exp(-wet*8.);
        float phase=1.+.254*mu+.429*rim;
        float beam=dot(vec4(.272*phase,.326,.271,.131),tr);
-       float bounce=.024+.133*h+.091*bottle;
-       return min(1.,bounce+.746*beam*(.77+.23*bottle));
+       float bounce=.034+.164*h+.073*bottle;
+       return min(1.,bounce+.84*beam*(.768+.232*bottle)*(.752+.248*beam));
      }
      float intersect(float y,float h){
        return 2.*h/(sqrt(y*y+.000314*h)+y);
@@ -174,14 +180,14 @@ run(async({b,out})=>{
        float t=intersect(dir.y,lo-.051),end=min(47.2,intersect(dir.y,hi+.06));
        if(t>=end)return vec3(0.);
        float trans=1.;vec2 L=vec2(0.);
-       float stride=max(.00384,(end-t)/283.);
+       float stride=max(.00296,(end-t)/351.);
        t+=stride*phase;
-       for(int i=0;i<290;i++){
+       for(int i=0;i<356;i++){
          if(t>end||trans<.005)break;
          vec3 p=dir*t;
          float rho=cloud(p,2);
          if(rho>.0005){
-           float opacity=1.-exp(-rho*stride*69.);
+           float opacity=1.-exp(-rho*stride*111.);
            float v=trans*opacity;
            float h=sat((p.y-lo+.0000785*dot(p.xz,p.xz))/(hi-lo));
            float tau=lightPath(p,sunA,phase);
@@ -206,7 +212,14 @@ run(async({b,out})=>{
        p.y+=.103*(textureLod(air,vec3(.451*p,.533),0.).r-.5);
        p.y+=.078*(textureLod(air,vec3(p*vec2(.42,.852)+dr*.091,.621),0.).g-.47);
        p.y+=.031*(textureLod(air,vec3(1.16*p,.788),0.).r-.5);
-       vec2 q=p*vec2(.245,1.672);
+       // Slightly different shear where the wind crosses a layer boundary.
+       // Advect the fine ice strands in the same direction as their patch.
+       vec3 eddy=textureLod(air,vec3(.326*p+.071*dr,.032),0.).rga;
+       vec2 crosswind=textureLod(air,vec3(vec2(.55,.372)*p+.13*eddy.rg,.738),0.).rg;
+       vec2 slope=textureLod(air,vec3(p*vec2(.242,.593),.348),0.).rg;
+       p.x+=.172*(eddy.g-.479)+.054*(slope.x-.49);
+       p.y+=.085*(eddy.r-.46)+.045*(crosswind.y-.512)+.063*(slope.y-.512);
+       vec2 q=p*vec2(.287,1.598);
        q.y+=.038*(textureLod(air,vec3(q*.39,.21),0.).a-.5);
        vec4 f=textureLod(air,vec3(q,.916),0.);
        vec4 g=textureLod(air,vec3(q*1.87,.072)+f.rrg*.036,0.);
@@ -222,8 +235,11 @@ run(async({b,out})=>{
        float holes=textureLod(air,vec3(p*vec2(.362,.742)+.129*field.rb,.194),0.).r;
        float lace2=textureLod(air,vec3(q*vec2(1.02,.73)+dr*.142,.867),0.).g;
        float weft=.632*holes+.243*lace2+.125*wave;
-       float cloud=smoothstep(.26,.678,mask)*smoothstep(.431,.705,hair+.092*curl+.095*(wave-.5)+.079*(weft-.492));
-       cloud*=mix(.44,.997,smoothstep(.298,.581,weft));
+       float tufts=smoothstep(.373,.635,.401*slope.x+.235*eddy.z+.22*crosswind.r+.144*field.g);
+       float trail=textureLod(air,vec3(p*vec2(.452,1.273)+.094*dr.yx,.091),0.).g;
+       float fray=smoothstep(.354,.575,.63*trail+.37*eddy.y);
+       float cloud=smoothstep(.26,.678,mask)*smoothstep(.412,.707,hair+.071*curl+.12*(wave-.5)+.09*(weft-.492)+.065*(eddy.g-.493)+.051*(fray-.55));
+       cloud*=mix(.269,1.057,smoothstep(.322,.603,weft))*mix(.413,1.225,tufts);
        return cloud*(.235+.695*curl)*smoothstep(.024,.163,d.y)*
               (.045+.955*smoothstep(.366,.628,breaks*.69+.31*lace))*mix(.735,1.03,smoothstep(.32,.61,wave));
      }

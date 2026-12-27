@@ -11,7 +11,7 @@ require('./browser.cjs')(async({b,out,base,errors})=>{
  await p.evaluate(()=>gallerySkyHoles.then(()=>true));
  const meta=await p.evaluate(()=>{
    const seen=new Set(),list=[];
-   let toggle;
+   let toggle,panes=0;
    scene.traverse(o=>{
      const m=o.material;
      if(!m||seen.has(m)||!/ • (gallery glass|clear glazing)$/.test(m.name))return;
@@ -21,6 +21,17 @@ require('./browser.cjs')(async({b,out,base,errors})=>{
      const u=s.uniforms;
      if(!u.liveReflection?.value||u.weather!==skyU.weather||u.sun!==skyU.sun||u.skyTime!==skyU.skyTime||
         !s.fragmentShader.includes('vec3 litSky=campusRadiance(ray)'))throw Error('Missing live glass on '+m.name);
+     const g=o.geometry,{glassFinish:q,position:v}=g.attributes;
+     if(!q||v.count%4||q.count!==v.count||!s.fragmentShader.includes('float sector=10.*paneFinish.x'))
+       throw Error('Unfitted window grid on '+m.name);
+     const order=[0,1,2,2,3,0];
+     for(let j=0;j<v.count;j+=4){
+       for(let k=0;k<6;k++)if(g.index.getX(j/4*6+k)!==j+order[k])throw Error('Window topology');
+       for(let k=0;k<4;k++)if(q.getX(j+k)!==q.getX(j)||q.getY(j+k)!==Number(k>=2))
+         throw Error('Split glass finish in '+m.name);
+       if(v.getY(j)>=v.getY(j+2))throw Error('Inverted window');
+       panes++
+     }
      list.push([m.name,u.facadeCell.value.toArray()]);toggle=u.liveReflection
    });
    const eye=campusSeats.locationOf(D,campusSeats.list[1]).eye;
@@ -35,9 +46,10 @@ require('./browser.cjs')(async({b,out,base,errors})=>{
      if(renderer.getContext().isContextLost())throw Error('Lost graphics');
      return canvas3.toDataURL('image/png').split(',')[1]
    };
-   return {list,units:renderer.capabilities.maxTextures}
+   return {list,panes,units:renderer.capabilities.maxTextures}
  });
- console.log(meta.units,meta.list.length,[...new Set(meta.list.map(x=>x[1].join(',')))]);
+ assert.equal(meta.panes,662);
+ console.log(meta.panes,'panes',meta.units,meta.list.length,[...new Set(meta.list.map(x=>x[1].join(',')))]);
  assert.equal(new Set(meta.list.map(x=>x[1].join(','))).size,4);
  const get=async(name,a,t,live=true,wind=0)=>{
     const img=Buffer.from(await p.evaluate(args=>still(...args),[a,t,live,wind]),'base64');

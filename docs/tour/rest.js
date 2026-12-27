@@ -275,8 +275,11 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
      const upright=innerWidth<innerHeight;
      const heading=seat.local?view.y:seat.id==='sit-lawn'?(upright?2.051:1.945):-seat.yaw;
      const library=!seat.local&&seat.id==='sit-lawn';
-     const rise=library?(upright?.568:.435):(upright?.514:.477);
-     motion(seat.eye,rise,heading,upright?87:67);
+     // Leave room between the study blanket and the bottom controls.
+     // Gain sky by opening the lens as well as tilting the camera.
+     const rise=library?(upright?cap((innerHeight-395)*.00066,.13,.333):
+       cap((innerHeight-225)*.000444,.12,.299)):(upright?.514:.477);
+     motion(seat.eye,rise,heading,library?(upright?88:74):(upright?87:67));
      if(!seat.local)address(seat.id==='sit-lawn'?'clouds':seat.id.replace('sit-','clouds-'))
    }
    updateControls()

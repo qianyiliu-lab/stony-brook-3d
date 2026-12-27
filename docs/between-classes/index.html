@@ -8,8 +8,8 @@
 <meta name="description" content="A quiet walk through a 3D reconstruction of Stony Brook University’s West Campus. Compare what changed in six views, from the pond to the clouds over campus.">
 <meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/plates/deer.webp?v=grove3">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="study.css?v=lawn1">
-<script defer src="study.js?v=lawn1"></script>
+<link rel="stylesheet" href="study.css?v=lawn2">
+<script defer src="study.js?v=lawn2"></script>
 </head>
 <body>
 <header>
@@ -40,25 +40,25 @@
   <div class="description">
    <div aria-live="polite"><h2 id="scene">Roth Pond</h2><p id="detail"></p></div>
    <div class="routes">
-    <a class="go" id="panorama" hidden href="../sky.html?v=lawn1">Clouds in 360° ↗</a>
-    <a class="go" id="enter" href="../hd.html?walk=1&amp;v=lawn1#geese">Follow the geese ↗</a>
+    <a class="go" id="panorama" hidden href="../sky.html?v=lawn2">Clouds in 360° ↗</a>
+    <a class="go" id="enter" href="../hd.html?walk=1&amp;v=lawn2#geese">Follow the geese ↗</a>
    </div>
   </div>
  </section>
  <section class="pair">
-  <article><a data-go="deer" href="../hd.html?walk=1&amp;v=lawn1#deer"><img src="plates/deer.webp?v=grove3" alt="" width="1104" height="621" loading="lazy"><h2 data-i="find">Find the deer ↗</h2></a><p data-i="wild"></p></article>
-  <article><a data-go="sit-lawn" href="../hd.html?walk=1&amp;v=lawn1#sit-lawn"><img src="plates/book.webp?v=grove3" alt="" width="816" height="459" loading="lazy"><h2 data-i="grass">On the library lawn ↗</h2></a><p data-i="book"></p></article>
+  <article><a data-go="deer" href="../hd.html?walk=1&amp;v=lawn2#deer"><img src="plates/deer.webp?v=grove3" alt="" width="1104" height="621" loading="lazy"><h2 data-i="find">Find the deer ↗</h2></a><p data-i="wild"></p></article>
+  <article><a data-go="sit-lawn" href="../hd.html?walk=1&amp;v=lawn2#sit-lawn"><img src="plates/book.webp?v=grove3" alt="" width="816" height="459" loading="lazy"><h2 data-i="grass">On the library lawn ↗</h2></a><p data-i="book"></p></article>
  </section>
  <section id="film" aria-labelledby="show">
-  <div class="cap"><span class="dash"></span> 00:30 <b>/</b> 24 FPS <b>/</b> STEREO</div>
-  <div class="filmrow"><h2 id="show" data-i="short">Watch the short film</h2>
-   <div class="formats"><button id="wide" type="button" aria-pressed="true" data-i="wide">Landscape · EN</button><button id="tall" type="button" aria-pressed="false" data-i="tall">Portrait · 中文</button></div>
+  <div class="cap"><span class="dash"></span> <span id="runtime">00:30</span> <b>/</b> 24 FPS <b>/</b> STEREO</div>
+  <div class="filmrow"><h2 id="show" aria-live="polite">Watch the short film</h2>
+   <div class="formats"><button id="wide" type="button" aria-pressed="true" data-i="wide">Landscape · EN</button><button id="tall" type="button" aria-pressed="false" data-i="tall">Portrait · 中文</button><button id="skyFilm" type="button" aria-pressed="false" data-i="skyFilm">Sky · 中文</button></div>
   </div>
   <div class="theater">
    <button type="button" id="play" aria-label="Play film"><img id="still" src="plates/movie.webp?v=grove3" width="1250" height="703" alt="" loading="lazy"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M28 21L51 36 28 51Z" fill="currentColor"/></svg></button>
    <video id="player" controls playsinline preload="none" hidden></video>
   </div>
-  <div class="line"><span data-i="score">Original AI-assisted score · Music only</span><a id="movie" href="../tour/clips/between-classes-en.mp4?v=grove3" data-i="open">Open MP4 ↗</a></div>
+  <div class="line"><span data-i="score">Original AI-assisted score · Music only</span><a id="filmLawn" hidden href="../sky.html" data-i="filmLawn">Visit the lawn in 360° ↗</a><a id="movie" href="../tour/clips/between-classes-en.mp4?v=grove3" data-i="open">Open MP4 ↗</a></div>
  </section>
 </main>
 <footer><div><span>COURTS OF LIGHT</span> &nbsp; / &nbsp; Qianyi Liu</div><p data-i="credit"></p>

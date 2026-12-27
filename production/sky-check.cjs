@@ -47,12 +47,12 @@ run(async({b,out,base,errors})=>{
  }
  try{
    if(FROM_ALBUM){
-     await p.goto(base+'between-classes/?lang=zh&v=lawn1#sky');
+     await p.goto(base+'between-classes/?lang=zh&v=lawn2#sky');
      await p.waitForFunction(()=>document.getElementById('now').naturalWidth>0&&document.getElementById('now').src.includes('aboveb.webp'));
      await tap('[data-sun=dusk]');
      await p.waitForFunction(()=>document.getElementById('enter').href.endsWith('&light=dusk#clouds'));
      await tap('#enter')
-   }else await p.goto(base+'hd.html?walk=1&lang=zh&v=lawn1#clouds');
+   }else await p.goto(base+'hd.html?walk=1&lang=zh&v=lawn2#clouds');
    await wait('sit-lawn',true);
    if(!FALLBACK)await p.waitForFunction(()=>skyU.weatherReady.value&&skyU.iceReady.value);
    if(FROM_ALBUM){
@@ -62,7 +62,7 @@ run(async({b,out,base,errors})=>{
    }
    const golden=await shot('golden');
    assert.deepEqual(golden.loaded,[!FALLBACK,!FALLBACK]);
-   assert(golden.look[1]>.39&&golden.address==='#clouds');
+   assert(golden.look[1]>.10&&golden.zoom===(mobile?88:74)&&golden.address==='#clouds');
    await tap('#light');const dusk=await shot('dusk');same(golden,dusk);
    assert.equal(dusk.light,1.72);assert(levels.dusk<levels.golden);
    await p.keyboard.press('l');const noon=await shot('day');same(golden,noon);

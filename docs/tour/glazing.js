@@ -137,10 +137,28 @@ function refineGlazing(T,scene){
    const upper=m.name.endsWith('gallery glass');
    const index=names.indexOf(m.name.split(' • ')[0]);
    const dynamic=materialSky&&index>=0;
-   m.customProgramCacheKey=()=>key+' / reflection falloff 4 '+!!dynamic;
+   // The survey mesh stores a quad per cut pane, including the narrower
+   // end bays. Fit the dye, soft interior shade and reflected slope to each
+   // pane. A fixed metre grid splits the image midway across some windows.
+   const g=o.geometry,count=g.attributes.position.count;
+   const finish=new Float32Array(count*2);
+   let seed=0x73ad53+(index*2+Number(upper))*13033;
+   for(let i=0;i<count;i+=4){
+     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+     for(let j=0;j<4;j++){
+       finish[2*(i+j)]=seed/4294967296;
+       finish[2*(i+j)+1]=j<2?0:1
+     }
+   }
+   g.setAttribute('glassFinish',new T.BufferAttribute(finish,2));
+   m.customProgramCacheKey=()=>key+' / fitted glass 5 '+!!dynamic;
    m.onBeforeCompile=function(s,r){
      prior.call(this,s,r);
      if(!s.fragmentShader.includes('vec3 galleryIncident'))return;
+     s.vertexShader='attribute vec2 glassFinish; varying vec2 paneFinish;\n'+
+       s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\npaneFinish=glassFinish;');
+     s.fragmentShader='varying vec2 paneFinish;\n'+
+       s.fragmentShader.replace(/float sector\s*=\s*floor\([^;]+;/,'float sector=10.*paneFinish.x;');
      if(dynamic){
        for(const key of ['sun','warm','night','skyTime','weather','weatherReady','iceReady','crystals','cloudPlate'])
          s.uniforms[key]=skyU[key];
@@ -172,9 +190,8 @@ function refineGlazing(T,scene){
       // Keep a view through the entrance. The upper stories reflect the
       // landscaped courtyard and a secondary, warm interior plane.
       vec2 facadeXY=vec2(dot(paneDelta,gallerySide),galleryPosition.y);
-      float windowID=floor(facadeXY.x/1.524+.5)+17.*floor((facadeXY.y-.35)*.263);
-      float varPane=fract(sin(windowID*1.334)*989.31);
-      float shaded=1.-smoothstep(.35,.89,fract(facadeXY.y*.263+.04));
+      float varPane=paneFinish.x;
+      float shaded=1.-smoothstep(.32,.91,paneFinish.y);
       float rGlow=smoothstep(.51,.72,varPane)*(.04+.34*galleryNight);
       vec3 lin=site*vec3(.752,.903,1.035);
       ${skyReturn}

@@ -18,7 +18,7 @@ require('./browser.cjs')(async({b,out,base,errors})=>{
      await p.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/lawn/view')));
      await p.waitForTimeout(670)
    };
-   await p.goto(base+'sky.html?lang='+lang+'&v=lawn1'+(release?'#s=2042,322,880,830,63':'&light='+mode));await opening();
+   await p.goto(base+'sky.html?lang='+lang+'&v=lawn2'+(release?'#s=2042,322,880,830,63':'&light='+mode));await opening();
    assert(!requests.some(u=>/qrcode\.js|lawn-card/.test(u)),'Sharing should load on demand');
    if(w===320||w===1500||w===412){
      await p.mouse.move(w*.61,h*.42);await p.mouse.down();

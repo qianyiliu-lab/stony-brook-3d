@@ -47,7 +47,7 @@ function sync(){
    b.setAttribute('aria-pressed',String(b.dataset.sun===id));
    if(b.dataset.sun===id)$('range').setAttribute('aria-valuetext',b.textContent)
  }
- $('walk').href='hd.html?walk=1&lang='+lang()+'&v=lawn1'+(id==='warm'?'':'&light='+id)+'#clouds'
+ $('walk').href='hd.html?walk=1&lang='+lang()+'&v=lawn2'+(id==='warm'?'':'&light='+id)+'#clouds'
 }
 function remember(){
  address.searchParams.set('lang',lang());
@@ -63,7 +63,7 @@ function translate(){
  $('title').textContent=tr('The library lawn','图书馆草坪');
  $('hint').textContent=touch.matches?tr('Drag to look · Pinch to zoom','拖动环顾 · 双指缩放'):tr('Drag to look · Scroll to zoom','拖动环顾 · 滚轮缩放');
  $('about').textContent=tr('Live sky · Still panorama','实时天空 · 固定全景');
- $('campus').href='./?lang='+lang()+'&v=lawn1#sit-lawn';
+ $('campus').href='./?lang='+lang()+'&v=lawn2#sit-lawn';
  label('campus',tr('Courts of Light · Explore campus','Courts of Light · 校园漫游'));
  $('credits').textContent=tr('Credits','来源');$('credits').href=tr('credits.html','credits-zh.html');
  $('walk').querySelector('span').textContent=tr('HD walk','高清步行');
@@ -81,7 +81,7 @@ translate();
 function unavailable(){
  failed=true;load.hidden=false;document.body.classList.remove('recovering');
  $('notice').textContent=tr('The panorama could not start here.','这个浏览器暂时无法打开全景。');
- const a=document.createElement('a');a.href='between-classes/?lang='+lang()+'&v=lawn1#sky';
+ const a=document.createElement('a');a.href='between-classes/?lang='+lang()+'&v=lawn2#sky';
  a.textContent=tr('See the sky gallery instead','看天空对比图和短片');load.appendChild(a);
  const b=document.createElement('button');b.textContent=tr('Try again','重试');b.onclick=()=>location.reload();load.appendChild(b)
 }
@@ -97,7 +97,7 @@ function photoTexture(T,img,mip=false){
 async function plate(T,file,detail=false){
  const img=new Image();img.decoding='async';
  if(detail)img.fetchPriority=file==='view0'?'auto':'low';
- img.src='tour/lawn/'+file+'.webp';await img.decode();
+ img.src='tour/lawn/'+file+'.webp?v=lawn2';await img.decode();
  return photoTexture(T,img,detail)
 }
 // Straight colour in display space is recovered *after* filtering premultiplied
@@ -263,7 +263,7 @@ async function build(){
    basis.add(face);faces.set(i,{u,index:i,used:0,unavailable:false})
  }
  const glassReady=useMirrors&&Promise.all([
-   fetch('tour/lawn/glass.json').then(r=>r.json()),plate(T,'glass',true)
+   fetch('tour/lawn/glass.json?v=lawn2').then(r=>r.json()),plate(T,'glass',true)
  ]).then(([meta,img])=>{
    mirrors.glass.value=img;
    mirrors.paneSize.value.set(img.image.width,img.image.height);

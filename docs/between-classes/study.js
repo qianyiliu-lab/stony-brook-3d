@@ -2,9 +2,11 @@
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search),local=location.protocol==='file:';
 let zh=params.get('lang')?params.get('lang')==='zh':local||navigator.language.startsWith('zh');
-let portrait=matchMedia('(max-width: 660px)').matches;
+const keys=['wide','tall','skyFilm'],slugs=['wide','tall','sky'];
+let choice=slugs.indexOf(params.get('film'));
+if(choice<0)choice=Number(matchMedia('(max-width: 660px)').matches);
 const root=local?'https://qianyiliu-lab.github.io/stony-brook-3d/':'../';
-const urls=local?['SBU-Between-Classes-EN.mp4','SBU-Between-Classes-vertical-ZH.mp4']:['../tour/clips/between-classes-en.mp4?v=grove3','../tour/clips/between-classes-zh.mp4?v=grove3'];
+const urls=local?['SBU-Between-Classes-EN.mp4','SBU-Between-Classes-vertical-ZH.mp4','SBU-Sky-over-Melville-ZH.mp4']:['../tour/clips/between-classes-en.mp4?v=grove3','../tour/clips/between-classes-zh.mp4?v=grove3','../tour/clips/sky-over-melville-zh.mp4?v=lawn2'];
 const strings={
  title:['Between Classes','两节课之间'],
  lead:['What would you notice if you stayed by the pond a little longer?','下节课还早，去湖边坐一会儿吧。'],
@@ -16,7 +18,8 @@ const strings={
  wild:['Four pairs of white-tailed deer pick new patches of grass when the HD walk loads. Step closer and one may look up. Press G to visit another pair.','每次打开高清步行，四对小鹿都会重新选一片草地。走近点，看看哪只先抬头。按 G 或点「去看鹿」，可以去找下一对。'],
  grass:['On the library lawn ↗','坐在图书馆旁 ↗'],
  book:['The grass drops away towards Staller. Settle in, open the notebook and turn a page. Use the on-screen buttons or press J for the notebook and R to stand.','草坪顺着坡度延伸到斯托勒艺术中心。坐下后点开手记，翻几页再走。键盘按 J 打开手记，按 R 起身。'],
- short:['Watch the short film','看一段校园短片'],wide:['Landscape · EN','英文横版'],tall:['Portrait · 中文','中文竖版'],
+ wide:['Landscape · EN','英文横版'],tall:['Portrait · 中文','中文竖版'],skyFilm:['Sky · 中文','云过石溪'],
+ cloudTitle:['Sky over Melville','云过石溪'],filmLawn:['Visit the lawn in 360° ↗','去草坪看云 ↗'],
  score:['Music only · Original AI-assisted score','纯音乐短片 · AI 辅助原创配乐'],open:['Open MP4 ↗','打开视频 ↗'],
  poster:['Download poster','下载海报'],code:['QR code','单独下载二维码'],
  sources:['Sources & credits ↗','资料与署名 ↗'],
@@ -57,10 +60,10 @@ const t=pair=>pair[+zh];
 function target(id){
  const lang=zh?'zh':'en';
  const mode=id==='clouds'&&sun!=='warm'?'&light='+sun:'';
- return root+(id==='home'?'?lang='+lang+'&v=lawn1':'hd.html?walk=1&lang='+lang+'&v=lawn1'+mode+'#'+id)
+ return root+(id==='home'?'?lang='+lang+'&v=lawn2':'hd.html?walk=1&lang='+lang+'&v=lawn2'+mode+'#'+id)
 }
 function anchor(key){
- if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=lawn1#'+key)
+ if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=lawn2'+(key==='film'?'&film='+slugs[choice]:'')+'#'+key)
 }
 function slide(){
  const value=+$('blade').value;
@@ -85,7 +88,7 @@ function caption(){
  $('scene').textContent=t(s.title);$('detail').textContent=t(s.copy);
  $('now').alt=t(s.title);$('then').alt=t(strings.early)+' · '+t(s.short);
  $('panorama').hidden=!sky;
- $('panorama').href=root+'sky.html?lang='+(zh?'zh':'en')+'&v=lawn1'+(sun==='warm'?'':'&light='+sun);
+ $('panorama').href=root+'sky.html?lang='+(zh?'zh':'en')+'&v=lawn2'+(sun==='warm'?'':'&light='+sun);
  $('panorama').textContent=t(['Clouds in 360° ↗','轻量看云 · 360° ↗']);
  $('enter').textContent=t(s.cta);$('enter').href=target(s.target);
  [...$('tabs').children].forEach((b,i)=>{
@@ -95,7 +98,7 @@ function caption(){
 async function select(i,share=true,light=sun){
  const current=++ticket,s=scenes[i];
  const stem=s.id+(s.share==='sky'&&light!=='warm'?'-'+light:'');
- const images=['a','b'].map(k=>{const img=new Image();img.fetchPriority='high';img.src='plates/'+stem+k+'.webp'+(k==='b'?'?v=grove3':'');return img});
+ const images=['a','b'].map(k=>{const img=new Image();img.fetchPriority='high';img.src='plates/'+stem+k+'.webp'+(k==='b'?'?v=lawn2':'');return img});
  $('plate').setAttribute('aria-busy','true');
  try{await Promise.all(images.map(img=>img.decode()))}
  catch{if(current===ticket)$('tip').textContent=t(['Couldn’t load the view. Select it again to retry.','画面加载失败，请再点一次。']);return}
@@ -117,17 +120,27 @@ $('blade').onkeydown=e=>{
  e.preventDefault();
  $('blade').value=+$('blade').value+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)*(e.shiftKey?10:2);slide()
 };
-function format(tall){
- portrait=tall;
+function filmLabel(){
+ const sky=choice===2,title=t(sky?strings.cloudTitle:strings.title);
+ $('show').textContent=title;
+ $('runtime').textContent=sky?'00:20':'00:30';
+ $('player').setAttribute('aria-label',title);
+ $('play').setAttribute('aria-label',t(strings.play)+' · '+title);
+ $('filmLawn').hidden=!sky;
+ $('filmLawn').href=root+'sky.html?lang='+(zh?'zh':'en')+'&v=lawn2#s=2042,322,880,830,63'
+}
+function format(i,share=false){
+ choice=i;
  const player=$('player');
  player.pause();player.removeAttribute('src');player.load();
  player.hidden=true;$('play').hidden=false;
- $('film').classList.toggle('tall',portrait);
- $('wide').setAttribute('aria-pressed',String(!portrait));$('tall').setAttribute('aria-pressed',String(portrait));
- $('still').src='plates/'+(portrait?'vertical':'movie')+'.webp?v=grove3';
- $('movie').href=urls[+portrait]
+ $('film').classList.toggle('tall',choice!==0);
+ keys.forEach((id,j)=>$(id).setAttribute('aria-pressed',String(j===choice)));
+ $('still').src=choice===2?'plates/window-sky.webp?v=lawn2':'plates/'+(choice===1?'vertical':'movie')+'.webp?v=grove3';
+ $('movie').href=urls[choice];filmLabel();
+ if(share)anchor('film')
 }
-$('wide').onclick=()=>format(false);$('tall').onclick=()=>format(true);
+keys.forEach((id,i)=>$(id).onclick=()=>{if(i!==choice)format(i,true)});
 $('play').onclick=()=>{
  const player=$('player');player.src=$('movie').href;
  $('play').hidden=true;player.hidden=false;
@@ -139,8 +152,8 @@ function language(){
  document.querySelectorAll('[data-i]').forEach(node=>node.textContent=t(strings[node.dataset.i]));
  document.querySelectorAll('[data-go]').forEach(a=>a.href=target(a.dataset.go));
  $('sources').href=root+(zh?'credits-zh.html':'credits.html');
- $('blade').setAttribute('aria-label',t(strings.slider));$('play').setAttribute('aria-label',t(strings.play));
- $('player').setAttribute('aria-label',t(strings.title));caption();slide()
+ $('blade').setAttribute('aria-label',t(strings.slider));
+ filmLabel();caption();slide()
 }
 $('language').onclick=()=>{zh=!zh;language();anchor(location.hash==='#film'?'film':shareKey(scenes[index]))};
-format(portrait);language();select(index,false);
+format(choice);language();select(index,false);

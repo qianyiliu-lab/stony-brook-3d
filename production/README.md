@@ -47,17 +47,24 @@ The static [Mint white-tailed doe](https://mint.gg/free-3d-models/white-tailed-d
 
 ### Between Classes and seat previews
 
-* Run `node production/album-check.cjs ../album` to test all six comparisons and the three sky presets, keyboard and touch operation, both languages and playback in both formats. Pass the published tour root as the second argument for a live check. The films are requested only when a visitor starts playback.
+* Run `node production/album-check.cjs ../album` to test all six comparisons and the three sky presets, keyboard and touch operation, both languages, two cuts of Between Classes and the 20-second Sky over Melville. Pass the published tour root as the second argument for a live check. The films are requested only when a visitor starts playback.
 * Run `node production/seat-cards.cjs ../proofs` with sharp for the seven resting views and four 480 × 240 previews. Inspect the JPGs before copying the WebPs from `../proofs/seats/` to `docs/tour/seats/`.
 * Run `node production/encounters.cjs ../landscape` to render ten camera moves, 720 JPEGs at 1920 × 1080 and two transparent credit cards. Set `PORTRAIT=1` with a different output directory for the 1080 × 1920 Chinese composition. The cameras use the same fixed wildlife seed as the panoramas. The two formats use separate framing.
 * For a quick preview set `PROOF=1` to render three small stills per shot. To render selected shots use `PART=0,4,9`. Full renders use four samples in linear light. Panorama faces and the short film share `sampling-pass.cjs`.
 * To encode the MP4 after a complete render, set `SCORE` to the 60-second cinema.wav mix made with `src/music/score.py` and `src/music/cinema.py`. FFmpeg must include libx264 and AAC. Set `FFMPEG` to its executable if needed. Use a fresh directory. The encoder reads seconds 30–60 of the score and preserves any existing MP4. Set `MASTER=1` to also create a CRF 14 MP4 for local use. Only the last shot speeds up the cloud clock. The title fonts are Georgia and SimSun. Font substitution can change the lettering.
+
+### Sky over Melville
+
+* From the repository root, run `node production/cloud-film.cjs ../sky-film` to capture 480 frames at 1440 × 2560, 24 fps. Set `PROOF=1` for 15 preview frames in a separate directory. The three shots follow a reflection, a swimming goose and an accelerated sunset. The simulation clock stays at natural speed for the people and animals.
+* Run `node production/cloud-film-titles.cjs ../sky-film` for the opening and closing artwork, using the QR code from `docs/between-classes/share/QR-Lawn-ZH.png`. With full-size frames in place this also renders four composition checks. The titles use SimSun, Georgia and Microsoft YaHei.
+* Set `SCORE` and `FFMPEG` as for Between Classes. Run `node production/cloud-film-mix.cjs ../sky-film`. The last 20 seconds of the score start on a bar line. `EXPORTS=web,share,clean` encodes the three editions. A subset of these names also works. The optional second and third paths give the artwork and MP4 destination directories. Only the 1080 × 1920 web file goes in `docs/tour/clips`. Frame 0297 supplies the poster, resized to 720 px wide. Playback starts on demand. The text-free cut keeps the score. Include the project and map credits when re-editing it.
 
 ### Light and clouds
 
 In the HD walk, `#clouds`, `#clouds-picnic` and `#clouds-steps` look up from the corresponding seats. Add `&light=day` or `&light=dusk` before the fragment to pick a light setting. Press V to restore the original view. T runs an optional time-lapse from the selected time to blue hour and pauses or resumes it. Starting from blue hour replays the full 24-second sequence from daylight. The light and cloud clock advance independently of visitors, wildlife and water. Reduced motion freezes the drift.
 
 * Before updating reflections or panoramas, run `node production/bake-clouds.cjs docs/tour/sky` with WebGL 2, Playwright and sharp. Defaults use a 192³ density field, seed 120, 8 samples per pixel, a 3072 × 3072 cumulus map and 1536 × 1536 cirrus. The three cumulus channels hold integrated low-sun light, opacity and high-sun light. No volume texture is downloaded. Use `SEEDS=119,120,121` and a separate directory to compare variants.
+* The offline pass samples turbulence along the cloud boundary and integrates two light paths through the body. The thin cirrus follow a separate warped wind field. Both layers share the view direction used by window reflections.
 * The browser shades two moving layers above a sky gradient. The Qwantani HDR supplies high haze and remains available if optional cloud maps fail. The technical references were [Nubis, Evolved](https://www.guerrilla-games.com/read/nubis-evolved) and [Takram’s cloud renderer](https://github.com/takram-design-engineering/three-geospatial/tree/main/packages/clouds). The campus uses its own shaders and offline samples.
 * `node production/sky-check.cjs ../sky` checks the lawn, blanket and steps, view restoration, photo export and lighting. Use `FROM_ALBUM=1` for the blue-hour link, `LAPSE=1` for pause, replay and light continuity, `MOBILE=1` for touch, `LOSS=1` for context recovery, `REDUCED=1` to disable drift, or `FALLBACK=1` to block both optional maps.
 
@@ -65,7 +72,9 @@ In the HD walk, `#clouds`, `#clouds-picnic` and `#clouds-steps` look up from the
 
 ### Library lawn and live reflections
 
-Use a WebGL 2 browser with floating-point colour attachments and the same settings as the HD viewer. A live sky in the walk and the lightweight viewer uses the same angular radiance calculation. The view across each glazed wall is a finite-distance capture, with the moving sky evaluated separately along the reflected ray. If the optional mask fails, the HD viewer keeps its prepared reflection.
+Use a WebGL 2 browser with floating-point colour attachments and the same settings as the HD viewer. A live sky in the walk and the lightweight viewer uses the same angular radiance calculation. The view across each glazed wall is a finite-distance capture, with the moving sky evaluated separately along the reflected ray. If the optional mask fails, the HD viewer keeps its prepared reflection. A per-vertex attribute assigns tint and interior shading to each physical pane. `glass-check.cjs` checks all 662 quads, including the narrower ones at the ends of a bay.
+
+Run `node production/lawn-framing.cjs ../lawn-framing`, then repeat with `MOBILE=1` and a different output directory. The check projects the two seated characters into 19 viewport sizes in both languages and tests the visible buttons against their silhouettes.
 
 1. To change the high ice alone, run the cloud baker with `ICE_ONLY=1`. Keep the existing cumulus. Run `node production/window-sky.cjs docs/tour/sky` if the four glass camera positions, vegetation or buildings change. This measures sky transmission with two backgrounds, including alpha-tested leaves.
 2. Run `node production/lawn-layers.cjs ../lawn-plates` and then `node production/lawn-pack.cjs ../lawn-plates docs/tour/lawn`. The uncompressed working images are intermediate output. The five 2048 px faces use seven light settings. The zenith is completely sky. Dual-background coverage removes the dome, while separate unit responses isolate the two glass orientations. Set `REFERENCE=1` to keep the matching HD references for all seven settings.

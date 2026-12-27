@@ -12,7 +12,7 @@ run(async({b,out,base,errors})=>{
    p.on('request',r=>{if(r.url().includes('.mp4'))videos.push(r.url())});
    const shot=tag=>p.screenshot({path:path.join(out,w+'-'+tag+'.jpg'),quality:93});
    const activate=async loc=>mobile?loc.tap():loc.click();
-   await p.goto(page+'?lang='+lang,{waitUntil:'load',timeout:55000});
+   await p.goto(page+'?lang='+lang+'&v=lawn2',{waitUntil:'load',timeout:55000});
    await p.waitForFunction(()=>document.querySelector('#now').naturalWidth>0&&document.querySelector('#detail').textContent.length>0);
    await shot('start');
    const metric=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,document.getElementById('tabs').getBoundingClientRect().height,document.querySelector('h1').clientHeight]);
@@ -98,6 +98,40 @@ run(async({b,out,base,errors})=>{
      await shot('play'+i);
      await p.locator('video').evaluate(v=>v.pause())
    }
+   const start=videos.length;
+   await activate(p.locator('#skyFilm'));
+   await p.waitForFunction(()=>document.getElementById('still').src.includes('window-sky.webp')&&
+     document.getElementById('still').complete&&document.getElementById('still').naturalWidth>200);
+   assert.equal(await p.locator('#runtime').textContent(),'00:20');
+   assert.equal(videos.length,start);
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&
+     [...document.querySelectorAll('.formats button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
+   assert.equal(new URL(await p.locator('#filmLawn').getAttribute('href'),page).hash,'#s=2042,322,880,830,63');
+   await p.locator('#film').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await p.waitForTimeout(242);await shot('sky-theater');
+   if(!local){
+     const address=p.url();
+     assert.equal(new URL(address).searchParams.get('film'),'sky');
+     await p.reload({waitUntil:'domcontentloaded'});
+     await p.waitForFunction(()=>document.getElementById('skyFilm').getAttribute('aria-pressed')==='true');
+     assert.equal(videos.length,start);
+   }
+   if(w===390||w===1400){
+     await activate(p.locator('#play'));
+     await p.waitForFunction(()=>document.querySelector('video').currentTime>.12,undefined,{timeout:55000});
+     const clip=await p.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration]);
+     assert.deepEqual(clip.slice(0,2),[1080,1920]);assert(Math.abs(clip[2]-20)<.05);
+     // Reach the last shot by decoding the movie, including on servers
+     // where the MP4 is a sequential response rather than a range stream.
+     await p.locator('video').evaluate(v=>v.playbackRate=3);
+     await p.waitForFunction(()=>document.querySelector('video').currentTime>17.28,null,{timeout:60000});
+     const timeline=await p.locator('video').evaluate(v=>{v.pause();return [v.currentTime,v.getVideoPlaybackQuality().totalVideoFrames]});
+     assert(timeline[0]>17&&timeline[1]>90);
+     await p.waitForTimeout(190);await shot('sky-end')
+   }
+   await activate(p.locator('#wide'));
+   assert(await p.locator('#filmLawn').isHidden());
+   assert.equal(await p.locator('#runtime').textContent(),'00:30');
    console.log(w,metric[2],metric[3],ratio,videos.length,'ok');
    await p.close()
  }

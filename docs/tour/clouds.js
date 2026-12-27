@@ -8,7 +8,7 @@ const campusClouds=(()=>{
    img.decoding='async';
    return new Promise(done=>{
      img.onload=()=>done(img);img.onerror=()=>done(null);
-     img.src='tour/sky/'+name+'.webp?v='+(name==='cirrus'?'lawn1':'grove3')
+     img.src='tour/sky/'+name+'.webp?v=lawn2'
    })
  }
  const lowMap=load('cumulus'),highMap=load('cirrus');

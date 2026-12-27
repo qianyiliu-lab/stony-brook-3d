@@ -80,7 +80,7 @@ const campusLanguage=(()=>{
  });
 }
 </script>
-<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=grove3"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=steady3"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js"></script><script>(async()=>{
+<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=steady3"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js"></script><script>(async()=>{
  const msg=document.querySelector('#status'),bar=document.querySelector('#splash progress');
  const {choose,t}=campusLanguage;
  function announce(text){msg.dataset.step=text;msg.textContent=t(text)}
@@ -141,7 +141,7 @@ const campusLanguage=(()=>{
    async function script(url){
      const el=document.createElement('script');
      const id=url.slice(5,-3);
-     const version=['glazing','clouds','hd-light'].includes(id)?'lawn1':revised.has(id)?'grove3':'grove1';
+     const version=['glazing','rest','clouds','light-cache'].includes(id)?'lawn2':id==='hd-light'?'lawn1':revised.has(id)?'grove3':'grove1';
      el.src=url.startsWith('tour/')?url+'?v='+version:url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
