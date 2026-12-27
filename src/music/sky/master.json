@@ -1,0 +1,58 @@
+{
+  "sha256": "865f8691f403c5bf73e3da5377dc2ad43feaf6be047e5216ac6ebba617f37cbf",
+  "sample_rate": 48000,
+  "channels": 2,
+  "pcm_bits": 24,
+  "sample_frames": 960000,
+  "seconds": 20.0,
+  "video_frames": 480,
+  "LUFS_I": -14.65,
+  "dBTP_4x": -2.156,
+  "sample_peak_dBFS": -2.159,
+  "stereo_correlation": 0.8571,
+  "left_minus_right_dB": -0.073,
+  "by_5s_LUFS_I": [
+    -15.52,
+    -14.42,
+    -13.4,
+    -15.75
+  ],
+  "ffmpeg_ebur128": {
+    "LUFS_I": -14.7,
+    "LRA_LU": 4.6,
+    "dBTP": -2.2
+  },
+  "dual_mono_LUFS_I": -14.951,
+  "last_10ms_peak_dBFS": -128.931,
+  "dynamics": {
+    "normalization_gain_dB": 5.5916,
+    "safety_gain_dB": 0.0,
+    "limiter_max_dB": 1.547,
+    "fraction_limited_over_0p25dB": 0.003902
+  },
+  "sources": [
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D2_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#2_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D3_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D4_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#2_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#2_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E3_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E2_vl2_rr1.wav",
+    "Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl2_rr1.wav",
+    "Strings/Harp/KSHarp_B3_mf.wav",
+    "Strings/Harp/KSHarp_D4_mf.wav",
+    "Strings/Harp/KSHarp_A4_mf.wav",
+    "Strings/Harp/KSHarp_E5_mf.wav",
+    "Strings/Harp/KSHarp_C5_mf.wav",
+    "Strings/Harp/KSHarp_F4_mf.wav",
+    "Strings/Harp/KSHarp_G5_mf.wav",
+    "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_G0_v1_rr1.wav",
+    "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_A#0_v1_rr1.wav",
+    "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_C1_v1_rr1.wav",
+    "Strings/Solo Contrabass/SusNV/BKCtbss_SusNV_E0_v1_rr1.wav"
+  ]
+}

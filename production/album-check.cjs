@@ -8,8 +8,8 @@ run(async({b,out,base,errors})=>{
    p.on('pageerror',e=>errors.push(e.message));
    p.on('console',m=>{if(m.type()==='error'&&!/ERR_ABORTED/.test(m.text()))errors.push(m.text().slice(0,181))});
    p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
-   const videos=[];
-   p.on('request',r=>{if(r.url().includes('.mp4'))videos.push(r.url())});
+   const videos=[],tracks=[];
+   p.on('request',r=>{if(r.url().includes('.mp4'))videos.push(r.url());if(r.url().includes('.mp3'))tracks.push(r.url())});
    const shot=tag=>p.screenshot({path:path.join(out,w+'-'+tag+'.jpg'),quality:93});
    const activate=async loc=>mobile?loc.tap():loc.click();
    await p.goto(page+'?lang='+lang+'&v=lawn2',{waitUntil:'load',timeout:55000});
@@ -116,9 +116,23 @@ run(async({b,out,base,errors})=>{
      await p.waitForFunction(()=>document.getElementById('skyFilm').getAttribute('aria-pressed')==='true');
      assert.equal(videos.length,start);
    }
+   // The recording is an independent on-demand option. Listening must not load the film.
+   assert.equal(tracks.length,0);
+   assert(await p.locator('#listen').isVisible());
+   assert(await p.locator('#soundtrack').isHidden());
+   await activate(p.locator('#listen'));
+   await p.waitForFunction(()=>document.getElementById('music').currentTime>.1,undefined,{timeout:30000});
+   assert.equal(videos.length,start);
+   assert(tracks.length>0);
+   assert.equal(await p.locator('#listen').getAttribute('aria-expanded'),'true');
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&Math.abs(document.getElementById('music').duration-20)<.09));
+   assert.equal(await p.locator('#mp3').evaluate(a=>a.href===document.getElementById('music').currentSrc),true);
+   await p.locator('#soundtrack').scrollIntoViewIfNeeded();
+   await shot('music');
    if(w===390||w===1400){
      await activate(p.locator('#play'));
      await p.waitForFunction(()=>document.querySelector('video').currentTime>.12,undefined,{timeout:55000});
+     assert(await p.locator('#music').evaluate(m=>m.paused));
      const clip=await p.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration]);
      assert.deepEqual(clip.slice(0,2),[1080,1920]);assert(Math.abs(clip[2]-20)<.05);
      // Reach the last shot by decoding the movie, including on servers
@@ -130,6 +144,9 @@ run(async({b,out,base,errors})=>{
      await p.waitForTimeout(190);await shot('sky-end')
    }
    await activate(p.locator('#wide'));
+   assert(await p.locator('#listen').isHidden());
+   assert(await p.locator('#soundtrack').isHidden());
+   assert(await p.locator('#music').evaluate(m=>m.paused));
    assert(await p.locator('#filmLawn').isHidden());
    assert.equal(await p.locator('#runtime').textContent(),'00:30');
    console.log(w,metric[2],metric[3],ratio,videos.length,'ok');

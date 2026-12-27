@@ -1,11 +1,20 @@
-// Assemble the three shots with the last eight bars of the score at 96 bpm.
-// Run from the repository root. FFmpeg preserves existing exports.
+// Assemble Sky over Melville or replace only its music on existing exports.
+// Run from the repository root. FFmpeg refuses to overwrite files.
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-const {env}=process,frames=path.resolve(process.argv[2]),cards=path.resolve(process.argv[3]||frames);
-const out=path.resolve(process.argv[4]||frames);
+const {env}=process;
+if(!process.argv[2])throw Error('Expected a folder containing frames or, with REMIX=1, the existing MP4s.');
+const frames=path.resolve(process.argv[2]),cards=path.resolve(process.argv[3]||frames);
+const remix=env.REMIX==='1',out=path.resolve(process.argv[4]||frames);
+if(remix&&out===frames)throw Error('Use a separate output folder for the new mix.');
 fs.mkdirSync(out,{recursive:true});
-if(!env.SCORE||!fs.existsSync(env.SCORE))throw Error('Set SCORE to the cinema.wav mix.');
-for(let i=0;i<480;i++){
+// Explicit SKY_SCORE takes priority. SCORE keeps the old cinema.wav workflow.
+const legacy=!env.SKY_SCORE&&!!env.SCORE;
+const score=path.resolve(env.SKY_SCORE||env.SCORE||path.join(__dirname,'../Release/audio/sky-over-melville.wav'));
+if(!fs.existsSync(score))throw Error('Missing soundtrack: '+score);
+const music=[...legacy?['-ss','40']:[],'-i',score];
+const af='atrim=duration=20,asetpts=PTS-STARTPTS'+
+  (legacy?',afade=t=in:d=0.38,afade=t=out:st=19.75:d=0.235':'');
+if(!remix)for(let i=0;i<480;i++){
   const file=path.join(frames,String(i).padStart(4,'0')+'.jpg');
   if(!fs.existsSync(file)||fs.statSync(file).size<12000)throw Error('Missing frame '+i)
 }
@@ -23,14 +32,19 @@ for(const key of (env.EXPORTS||'web,share,clean').split(',')){
    '[p][a]overlay=eof_action=pass:format=yuv444[main];'+
    '[main][z]overlay=eof_action=pass:format=yuv444,scale=1080:1920:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt709';
  const graph=source+(clean?'':titles)+',format=yuv420p,setsar=1,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709[v];'+
-   '['+(clean?1:3)+':a]atrim=duration=20,asetpts=PTS-STARTPTS,afade=t=in:d=0.38,afade=t=out:st=19.75:d=0.235[aud]';
- const proc=spawnSync(env.FFMPEG||'ffmpeg',[
-   '-hide_banner','-v','error','-n','-framerate','24','-i',path.join(frames,'%04d.jpg'),
-   ...clean?[]:[...still('intro','2.5'),...still('end','5')],'-ss','40','-i',path.resolve(env.SCORE),
-   '-filter_complex_threads','4','-filter_complex',graph,'-map','[v]','-map','[aud]','-t','20',
+   '['+(clean?1:3)+':a]'+af+'[aud]';
+ const inputs=remix?[
+   '-i',path.join(frames,file),...music,'-map','0:v:0','-map','1:a:0','-af',af,'-c:v','copy'
+ ]:[
+   '-framerate','24','-i',path.join(frames,'%04d.jpg'),
+   ...clean?[]:[...still('intro','2.5'),...still('end','5')],...music,
+   '-filter_complex_threads','4','-filter_complex',graph,'-map','[v]','-map','[aud]',
    '-threads','10','-c:v','libx264','-preset','slow','-crf',String(crf),'-g','48','-keyint_min','12',
    ...web?['-maxrate','6650k','-bufsize','9000k']:[],
-   '-profile:v','high','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',
+   '-profile:v','high','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709'
+ ];
+ const proc=spawnSync(env.FFMPEG||'ffmpeg',[
+   '-hide_banner','-v','error','-n',...inputs,'-t','20',
    '-c:a','aac','-b:a',web?'192k':'256k','-ar','48000','-metadata','title=云过石溪 | Courts of Light',
    '-metadata','artist=Qianyi Liu','-metadata','comment=Unofficial 3D campus study. Original AI-assisted score. © OpenStreetMap contributors, NYS ITS / USGS 2024.',
    '-movflags','+faststart',dest

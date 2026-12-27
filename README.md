@@ -62,7 +62,7 @@ The interface starts in English and remembers your choice. Select **中文** or 
 
 ## Films and offline tour
 
-[**Sky over Melville** · 20 seconds](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en&v=lawn2&film=sky#film) follows the clouds across the reading room glass and the pond, then watches the library lawn fade into dusk. The [portrait cut](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/sky-over-melville-zh.mp4?v=lawn2) has Chinese titles, a stereo score and a QR code. The link under the player opens the same 360° view on a single phone.
+[**Sky over Melville** · 20 seconds](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en&v=melody1&film=sky#film) follows the clouds across the reading room glass and the pond, then watches the library lawn fade into dusk. The [portrait cut](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/sky-over-melville-zh.mp4?v=melody1) has Chinese titles and a QR code. In the [chamber score](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/sky-over-melville.mp3?v=melody1), the cello answers the piano as the camera reaches the water. The link under the player opens the same 360° view on a single phone.
 
 [**Between Classes** · Compare six scenes](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=en&v=lawn2) · A 30-second walk from Roth Pond to the library lawn, rendered with the live campus models. [Watch in English · landscape](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) or [watch in Chinese · portrait](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3). The tour never preloads the films.
 
@@ -106,8 +106,8 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 [高清步行 · 草坪看云](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=swift1#clouds) · [跟拍加拿大鹅](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=swift1#geese) · [在罗斯池塘边坐下](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=swift1#sit-pond) · [坐在图书馆旁的草坪上](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=swift1#sit-lawn) · [去看鹿](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=swift1#deer)
 
-[**《云过石溪》20 秒竖版**](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn2&film=sky#film) · [直接播放 MP4](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/sky-over-melville-zh.mp4?v=lawn2)
-从图书馆窗里的云，到罗斯池塘的倒影，再到草坪上的日落。片尾二维码和播放器下方的链接都可以打开同一个看云视角。
+[**《云过石溪》20 秒竖版**](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=melody1&film=sky#film) · [直接播放 MP4](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/sky-over-melville-zh.mp4?v=melody1) · [单独听配乐](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/sky-over-melville.mp3?v=melody1)
+钢琴声中，云影掠过图书馆的窗户。镜头转向罗斯池塘时，大提琴接过旋律。日落时，钢琴在草坪上轻轻收尾。片尾二维码和播放器下方的链接都可以打开同一个看云视角。
 
 [六个机位的新旧画面对照](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn2) · [《两节课之间》中文竖版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3) · [英文横版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) ｜ 30 秒，从湖岸到草坪，沿路看看加拿大鹅、读书的同学和低头吃草的鹿。
 

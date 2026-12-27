@@ -6,7 +6,8 @@ const keys=['wide','tall','skyFilm'],slugs=['wide','tall','sky'];
 let choice=slugs.indexOf(params.get('film'));
 if(choice<0)choice=Number(matchMedia('(max-width: 660px)').matches);
 const root=local?'https://qianyiliu-lab.github.io/stony-brook-3d/':'../';
-const urls=local?['SBU-Between-Classes-EN.mp4','SBU-Between-Classes-vertical-ZH.mp4','SBU-Sky-over-Melville-ZH.mp4']:['../tour/clips/between-classes-en.mp4?v=grove3','../tour/clips/between-classes-zh.mp4?v=grove3','../tour/clips/sky-over-melville-zh.mp4?v=lawn2'];
+const urls=local?['SBU-Between-Classes-EN.mp4','SBU-Between-Classes-vertical-ZH.mp4','SBU-Sky-over-Melville-ZH.mp4']:['../tour/clips/between-classes-en.mp4?v=grove3','../tour/clips/between-classes-zh.mp4?v=grove3','../tour/clips/sky-over-melville-zh.mp4?v=melody1'];
+const musicFile=local?'SBU-Sky-over-Melville-Music.mp3':'../tour/clips/sky-over-melville.mp3?v=melody1';
 const strings={
  title:['Between Classes','两节课之间'],
  lead:['What would you notice if you stayed by the pond a little longer?','下节课还早，去湖边坐一会儿吧。'],
@@ -19,8 +20,10 @@ const strings={
  grass:['On the library lawn ↗','坐在图书馆旁 ↗'],
  book:['The grass drops away towards Staller. Settle in, open the notebook and turn a page. Use the on-screen buttons or press J for the notebook and R to stand.','草坪顺着坡度延伸到斯托勒艺术中心。坐下后点开手记，翻几页再走。键盘按 J 打开手记，按 R 起身。'],
  wide:['Landscape · EN','英文横版'],tall:['Portrait · 中文','中文竖版'],skyFilm:['Sky · 中文','云过石溪'],
- cloudTitle:['Sky over Melville','云过石溪'],filmLawn:['Visit the lawn in 360° ↗','去草坪看云 ↗'],
+ cloudTitle:['Sky over Melville','云过石溪'],filmLawn:['Lawn in 360° ↗','去草坪看云 ↗'],
  score:['Music only · Original AI-assisted score','纯音乐短片 · AI 辅助原创配乐'],open:['Open MP4 ↗','打开视频 ↗'],
+ listen:['Soundtrack','只听配乐'],closeMusic:['Hide player','收起配乐'],
+ musicCredit:['AI-assisted original score','AI 辅助原创配乐'],mp3:['Download MP3','下载 MP3'],
  poster:['Download poster','下载海报'],code:['QR code','单独下载二维码'],
  sources:['Sources & credits ↗','资料与署名 ↗'],
  credit:['An independent 3D study of Stony Brook University’s West Campus. People and wildlife are simulated.','石溪大学西校区的个人三维重建作品。人物与动物的活动均为模拟。'],
@@ -63,7 +66,7 @@ function target(id){
  return root+(id==='home'?'?lang='+lang+'&v=lawn2':'hd.html?walk=1&lang='+lang+'&v=swift1'+mode+'#'+id)
 }
 function anchor(key){
- if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=lawn2'+(key==='film'?'&film='+slugs[choice]:'')+'#'+key)
+ if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=melody1'+(key==='film'?'&film='+slugs[choice]:'')+'#'+key)
 }
 function slide(){
  const value=+$('blade').value;
@@ -120,16 +123,40 @@ $('blade').onkeydown=e=>{
  e.preventDefault();
  $('blade').value=+$('blade').value+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)*(e.shiftKey?10:2);slide()
 };
+const music=$('music'),film=$('player');
+$('mp3').href=musicFile;
+if(local){$('mp3').target='_blank';$('mp3').rel='noopener';$('mp3').removeAttribute('download')}
+function musicPanel(open){
+ $('soundtrack').hidden=!open;
+ $('listen').setAttribute('aria-expanded',String(open));
+ $('listen').textContent=t(open?strings.closeMusic:strings.listen);
+ if(!open)music.pause()
+}
+$('listen').onclick=()=>{
+ if(!$('soundtrack').hidden)return musicPanel(false);
+ film.pause();
+ musicPanel(true);
+ $('soundtrack').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ if(!music.hasAttribute('src'))music.src=musicFile;
+ music.play().catch(()=>{}) // Native controls and the direct link remain available.
+};
+music.onplay=()=>{if(!music.paused)film.pause()};
+film.onplay=()=>{if(!film.paused)music.pause()};
 function filmLabel(){
  const sky=choice===2,title=t(sky?strings.cloudTitle:strings.title);
  $('show').textContent=title;
  $('runtime').textContent=sky?'00:20':'00:30';
  $('player').setAttribute('aria-label',title);
  $('play').setAttribute('aria-label',t(strings.play)+' · '+title);
+ $('filmScore').hidden=sky;
+ $('listen').hidden=!sky;
+ music.setAttribute('aria-label',t(strings.cloudTitle)+' · '+t(strings.musicCredit));
+ musicPanel(sky&&!$('soundtrack').hidden);
  $('filmLawn').hidden=!sky;
  $('filmLawn').href=root+'sky.html?lang='+(zh?'zh':'en')+'&v=lawn2#s=2042,322,880,830,63'
 }
 function format(i,share=false){
+ musicPanel(false);
  choice=i;
  const player=$('player');
  player.pause();player.removeAttribute('src');player.load();

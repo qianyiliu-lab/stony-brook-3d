@@ -8,8 +8,8 @@
 <meta name="description" content="A quiet walk through a 3D reconstruction of Stony Brook University’s West Campus. Compare what changed in six views, from the pond to the clouds over campus.">
 <meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/plates/deer.webp?v=grove3">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="study.css?v=lawn2">
-<script defer src="study.js?v=swift1"></script>
+<link rel="stylesheet" href="study.css?v=melody1">
+<script defer src="study.js?v=melody1"></script>
 </head>
 <body>
 <header>
@@ -58,7 +58,12 @@
    <button type="button" id="play" aria-label="Play film"><img id="still" src="plates/movie.webp?v=grove3" width="1250" height="703" alt="" loading="lazy"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M28 21L51 36 28 51Z" fill="currentColor"/></svg></button>
    <video id="player" controls playsinline preload="none" hidden></video>
   </div>
-  <div class="line"><span data-i="score">Original AI-assisted score · Music only</span><a id="filmLawn" hidden href="../sky.html" data-i="filmLawn">Visit the lawn in 360° ↗</a><a id="movie" href="../tour/clips/between-classes-en.mp4?v=grove3" data-i="open">Open MP4 ↗</a></div>
+  <div class="line"><span id="filmScore" data-i="score">Original AI-assisted score · Music only</span><button type="button" id="listen" aria-controls="soundtrack" aria-expanded="false" hidden data-i="listen">Listen to the score</button><a id="filmLawn" hidden href="../sky.html" data-i="filmLawn">Visit the lawn in 360° ↗</a><a id="movie" href="../tour/clips/between-classes-en.mp4?v=grove3" data-i="open">Open MP4 ↗</a></div>
+  <div class="line" id="soundtrack" hidden>
+   <audio id="music" controls preload="none" aria-label="Sky over Melville"></audio>
+   <span data-i="musicCredit">AI-assisted original score</span>
+   <a id="mp3" download data-i="mp3">Download MP3</a>
+  </div>
  </section>
 </main>
 <footer><div><span>COURTS OF LIGHT</span> &nbsp; / &nbsp; Qianyi Liu</div><p data-i="credit"></p>
