@@ -23,7 +23,7 @@ function browseSeats(){
   $('watchWild').onclick=()=>{modal.close();chooseWalk('deer')};
   sheet.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>go(b.dataset.seat))
 }
-const hd=id=>'hd.html?v=grove1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hd=id=>'hd.html?v=grove2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?145:innerWidth<740?150:innerWidth<820?155:160;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';

@@ -12,7 +12,7 @@ run(async({b,out,base,errors})=>{
    const ctx=await b.newContext({viewport:{width,height},isMobile:phone,hasTouch:phone,deviceScaleFactor:phone?2:1,
      reducedMotion:opts.REDUCED?'reduce':'no-preference',acceptDownloads:true});
    const p=await ctx.newPage();p.setDefaultTimeout(14000);
-   const pause=n=>p.waitForTimeout(n),key=v=>p.keyboard.press(v),suffix='?lang='+language+'&v=grove1';
+   const pause=n=>p.waitForTimeout(n),key=v=>p.keyboard.press(v),suffix='?lang='+language+'&v=grove2';
    const click=(s,f=p)=>phone?f.locator(s).tap():f.locator(s).click();
    p.on('pageerror',e=>errors.push(e.message.slice(0,320)));
    p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().slice(-100))});
@@ -106,9 +106,11 @@ run(async({b,out,base,errors})=>{
     const rotated=await state();
     assert(distance(start.looking,rotated.looking)>.1,'Drag to look');
     assert(distance(start.pos,rotated.pos)<.001,'Sliding on the bench');
-    await tap('#seatFocus');await bird(0);await snap('bird0');
-    assert((await state()).fov<21);
-    await tap('#seatNext');await bird(1);await snap('bird1');
+    await tap('#seatFocus');await bird('g3');await snap('bird0');
+    assert((await state()).fov<(phone?53:21));
+    await tap('#seatNext');await bird('g4');await snap('bird1');
+    await tap('#seatNext');await bird('g0');await snap('swimmer');
+    assert(distance((await state()).pos,start.pos)>2.6,'Missing shore camera');
     const pending=p.waitForEvent('download');await tap('#sitCard');
     const file=await pending,dest=path.join(out,tag+'-waterbirds.jpg');
     await file.saveAs(dest);assert.match(file.suggestedFilename(),/sit-pond[.]jpg/);
@@ -117,6 +119,7 @@ run(async({b,out,base,errors})=>{
     const light=await img.resize(90,68).greyscale().raw().toBuffer();
     assert(light.filter(v=>v>20).length>light.length*.48,'Blank photo');
     await key('Escape');await settled({bird:null});
+    assert(distance((await state()).pos,start.pos)<.002,'Did not return to the bench');
     assert(distance((await state()).looking,rotated.looking)<.006,'Lost view after binoculars');
     await tap('#walk');await settled({seat:null,nearby:'sit-pond'});await snap('standing');
     const standing=await state();

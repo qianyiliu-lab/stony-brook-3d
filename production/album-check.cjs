@@ -31,6 +31,24 @@ run(async({b,out,base,errors})=>{
    }
    await activate(p.locator('#language'));
    assert.equal(await p.locator('html').getAttribute('lang'),lang==='zh'?'en':'zh-Hans');
+   const token=lang==='zh'?'EN':'ZH';
+   for(const [id,key] of [['poster','Between-Classes-'],['code','QR-']]){
+     const link=p.locator('#'+id);
+     assert.equal(await link.getAttribute('href'),'share/'+key+token+'.png');
+     assert.equal(await link.evaluate(a=>a.hasAttribute('download')),!local);
+     if(w===1152||w===390){
+       if(local){
+         const tab=p.context().waitForEvent('page');await activate(link);
+         const img=await tab;await img.waitForLoadState();
+         assert(img.url().endsWith('/share/'+key+token+'.png'));
+         assert(await img.evaluate(()=>document.images[0].naturalWidth>=1400));await img.close();
+         continue
+       }
+       const download=p.waitForEvent('download');await activate(link);
+       const file=await download;assert.equal(file.suggestedFilename(),key+token+'.png');
+       assert(fs.readFileSync(await file.path()).equals(fs.readFileSync('docs/between-classes/share/'+key+token+'.png')))
+     }
+   }
    await p.locator('#play').scrollIntoViewIfNeeded();
    await p.waitForFunction(()=>document.querySelector('#still').naturalWidth>100);
    assert.equal(videos.length,0,'MP4 was requested before playback');

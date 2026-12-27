@@ -55,7 +55,11 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  if(D.geese?.entries.length){
    const pond=targets.find(v=>v.id==='sit-pond');
    const family=D.geese.entries.map((_,i)=>'g'+i);
-   pond.watch=[...pond.watch.slice(0,2),...family,...pond.watch.slice(2)]
+   pond.watch=[...family.slice(3),...family.slice(0,3),...pond.watch];
+   // The two grassy loops are between the bench and the swimming lane.
+   // A close-up on the water glides out over the bank, above the foreground.
+   const [sx,sz]=D.shoreSeats[pond.bench].facing;
+   pond.waterEye=[pond.eye[0]+2.86*sx,pond.eye[1]+.459,pond.eye[2]+2.86*sz]
  }
  function species(key){return typeof key==='string'?D.geese.entries[+key.slice(1)]:D.flock.entries[key]}
  const occupied=people.actors.filter(p=>p.sit&&!p.path.indoors);
@@ -185,6 +189,11 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    menu.hidden=true;tab.setAttribute('aria-expanded','false')
  }
  function locate(id){
+   if(id==='geese'){
+     if(!locate('sit-pond'))return false;
+     if(transition)transition.observe=true;else beginWatch();
+     return true
+   }
    const v=targets.find(s=>s.id===id);if(!v||!findStart(v))return false;
    transition=null;sit(v);return !!seat
  }
@@ -215,14 +224,14 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    $('ripple').title=choose('Tap the water, or press P to make ripples','也可以直接点水面，或按 P 泛起涟漪');
    $('ripple').hidden=!seat.watch||!!watch||!D.roth.tap;
    $('ripple').disabled=!!transition;
-   $('seatFocus').textContent=watch?choose('Put down','放下望远镜'):choose('Watch birds','观鸟');
+   $('seatFocus').textContent=watch?choose('Back to bench','回到长椅'):choose('Watch birds','观鸟');
    $('seatNext').textContent=choose('Next bird','下一只');
    $('sitCard').textContent=choose('Photo','拍照');
    $('seatFocus').disabled=$('sitCard').disabled=!!transition;
    $('species').hidden=!watch;
    if(watch){
-     const k=species(seat.watch[watch.i]).kind;
-     $('species').textContent=k==='goose'?choose('Canada goose','加拿大雁'):k==='hen'?choose('Mallard · female','绿头鸭 · 雌'):choose('Mallard · male','绿头鸭 · 雄')
+     const a=species(seat.watch[watch.i]),k=a.kind;
+     $('species').textContent=k==='goose'?(a.ashore?choose('Canada goose · shore','加拿大鹅 · 岸边'):choose('Canada goose · water','加拿大鹅 · 水面')):k==='hen'?choose('Mallard · female','绿头鸭 · 雌'):choose('Mallard · male','绿头鸭 · 雄')
    }
  }
  function languageUpdate(){
@@ -242,18 +251,29 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    if(!seat?.watch||transition||journal.active)return;
    if(watch){unfocus();return}
    view.setFromQuaternion(camera.quaternion,'YXZ');
-   watch={i:0,eye:[view.x,view.y,camera.fov],zoom:1,at:clock()};
+   watch={eye:[view.x,view.y,camera.fov],zoom:1,from:new T.Vector3(),to:new T.Vector3()};
+   trainLens(0,true);
+   if(seat.waterEye)address('geese')
+ }
+ function trainLens(i,first=false){
+   const t=clock(),a=species(seat.watch[i]);
+   watch.i=i;watch.at=t-(first?0:360);
+   watch.pan=t;watch.from.copy(pos);
+   watch.to.fromArray(seat.waterEye&&!a.ashore?seat.waterEye:seat.eye);
    updateControls()
  }
  function unfocus(now=false){
    if(!watch)return;
    const [p,y,f]=watch.eye;
    watch=null;
+   if(seat.waterEye)address(seat.id);
    if(now)setView(p,y,f);
-   else motion(pos.toArray(),p,y,f);
+   else motion(seat.eye,p,y,f);
    updateControls()
  }
  function bird(dt,now){
+   const u=reduced?1:cap((now-watch.pan)/673,0,1);
+   pos.lerpVectors(watch.from,watch.to,u*u*(3-2*u));
    const a=species(seat.watch[watch.i]),b=a.poseAt(now*.001);
    const [X,Y,Z]=b.aim||[b.x,b.y+(a.kind==='goose'?.366:.169)*a.size,b.z];
    const x=X-pos.x,z=Z-pos.z,y=Y-pos.y;
@@ -263,7 +283,7 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    const v=innerWidth<innerHeight?(b.aim?Math.max(1.2,innerHeight/innerWidth*(a.ashore?.796:.68)):1.68):extent;
    const f=cap(Math.atan2(v,d)*360/Math.PI*watch.zoom,2.7,b.aim?68:19);
    view.setFromQuaternion(camera.quaternion,'YXZ');
-   // First centre the bird, then pull focus. Keep the observer on the seat.
+   // Centre the bird before zooming. The walker's return anchor stays put.
    const scale=reduced?1:cap((now-watch.at)/465,0,1);
    setView(view.x+(Math.atan2(y,d)-view.x)*converge,
       view.y+delta(Math.atan2(-x,-z)-view.y)*converge,
@@ -271,8 +291,7 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  }
  function birdNext(){
    if(!watch)return;
-   watch.i=(watch.i+1)%seat.watch.length;watch.at=clock()-360;
-   updateControls()
+   trainLens((watch.i+1)%seat.watch.length)
  }
  function adjust(amount){
    if(watch)watch.zoom=cap(watch.zoom-amount*1.1,.55,2.25);
@@ -281,13 +300,15 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  function point(){
    if(!watch)return !!transition;
    watch=null;
-   // Grab the view in place as a normal perspective camera.
+   if(seat.waterEye)address(seat.id);
+   // Let the user pan immediately. The lens slides back independently.
    view.setFromQuaternion(camera.quaternion,'YXZ');
    setView(view.x,view.y,Math.max(32,camera.fov));
    updateControls();return false
  }
  function restore(){
    if(!seat||transition||journal.active)return;
+   if(watch&&seat.waterEye)address(seat.id);
    watch=null;motion(seat.eye,...seat.home);updateControls()
  }
  function pinSeat(){
@@ -334,10 +355,20 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    }
  }
  function update(now,dt,dx,dz){
-   if(transition)transition.run(now);
+   if(transition){
+     const move=transition;
+     move.run(now);
+     if(move.observe&&!transition)beginWatch()
+   }
    else if(journal.active){journal.tick(now);if(noteIndex!==journal.spread)bookLabels()}
    else if(watch)bird(dt,now);
-   else if(seat&&(dx||dz)){
+   else if(seat){
+     if(seat.waterEye){
+       const home=dir.fromArray(seat.eye);
+       if(reduced||pos.distanceToSquared(home)<1e-8)pos.copy(home);
+       else pos.lerp(home,1-Math.exp(-dt*8.5))
+     }
+     if(!dx&&!dz)return;
      view.setFromQuaternion(camera.quaternion,'YXZ');
      const rate=Math.min(1,camera.fov/48)*dt;
      setView(cap(view.x+dz*rate*.84,-1.455,1.455),view.y-dx*rate*1.42,camera.fov)

@@ -12,7 +12,7 @@ run(async({b,out,base,errors})=>{
  p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().slice(-85))});
  const wait=n=>p.waitForTimeout(n),tap=s=>mobile?p.locator(s).tap():p.locator(s).click();
  const image=async(name,ms=330)=>{await wait(ms);await p.screenshot({path:path.join(out,name+'.jpg'),quality:94,scale:'css'})};
- const url=base+'hd.html?v=grove1&walk=1&lang=zh'+(seed?'&wild='+seed:'')+'#deer';
+ const url=base+'hd.html?v=grove2&walk=1&lang=zh'+(seed?'&wild='+seed:'')+'#deer';
  await p.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
  await p.waitForFunction(()=>window.ready||document.querySelector('#splash>a'),null,{timeout:195000});
  await p.waitForFunction(()=>D.deer?.loaded||D.deer?.error,null,{timeout:30000});
@@ -70,7 +70,7 @@ run(async({b,out,base,errors})=>{
    if(i)await tap('#seatNext');
    await image('bird'+i,i===0?1250:890);
    const v=await p.evaluate(()=>[D.journey.shot().bird,camera.fov,document.getElementById('species').textContent]);
-   events.push(v);if(i>=2&&i<7&&v[0]!=='g'+(i-2))errors.push('Missing bird '+i)
+   events.push(v);if(v[0]!==['g3','g4','g0','g1','g2',0,1,2,4][i])errors.push('Missing bird '+i)
  }
  await tap('#seatFocus');await p.waitForFunction(()=>!D.journey.shot().sitting);
  assert.equal(await p.evaluate(()=>renderer.getContext().getError()),0);

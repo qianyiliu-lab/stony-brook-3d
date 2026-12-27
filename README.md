@@ -12,7 +12,7 @@ The first-person view appears once the first HD frame is ready. If the browser i
 
 ### A pause between classes
 
-[Watch the birds at Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove1#sit-pond) · [Sit on the library lawn](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove1#sit-lawn) · [Find the deer](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove1#deer)
+[Follow the Canada geese](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove2#geese) · [Sit at Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove2#sit-pond) · [Sit on the library lawn](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove2#sit-lawn) · [Find the deer](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=grove2#deer)
 
 **Take a seat** opens four seated panoramas in the quick tour. Choose **HD walk** to stay at that spot, stand up and explore. Sit on any of the four empty benches around Roth Pond or pick a patch of grass or a suitable stone ledge by the Staller Steps. Open the field notes to turn the pages, or use the camera to save a JPEG on your device.
 
@@ -82,7 +82,7 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 首次访问默认英文。点击顶部「中文」或「EN」即可切换，浏览器会记住你的选择。分享时可使用上方的中文直达链接。
 
-[在罗斯池塘观鸟](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove1#sit-pond) · [坐在图书馆旁的草坪上](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove1#sit-lawn) · [去看鹿](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove1#deer)
+[跟拍加拿大鹅](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove2#geese) · [在罗斯池塘边坐下](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove2#sit-pond) · [坐在图书馆旁的草坪上](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove2#sit-lawn) · [去看鹿](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=grove2#deer)
 
 [五个机位的新旧画面对照](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh) · [《两节课之间》中文竖版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4) · [英文横版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4) ｜ 30 秒，从湖岸到草坪，沿路看看加拿大鹅、读书的同学和低头吃草的鹿。
 

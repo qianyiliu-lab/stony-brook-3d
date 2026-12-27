@@ -17,14 +17,21 @@ const strings={
  book:['The grass drops away towards Staller. Settle in, open the notebook and turn a page. Use the on-screen buttons or press J for the notebook and R to stand.','草坪顺着坡度延伸到斯托勒艺术中心。坐下后点开手记，翻几页再走。键盘按 J 打开手记，按 R 起身。'],
  short:['Watch the short film','看一段校园短片'],wide:['Landscape · EN','英文横版'],tall:['Portrait · 中文','中文竖版'],
  score:['Music only · Original AI-assisted score','纯音乐短片 · AI 辅助原创配乐'],open:['Open MP4 ↗','打开视频 ↗'],
+ poster:['Download poster','下载海报'],code:['QR code','单独下载二维码'],
  sources:['Sources & credits ↗','资料与署名 ↗'],
  credit:['An independent 3D study of Stony Brook University’s West Campus. People and wildlife are simulated.','石溪大学西校区的个人三维重建作品。人物与动物的活动均为模拟。'],
  slider:['Compare earlier and current renders','比较新旧画面'],play:['Play short film','播放短片']
 };
+if(local){
+ strings.poster=['View poster','打开海报'];strings.code=['View QR code','打开二维码'];
+ for(const id of ['poster','code']){
+   const link=$(id);link.removeAttribute('download');link.target='_blank';link.rel='noopener'
+ }
+}
 const scenes=[
- {id:'shore5',share:'shore',target:'sit-pond',short:['Pond','湖岸'],title:['A pause at Roth Pond','湖边来了几只加拿大鹅'],
+ {id:'shore5',share:'shore',target:'geese',short:['Pond','湖岸'],title:['A pause at Roth Pond','湖边来了几只加拿大鹅'],
  copy:['Two geese pick their way along the water’s edge. Three more leave small wakes as they swim past. From the west bench, tap the water to send a ripple across the reflections.','西岸草丛里有两只，水里还有三只。坐到长椅上，能看见它们身后的水纹。试试点一下水面，看涟漪怎么穿过倒影。'],
- cta:['Sit by the pond ↗','坐到湖边 ↗']},
+ cta:['Follow the geese ↗','跟拍加拿大鹅 ↗']},
  {id:'head36',share:'reading',target:'reading-break',short:['Readers','共读'],title:['Room for two readers','凑近看同一本书'],
  copy:['The student in the red hoodie glances at the open book. Look at the frames of her glasses, the lettering on the fabric and the folds around her elbows.','穿红色卫衣的同学侧过头，看向身旁摊开的书。仔细看眼镜的反光、胸前的字母，还有手肘处挤出的褶皱。'],
  cta:['Visit the readers ↗','去草阶旁 ↗']},
@@ -42,7 +49,7 @@ let index=Math.max(0,scenes.findIndex(v=>v.share===location.hash.slice(1))),tick
 const t=pair=>pair[+zh];
 function target(id){
  const lang=zh?'zh':'en';
- return root+(id==='home'?'?lang='+lang+'&v=grove1':'hd.html?walk=1&lang='+lang+'&v=grove1#'+id)
+ return root+(id==='home'?'?lang='+lang+'&v=grove2':'hd.html?walk=1&lang='+lang+'&v=grove2#'+id)
 }
 function anchor(key){
  if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'#'+key)
@@ -108,6 +115,8 @@ function language(){
  $('language').textContent=zh?'EN':'中文';
  document.querySelectorAll('[data-i]').forEach(node=>node.textContent=t(strings[node.dataset.i]));
  document.querySelectorAll('[data-go]').forEach(a=>a.href=target(a.dataset.go));
+ const tag=zh?'ZH':'EN';
+ $('poster').href='share/Between-Classes-'+tag+'.png';$('code').href='share/QR-'+tag+'.png';
  $('sources').href=root+(zh?'credits-zh.html':'credits.html');
  $('blade').setAttribute('aria-label',t(strings.slider));$('play').setAttribute('aria-label',t(strings.play));
  $('player').setAttribute('aria-label',t(strings.title));caption();slide()
