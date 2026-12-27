@@ -55,8 +55,11 @@
       if(first===entries.length)controller.close()
    }});
    const bytes=source.pipeThrough(new DecompressionStream('gzip')).getReader();
+   const revised=new Set(['rest','people-detail','deer','clouds','hd-light','daylight','light-cache','hd-ui','seats']);
    async function script(url){
-     const el=document.createElement('script');el.src=url.startsWith("tour/")?url+(url==='tour/rest.js'?'?v=grove2':'?v=grove1'):url;
+     const el=document.createElement('script');
+     const version=revised.has(url.slice(5,-3))?'grove3':'grove1';
+     el.src=url.startsWith('tour/')?url+'?v='+version:url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
    }
@@ -126,7 +129,7 @@
       const url=URL.createObjectURL(new Blob(slices,{type:'text/javascript'}));
       try{await script(url)}finally{URL.revokeObjectURL(url)}
       if(i===59){
-        await Promise.all(['light-cache','hd-light','glazing','landscape','people-detail','shore-seating','seats','rest','tailor','notebook','geese','deer'].map(n=>script('tour/'+n+'.js')));
+        await Promise.all(['light-cache','clouds','hd-light','glazing','landscape','people-detail','shore-seating','seats','rest','tailor','notebook','geese','deer'].map(n=>script('tour/'+n+'.js')));
         building=init().then(()=>null,e=>e)
       }
    }

@@ -4,10 +4,11 @@ const params=new URLSearchParams(location.search),local=location.protocol==='fil
 let zh=params.get('lang')?params.get('lang')==='zh':local||navigator.language.startsWith('zh');
 let portrait=matchMedia('(max-width: 660px)').matches;
 const root=local?'https://qianyiliu-lab.github.io/stony-brook-3d/':'../';
-const urls=local?['SBU-Between-Classes-EN.mp4','SBU-Between-Classes-vertical-ZH.mp4']:['../tour/clips/between-classes-en.mp4','../tour/clips/between-classes-zh.mp4'];
+const urls=local?['SBU-Between-Classes-EN.mp4','SBU-Between-Classes-vertical-ZH.mp4']:['../tour/clips/between-classes-en.mp4?v=grove3','../tour/clips/between-classes-zh.mp4?v=grove3'];
 const strings={
  title:['Between Classes','两节课之间'],
  lead:['What would you notice if you stayed by the pond a little longer?','下节课还早，去湖边坐一会儿吧。'],
+ sun:['Daylight','日光'],gold:['Golden hour','夕照'],dusk:['Blue hour','蓝调'],
  film:['Film','短片'],walk:['Campus walk ↗','逛校园 ↗'],
  early:['Earlier','之前'],late:['Now','现在'],
  hint:['Drag the line or use the arrow keys to compare the same camera angle.','左右拖动或按方向键，对比同一机位的两次渲染。'],
@@ -33,7 +34,7 @@ const scenes=[
  copy:['Two geese pick their way along the water’s edge. Three more leave small wakes as they swim past. From the west bench, tap the water to send a ripple across the reflections.','西岸草丛里有两只，水里还有三只。坐到长椅上，能看见它们身后的水纹。试试点一下水面，看涟漪怎么穿过倒影。'],
  cta:['Follow the geese ↗','跟拍加拿大鹅 ↗']},
  {id:'head36',share:'reading',target:'reading-break',short:['Readers','共读'],title:['Room for two readers','凑近看同一本书'],
- copy:['The student in the red hoodie glances at the open book. Look at the frames of her glasses, the lettering on the fabric and the folds around her elbows.','穿红色卫衣的同学侧过头，看向身旁摊开的书。仔细看眼镜的反光、胸前的字母，还有手肘处挤出的褶皱。'],
+ copy:['As she leans in to read, her gaze follows the same line as her friend’s. Look closely at the frames of her glasses and the folds in the red hoodie.','穿红色卫衣的同学侧过头，和身边的同学读到同一行。凑近些，还能看到镜片上的光和手肘处挤出的褶皱。'],
  cta:['Visit the readers ↗','去草阶旁 ↗']},
  {id:'lawn13',share:'blanket',target:'sit-picnic',short:['Picnic','野餐'],title:['An afternoon on the lawn','午后的野餐毯'],
  copy:['The plaid blanket dips under the weight of a knee. A hand rests on a raised leg, while the edge of the cloth follows the slope.','一只手搭在膝上，鞋底压着毯子。格纹跟着草地的坡度起伏，坐下的地方有细微的凹陷。'],
@@ -43,16 +44,23 @@ const scenes=[
  cta:['Try another bench ↗','去另一张长椅 ↗']},
  {id:'walk5',share:'path',target:'sit-pond',short:['Path','小径'],title:['On the way back','从小径回望湖面'],
  copy:['A few steps back, the grass, scattered leaves and shoreline come into the same frame. Press R by a free bench to sit, then press it again to carry on.','退回小径，草叶、落叶和水边的鹅就都入了画。在空长椅旁按 R 坐下，再按一次就能继续散步。'],
- cta:['Return to the water ↗','回到湖边 ↗']}
+ cta:['Return to the water ↗','回到湖边 ↗']},
+ {id:'above',share:'sky',target:'clouds',short:['Sky','天空'],title:['A little sky between classes','坐下来，看看云'],
+ copy:['Pick a time of day, then head to the library lawn. Tap Time-lapse or press T to watch the light fade behind the trees. Press V to look back at the grass.','选一个时段，再去图书馆旁的草坪坐下。点「暮色延时」或按 T，看积云飘过屋顶，太阳落到树梢后面。按 V 就能看回草坪。'],
+ cta:['Watch the clouds ↗','去草坪看云 ↗']}
 ];
-let index=Math.max(0,scenes.findIndex(v=>v.share===location.hash.slice(1))),ticket=0;
+const initial=location.hash.slice(1).split('-');
+let index=Math.max(0,scenes.findIndex(v=>v.share===initial[0])),ticket=0;
+let sun=['day','dusk'].includes(initial[1])?initial[1]:'warm';
+const shareKey=s=>s.share==='sky'&&sun!=='warm'?'sky-'+sun:s.share;
 const t=pair=>pair[+zh];
 function target(id){
  const lang=zh?'zh':'en';
- return root+(id==='home'?'?lang='+lang+'&v=grove2':'hd.html?walk=1&lang='+lang+'&v=grove2#'+id)
+ const mode=id==='clouds'&&sun!=='warm'?'&light='+sun:'';
+ return root+(id==='home'?'?lang='+lang+'&v=grove3':'hd.html?walk=1&lang='+lang+'&v=grove3'+mode+'#'+id)
 }
 function anchor(key){
- if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'#'+key)
+ if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=grove3#'+key)
 }
 function slide(){
  const value=+$('blade').value;
@@ -63,7 +71,17 @@ function slide(){
 }
 function caption(){
  const s=scenes[index];
- $('count').textContent='0'+(index+1)+' / 05';
+ const tag=zh?'ZH':'EN',sky=s.share==='sky';
+ $('poster').href='share/'+(sky?'Sky-':'Between-Classes-')+tag+'.png';
+ $('code').href='share/'+(sky?'QR-Sky-':'QR-')+tag+'.png';
+ $('poster').textContent=sky?t(local?['View sky poster','打开日落海报']:['Sky poster','下载日落海报']):t(strings.poster);
+ $('code').textContent=sky?t(local?['View sky QR','打开看云二维码']:['Sky QR code','看云二维码']):t(strings.code);
+ $('count').textContent='0'+(index+1)+' / '+String(scenes.length).padStart(2,'0');
+ $('skyLight').hidden=s.share!=='sky';
+ $('skyLight').setAttribute('aria-label',t(['Time of day','光照时段']));
+ for(const b of $('skyLight').children)b.setAttribute('aria-pressed',String(b.dataset.sun===sun));
+ document.querySelector('.intro p').textContent=s.share==='sky'?
+   t(['How does the sky change over West Campus?','从白天到傍晚，看看西校区上空的云。']):t(strings.lead);
  $('scene').textContent=t(s.title);$('detail').textContent=t(s.copy);
  $('now').alt=t(s.title);$('then').alt=t(strings.early)+' · '+t(s.short);
  $('enter').textContent=t(s.cta);$('enter').href=target(s.target);
@@ -71,19 +89,21 @@ function caption(){
    b.textContent=t(scenes[i].short);b.setAttribute('aria-pressed',String(i===index))
  })
 }
-async function select(i,share=true){
+async function select(i,share=true,light=sun){
  const current=++ticket,s=scenes[i];
- const images=['a','b'].map(k=>{const img=new Image();img.src='plates/'+s.id+k+'.webp';return img});
+ const stem=s.id+(s.share==='sky'&&light!=='warm'?'-'+light:'');
+ const images=['a','b'].map(k=>{const img=new Image();img.fetchPriority='high';img.src='plates/'+stem+k+'.webp'+(k==='b'?'?v=grove3':'');return img});
  $('plate').setAttribute('aria-busy','true');
  try{await Promise.all(images.map(img=>img.decode()))}
  catch{if(current===ticket)$('tip').textContent=t(['Couldn’t load the view. Select it again to retry.','画面加载失败，请再点一次。']);return}
  finally{if(current===ticket)$('plate').removeAttribute('aria-busy')}
  if(current!==ticket)return;
- $('then').src=images[0].src;$('now').src=images[1].src;index=i;
+ $('then').src=images[0].src;$('now').src=images[1].src;index=i;sun=light;
  $('tip').textContent=t(strings.hint);
- if(share)anchor(s.share);
+ if(share)anchor(shareKey(s));
  caption()
 }
+for(const b of $('skyLight').children)b.onclick=()=>select(index,true,b.dataset.sun);
 scenes.forEach((s,i)=>{
  const button=document.createElement('button');
  button.type='button';button.onclick=()=>select(i);$('tabs').append(button)
@@ -101,7 +121,7 @@ function format(tall){
  player.hidden=true;$('play').hidden=false;
  $('film').classList.toggle('tall',portrait);
  $('wide').setAttribute('aria-pressed',String(!portrait));$('tall').setAttribute('aria-pressed',String(portrait));
- $('still').src='plates/'+(portrait?'vertical':'movie')+'.webp';
+ $('still').src='plates/'+(portrait?'vertical':'movie')+'.webp?v=grove3';
  $('movie').href=urls[+portrait]
 }
 $('wide').onclick=()=>format(false);$('tall').onclick=()=>format(true);
@@ -115,11 +135,9 @@ function language(){
  $('language').textContent=zh?'EN':'中文';
  document.querySelectorAll('[data-i]').forEach(node=>node.textContent=t(strings[node.dataset.i]));
  document.querySelectorAll('[data-go]').forEach(a=>a.href=target(a.dataset.go));
- const tag=zh?'ZH':'EN';
- $('poster').href='share/Between-Classes-'+tag+'.png';$('code').href='share/QR-'+tag+'.png';
  $('sources').href=root+(zh?'credits-zh.html':'credits.html');
  $('blade').setAttribute('aria-label',t(strings.slider));$('play').setAttribute('aria-label',t(strings.play));
  $('player').setAttribute('aria-label',t(strings.title));caption();slide()
 }
-$('language').onclick=()=>{zh=!zh;language();anchor(location.hash==='#film'?'film':scenes[index].share)};
-format(portrait);language();if(index)select(index,false);
+$('language').onclick=()=>{zh=!zh;language();anchor(location.hash==='#film'?'film':shareKey(scenes[index]))};
+format(portrait);language();select(index,false);

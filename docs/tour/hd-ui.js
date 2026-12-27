@@ -45,7 +45,7 @@ function startUI(){
    <button id="sitHere" aria-keyshortcuts="R" hidden></button>
    <section id="seatTools" hidden><strong id="restTitle"></strong>
     <span id="species" aria-live="polite" hidden></span>
-    <div><button id="seatFocus" aria-keyshortcuts="B"></button><button id="seatNext" hidden></button><button id="ripple" aria-keyshortcuts="P" hidden></button><button id="readNotes" aria-keyshortcuts="J"></button><button id="sitCard"></button></div>
+    <div><button id="seatFocus" aria-keyshortcuts="B"></button><button id="seatNext" hidden></button><button id="ripple" aria-keyshortcuts="P" hidden></button><button id="lookUp" aria-keyshortcuts="V" hidden></button><button id="duskRun" aria-keyshortcuts="T" hidden></button><button id="readNotes" aria-keyshortcuts="J"></button><button id="sitCard"></button></div>
    </section>
    <div id="place" aria-live="polite"></div>
    <div id="pages" role="group" hidden>
@@ -277,10 +277,61 @@ function startUI(){
      setPlace()
    }
  }
- function changeTime(){
-   play=(play+1)%3;light([.83,1.72,.12][play]);$('light').textContent=t(['夕照','蓝调','日光'][play]);
+ // A short time lapse is opt-in and local to an upward view. Only the
+ // light and the cloud clock accelerate. Feet, birds and water keep their
+ // normal cadence. Leaving the shot keeps the light the visitor reached.
+ const duskRun=$('duskRun');
+ let lapse=null;
+ function skyCaption(){
+   const rewind=lightState>=1.44;
+   duskRun.textContent=lapse?(lapse.paused?choose('Resume','继续延时'):choose('Pause','暂停延时')):
+       rewind?choose('Replay dusk','重看暮色'):choose('Time-lapse','暮色延时');
+   duskRun.title=choose('T · Watch the light change to blue hour','T · 看云层和校园渐渐染上暮色');
+   duskRun.classList.toggle('running',!!lapse&&!lapse.paused)
+ }
+ function timeLabel(mode){
+   play=mode;
+   $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('light').dataset.mode=['evening','blue','day'][play]
  }
+ function setTime(mode){
+   lapse=null;light([.83,1.72,.12][mode]);timeLabel(mode);skyCaption();
+   // Shared links keep the last selected sky setting, never an
+   // intermediate frame of a time-lapse or the visitor's local photo.
+   if(resting.sky||location.search.includes('light=')){
+     const url=new URL(location.href);
+     if(mode===0)url.searchParams.delete('light');
+     else url.searchParams.set('light',mode===1?'dusk':'day');
+     try{history.replaceState(history.state,'',url)}catch{}
+   }
+ }
+ function changeTime(){setTime((play+1)%3)}
+ function timeLapse(){
+   if(!resting.sky||resting.busy||resting.reading)return;
+   if(lapse)lapse.paused=!lapse.paused;
+   else{
+     if(lightState>=1.44)setTime(2);
+     lapse={start:lightState,duration:14+10*clamp((.83-lightState)/.71,0,1),elapsed:0,paused:false}
+   }
+   skyCaption()
+ }
+ function skyStep(dt){
+   if(!lapse)return;
+   if(!resting.sky||resting.reading||resting.busy){
+     lapse=null;skyCaption();return
+   }
+   if(lapse.paused||document.hidden||!dt)return;
+   lapse.elapsed+=dt;
+   const f=Math.min(1,lapse.elapsed/lapse.duration);
+   const u=f*f*(3-2*f);
+   campusClouds.advance(dt*(8.8+5.2*Math.sin(f*Math.PI)));
+   if(f>=1){setTime(1);return}
+   const p=lapse.start+(1.72-lapse.start)*u;
+   light(p);
+   const label=p<.49?2:p>1.32?1:0;
+   if(label!==play)timeLabel(label)
+ }
+ duskRun.onclick=timeLapse;
  $('light').onclick=changeTime;$('walk').onclick=()=>walking();
  $('next').onclick=()=>toView(idx+1);$('prev').onclick=()=>toView(idx-1);
  $('tour').onclick=()=>{
@@ -307,6 +358,8 @@ function startUI(){
        if(k===' ')$('tour').click();
        if(k==='r')resting.toggle(anchor);
        if(k==='j')resting.read();
+       if(k==='v')resting.skyView();
+       if(k==='t')timeLapse();
        if(k==='g')findPair();
        if(k==='c')snap();
        if(k==='b'&&wild)observe();
@@ -499,7 +552,7 @@ function startUI(){
        pos.x=clamp(pos.x,-1240,1300);pos.z=clamp(pos.z,-1135,1300);
        pos.y=clamp(pos.y,g(pos.x,pos.z)+.342,950)
     }
-    frameDeer(dt);
+    frameDeer(dt);skyStep(dt);
     if(!tour||track){
        let d=dir(),near=track||walk||(!free&&items[idx].indoor),pitch=near?13:48;
        const reach=near?(track?2:10):Math.min(181,Math.max(29,pos.y));
@@ -593,7 +646,7 @@ function startUI(){
  const paintStatic=campusLanguage.staticLabels($('hud'),'aside h1,aside small,nav,nav button,#helpbox *,#picker,#picker button.close,.kinds button,.bottom button,#map,footer a,#restore');
  function changeLocale(){
    paintStatic();
-   $('album').textContent=choose('Compare five views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗');
+   $('album').textContent=choose('Compare views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗');
    $('album').href='between-classes/?lang='+choose('en','zh');
    $('findDeer').hidden=!D.deer?.rows.length;
    $('findDeer').textContent=choose('Watch the deer   ↗','去看鹿   ↗');
@@ -608,12 +661,14 @@ function startUI(){
    $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');
    document.querySelector('footer a:last-child').href=choose('credits.html','credits-zh.html');
-   checkTrail.language();resting.languageUpdate();mapZone='';setPlace()
+   checkTrail.language();resting.languageUpdate();skyCaption();mapZone='';setPlace()
  }
+ const lightMode=new URLSearchParams(location.search).get('light');
+ if(lightMode==='dusk'||lightMode==='day')setTime(lightMode==='dusk'?1:2);
  pickGroup('out');direct();campusLanguage.button($('locale'),changeLocale);changeLocale();
  D.journey={door:atDoor,items,zones,route,step,go:toView,walk:walking,shot:()=>({
    idx,walk,track,tour,anchor,free,deer:wild?.k??null,deerLens:lens?.i??null,looking:dir().toArray(),seat:resting.active?.id||null,
-   nearby:resting.here?.id||null,sitting:resting.busy,bird:resting.watching,marker:resting.marker,page:resting.reading?resting.spread:null
+   nearby:resting.here?.id||null,sitting:resting.busy,sky:resting.sky,bird:resting.watching,marker:resting.marker,page:resting.reading?resting.spread:null
  })};
  const params=new URLSearchParams(location.search);
  if(params.has('walk')&&!walk)walking();

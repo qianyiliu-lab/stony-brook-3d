@@ -84,6 +84,7 @@ function draw(t,plate=null,jitter=0){
    decal.visible=f>0;decal.material.opacity=opacity*f*f*(3-2*f)
  }
  D.meadow?.(camera,t,land.visible);
+ campusClouds.tick(skyU,t);
  sky.position.copy(camera.position);lm.update(t,night);people?.update(t,night);air?.update(t,night);branches?.update(t);
  geese?.(camera,t,night);herd?.(camera,t,night);
  updateOptics?.(t);D.pond.material.map.offset.y=t*.017;

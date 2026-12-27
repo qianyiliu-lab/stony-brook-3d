@@ -38,7 +38,7 @@ const campusSeats=(()=>{
  }
  function cards(tr){
    return '<div class="seat-grid">'+featured.map((v,i)=>
-     '<button type="button" data-seat="'+v.id+'"><img alt="" width="320" height="160" src="tour/seats/'+v.id+'.webp?v=grove1"><span><b>0'+(i+1)+'</b>'+tr(v.en,v.name)+'</span></button>'
+     '<button type="button" data-seat="'+v.id+'"><img alt="" width="320" height="160" src="tour/seats/'+v.id+'.webp?v=grove3"><span><b>0'+(i+1)+'</b>'+tr(v.en,v.name)+'</span></button>'
    ).join('')+'</div>'
  }
  const icon='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h18v6H3zM2 15h20v2H2zM6 11.5V15m12-3.5V15M5 17v3m14-3v3M3 8.5h18"/></svg>';

@@ -23,7 +23,7 @@ function browseSeats(){
   $('watchWild').onclick=()=>{modal.close();chooseWalk('deer')};
   sheet.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>go(b.dataset.seat))
 }
-const hd=id=>'hd.html?v=grove2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hd=id=>'hd.html?v=grove3&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?145:innerWidth<740?150:innerWidth<820?155:160;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
@@ -231,7 +231,7 @@ async function loadDetail(){
  const token=fetching=new AbortController(),id=current.id;
  let url;
  try{
-   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=grove1',{signal:token.signal});
+   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=grove3',{signal:token.signal});
    if(!response.ok)throw Error(response.status);
    url=URL.createObjectURL(await response.blob());
    const t=await new T.TextureLoader().loadAsync(url);
@@ -275,7 +275,7 @@ async function openPlace(id){
    }
    releaseAtlas()
   }else{
-   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=grove1';
+   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=grove3';
    const newtex=await loader.loadAsync(url).catch(async e=>{
       if(ticket!==serial)throw e;
       await new Promise(ok=>setTimeout(ok,280));return loader.loadAsync(url)
@@ -323,7 +323,7 @@ function places(){
  sheet.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{modal.close();goSpot(+b.dataset.spot)})
 }
 function info(){
- dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures, music and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p><p><a href="between-classes/?lang='+(zh?'zh':'en')+'" target="_blank" rel="noopener">'+tr('Compare five views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗')+'</a></p>')
+ dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures, music and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照、配乐和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p><p><a href="between-classes/?lang='+(zh?'zh':'en')+'&amp;v=grove3" target="_blank" rel="noopener">'+tr('Compare six views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗')+'</a></p>')
 }
 function localDate(){const d=new Date();return new Date(+d-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
 function checkIn(){

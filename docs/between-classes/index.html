@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ed">
 <title>Between Classes · Courts of Light</title>
-<meta name="description" content="A quiet walk through a 3D reconstruction of Stony Brook University’s West Campus. Compare the park benches, students and wildlife in the same five views.">
-<meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/plates/deer.webp">
+<meta name="description" content="A quiet walk through a 3D reconstruction of Stony Brook University’s West Campus. Compare what changed in six views, from the pond to the clouds over campus.">
+<meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/plates/deer.webp?v=grove3">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="study.css">
-<script defer src="study.js?v=grove2"></script>
+<link rel="stylesheet" href="study.css?v=grove3">
+<script defer src="study.js?v=grove3"></script>
 </head>
 <body>
 <header>
@@ -25,21 +25,26 @@
  <section aria-labelledby="scene" id="compare">
   <div class="tools"><div id="tabs"></div><div id="count" aria-hidden="true"></div></div>
   <div id="plate" style="--part:36%">
-   <img id="now" src="plates/shore5b.webp" width="1344" height="798" fetchpriority="high" alt="Canada geese on the bank of Roth Pond">
-   <img id="then" src="plates/shore5a.webp" width="1344" height="798" fetchpriority="high" alt="">
+   <img id="now" width="1344" height="798" fetchpriority="high" alt="Canada geese on the bank of Roth Pond">
+   <img id="then" width="1344" height="798" fetchpriority="high" alt="">
    <span id="labelA" data-i="early">Earlier</span><span id="labelB" data-i="late">Now</span>
    <div id="divider" aria-hidden="true"><svg viewBox="0 0 42 42"><path d="M16 16l-5 5 5 5M26 16l5 5-5 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></div>
    <input id="blade" type="range" min="0" max="100" step="0.1" value="36" aria-label="Compare the two renders" aria-describedby="tip">
   </div>
+  <div id="skyLight" hidden role="group">
+   <button data-sun="day"><i></i><span data-i="sun">Daylight</span></button>
+   <button data-sun="warm"><i></i><span data-i="gold">Golden hour</span></button>
+   <button data-sun="dusk"><i></i><span data-i="dusk">Blue hour</span></button>
+  </div>
   <div id="tip" data-i="hint">Drag the line or use the arrow keys to compare the same camera angle.</div>
   <div class="description">
    <div aria-live="polite"><h2 id="scene">Roth Pond</h2><p id="detail"></p></div>
-   <a class="go" id="enter" href="../hd.html?walk=1&amp;v=grove2#geese">Follow the geese ↗</a>
+   <a class="go" id="enter" href="../hd.html?walk=1&amp;v=grove3#geese">Follow the geese ↗</a>
   </div>
  </section>
  <section class="pair">
-  <article><a data-go="deer" href="../hd.html?walk=1&amp;v=grove2#deer"><img src="plates/deer.webp" alt="" width="1104" height="621" loading="lazy"><h2 data-i="find">Find the deer ↗</h2></a><p data-i="wild"></p></article>
-  <article><a data-go="sit-lawn" href="../hd.html?walk=1&amp;v=grove2#sit-lawn"><img src="plates/book.webp" alt="" width="816" height="459" loading="lazy"><h2 data-i="grass">On the library lawn ↗</h2></a><p data-i="book"></p></article>
+  <article><a data-go="deer" href="../hd.html?walk=1&amp;v=grove3#deer"><img src="plates/deer.webp?v=grove3" alt="" width="1104" height="621" loading="lazy"><h2 data-i="find">Find the deer ↗</h2></a><p data-i="wild"></p></article>
+  <article><a data-go="sit-lawn" href="../hd.html?walk=1&amp;v=grove3#sit-lawn"><img src="plates/book.webp?v=grove3" alt="" width="816" height="459" loading="lazy"><h2 data-i="grass">On the library lawn ↗</h2></a><p data-i="book"></p></article>
  </section>
  <section id="film" aria-labelledby="show">
   <div class="cap"><span class="dash"></span> 00:30 <b>/</b> 24 FPS <b>/</b> STEREO</div>
@@ -47,10 +52,10 @@
    <div class="formats"><button id="wide" type="button" aria-pressed="true" data-i="wide">Landscape · EN</button><button id="tall" type="button" aria-pressed="false" data-i="tall">Portrait · 中文</button></div>
   </div>
   <div class="theater">
-   <button type="button" id="play" aria-label="Play film"><img id="still" src="plates/movie.webp" width="1250" height="703" alt="" loading="lazy"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M28 21L51 36 28 51Z" fill="currentColor"/></svg></button>
+   <button type="button" id="play" aria-label="Play film"><img id="still" src="plates/movie.webp?v=grove3" width="1250" height="703" alt="" loading="lazy"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M28 21L51 36 28 51Z" fill="currentColor"/></svg></button>
    <video id="player" controls playsinline preload="none" hidden></video>
   </div>
-  <div class="line"><span data-i="score">Original AI-assisted score · Music only</span><a id="movie" href="../tour/clips/between-classes-en.mp4" data-i="open">Open MP4 ↗</a></div>
+  <div class="line"><span data-i="score">Original AI-assisted score · Music only</span><a id="movie" href="../tour/clips/between-classes-en.mp4?v=grove3" data-i="open">Open MP4 ↗</a></div>
  </section>
 </main>
 <footer><div><span>COURTS OF LIGHT</span> &nbsp; / &nbsp; Qianyi Liu</div><p data-i="credit"></p>

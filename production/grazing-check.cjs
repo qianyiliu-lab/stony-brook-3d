@@ -5,7 +5,7 @@ run(async({b,base,out,errors})=>{
  const p=await b.newPage();
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,250))});
  p.on('console',m=>{if(m.type()==='error'){console.error(m.text().slice(0,170));errors.push(m.text().slice(0,170))}});
- await p.goto(base+'hd.html?v=grove1&render&baked');
+ await p.goto(base+'hd.html?v=grove3&render&baked');
  await p.waitForFunction(()=>window.ready||document.querySelector('#splash>a'),null,{timeout:140000});
  const result=await p.evaluate(n=>{
    if(!D.deer?.loaded)throw Error(D.deer?.error||'Empty deer group');

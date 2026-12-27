@@ -21,7 +21,7 @@ run(async({b,out,base,errors})=>{
    }
    const cards=campusSeats.list.map(v=>campusSeats.locationOf(D,v));
    const images=await Promise.all(cards.slice(0,4).map(async v=>{
-     const img=new Image();img.src='tour/seats/'+v.id+'.webp?v=grove1';await img.decode();return img
+     const img=new Image();img.src='tour/seats/'+v.id+'.webp?v=grove3';await img.decode();return img
    }));
    const notes=campusNotebook({T,scene,camera,people,choose:(a,b)=>vertical?b:a,reduced:false,images});
    const portrait=(a,b)=>vertical?b:a;
@@ -102,9 +102,14 @@ run(async({b,out,base,errors})=>{
        }
        case 9:{
          time=5.22+t;
-         const look=[94,16,-48];
-         const cameraPosition=blend([146,48,41],[172,73,96],e);
-         place(cameraPosition,look,portrait(39.9,59.2),218);break
+         // End above the same lawn, with a locked shadow footprint and accelerated cloud drift.
+         if(reset)campusClouds.tick=(uniforms,s)=>{uniforms.skyTime.value=6.3+(s-5.22)*51};
+         light(.746+.974*(u*u*(3-2*u)));
+         const eye=blend([140,24,5],[156,39,29],e);
+         const a=portrait(-38-6*e,-45-3*e)*Math.PI/180,rise=portrait(-14+13*e,-15+14*e)*Math.PI/180;
+         const look=[eye[0]+127*sin(a),eye[1]+127*Math.tan(rise),eye[2]-127*cos(a)];
+         pose(eye,look,portrait(61,81));camera.near=.15;camera.updateProjectionMatrix();
+         shadows(102,-34,235);break
        }
      }
      if(reset)draw(time);
@@ -129,11 +134,14 @@ run(async({b,out,base,errors})=>{
  await p.close();
  if(errors.length)throw Error(errors.join(','));
  await require('./film-cards.cjs')(b,out,vertical);
- if(env.SCORE&&!env.PROOF&&!env.PART)encode(out)
+ if(env.SCORE&&!env.PROOF&&!env.PART){
+   encode(out);
+   if(env.MASTER)encode(out,true)
+ }
 }).catch(e=>{console.error(e);process.exitCode=1})
 
 // Supply the 60-second cinema mix to combine the images with the second half of the score.
-function encode(out){
+function encode(out,master=false){
  const {spawnSync}=require('node:child_process');
  const files=stem=>path.join(out,stem+(vertical?'CN':'EN')+'.png');
  const picture=(stem,duration)=>['-framerate','24','-loop','1','-t',duration,'-i',files(stem)];
@@ -143,12 +151,14 @@ function encode(out){
 [p][a]overlay=eof_action=pass:format=yuv444[main];\
 [main][z]overlay=eof_action=pass:format=yuv444,format=yuv420p,setsar=1,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709[v];\
 [3:a]atrim=duration=30,asetpts=PTS-STARTPTS,afade=t=in:d=0.39,afade=t=out:st=29.75:d=0.235[aud]';
- const dest=path.join(out,vertical?'between-classes-zh.mp4':'between-classes-en.mp4');
+ const dest=path.join(out,master
+   ?(vertical?'SBU-Between-Classes-vertical-ZH.mp4':'SBU-Between-Classes-EN.mp4')
+   :(vertical?'between-classes-zh.mp4':'between-classes-en.mp4'));
  const proc=spawnSync(env.FFMPEG||'ffmpeg',[
    '-hide_banner','-v','error','-n','-framerate','24','-i',path.join(out,'%04d.jpg'),
    ...picture('first-','2.5'),...picture('last-','3.75'),'-ss','30','-i',path.resolve(env.SCORE),
    '-filter_complex_threads','4','-filter_complex',graph,'-map','[v]','-map','[aud]','-t','30',
-   '-threads','8','-c:v','libx264','-preset','slow','-crf','19','-maxrate','9400k','-bufsize','13300k',
+   '-threads','8','-c:v','libx264','-preset','slow','-crf',...(master?['14']:['19','-maxrate','9400k','-bufsize','13300k']),
    '-profile:v','high','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',
    '-c:a','aac','-b:a','256k','-ar','48000','-metadata','title=Between Classes | Courts of Light',
    '-metadata','artist=Qianyi Liu','-metadata','comment=Independent interactive campus study. Original AI-assisted score.',

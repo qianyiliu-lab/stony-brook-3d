@@ -26,7 +26,7 @@
 #seatTools strong{font-weight:500;font-size:23px;line-height:1.2;letter-spacing:.02em;text-shadow:0 2px 8px #000e}
 #seatTools div{display:flex;gap:7px}
 #species{color:#ffdfb2;font-size:14px;text-shadow:0 2px 6px #000}
-#hud.is-seated :is(.pad,#place),#hud.watching #mini,
+#hud.is-seated :is(.pad,#place),#hud.watching #mini,#hud.looking-up #mini,
 #hud:has(.pane:not([hidden])) :is(#sitHere,#seatTools,#seatPin),
 #hud:has(#breaks:not([hidden])) :is(#place,.pad){display:none}
 #hud.watching:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse closest-side,#08162600 70%,#06161b44 130%,#05121bbd 176%)}
@@ -120,3 +120,7 @@
 @media(max-width:358px){
  html:lang(en) #place.wild-pair span{display:none}
 }
+#seatTools #duskRun{border-color:#ffdda687}
+#seatTools #duskRun.running{background:#ffdda6;color:#182534;border-color:#ffe7c1}
+@media(max-width:400px){#hud.looking-up #seatTools button{padding-inline:9px}}
+@media(max-width:360px){#hud.looking-up #seatTools button{padding-inline:7px}}

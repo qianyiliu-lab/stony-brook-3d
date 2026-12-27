@@ -23,11 +23,38 @@ run(async({b,out,base,errors})=>{
    if(mobile)await range.tap({position:{x:64,y:49}});
    else {await range.focus();await range.press('ArrowRight');assert.equal(await range.inputValue(),'38')}
    const ratio=Number(await range.inputValue());if(mobile&&ratio>=32)throw Error('Touch slider '+ratio);
-   for(let i of [1,2,3,4,0]){
+   assert.equal(await p.locator('#tabs button').count(),6);
+   for(let i of [1,2,3,4,5,0]){
      await activate(p.locator('#tabs button').nth(i));
      await p.waitForFunction(i=>document.querySelectorAll('#tabs button')[i].getAttribute('aria-pressed')==='true'&&document.querySelector('#now').naturalWidth>0,i);
      assert.match(await p.locator('#enter').getAttribute('href'),/hd.html\?walk=1/);
-     if(i===1)await shot('read')
+     if(i===1)await shot('read');
+     if(i===5){
+       assert.match(await p.locator('#enter').getAttribute('href'),/#clouds$/);
+       assert.equal(await p.locator('#count').textContent(),'06 / 06');
+       for(const [key,file] of [['poster','Sky-'],['code','QR-Sky-']]){
+         const tag=lang==='zh'?'ZH':'EN',filename=file+tag+'.png';
+         const loc=p.locator('#'+key);
+         assert.equal(await loc.getAttribute('href'),'share/'+filename);
+         if(!local&&(w===1152||w===390)){
+           const filePromise=p.waitForEvent('download');await activate(loc);
+           const downloaded=await filePromise;
+           assert.equal(downloaded.suggestedFilename(),filename);
+           assert(fs.readFileSync(await downloaded.path()).equals(fs.readFileSync('docs/between-classes/share/'+filename)))
+         }
+       }
+       await p.locator('#tabs').scrollIntoViewIfNeeded();
+       await shot('sky');
+       for(const light of ['day','dusk','warm']){
+         await activate(p.locator('[data-sun='+light+']'));
+         await p.waitForFunction(l=>document.querySelector('#skyLight button[aria-pressed=true]').dataset.sun===l,light);
+         const suffix=light==='warm'?'':'-'+light;
+         assert((await p.locator('#now').getAttribute('src')).includes('above'+suffix+'b.webp'));
+         const target=await p.locator('#enter').getAttribute('href');
+         assert(target.endsWith((light==='warm'?'':'&light='+light)+'#clouds'));
+         if(light==='dusk')await shot('blue')
+       }
+     }
    }
    await activate(p.locator('#language'));
    assert.equal(await p.locator('html').getAttribute('lang'),lang==='zh'?'en':'zh-Hans');

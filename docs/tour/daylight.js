@@ -11,40 +11,9 @@ async function initDaylight(){
  const env=await new RGBELoader().loadAsync(SUNSET.autumn_park_2k);env.mapping=T.EquirectangularReflectionMapping;
  let pm=new T.PMREMGenerator(renderer);pm.compileEquirectangularShader();
  let litTarget=pm.fromEquirectangular(env),envLit=litTarget.texture;pm.dispose();
- const envTargets=[],skyPatch=sky.material;
- skyPatch.uniforms.cloudPlate={value:patina.dome};
- skyPatch.fragmentShader='uniform sampler2D cloudPlate;\n'+skyPatch.fragmentShader.replace('gl_FragColor=vec4(col,1.);',`
-
- // Reproject a pure sky. The solar disc sits at 0.6001 / 0.6064 in the HDRI.
- // Match its azimuth and altitude to the same directional light as the shadows.
- float az=atan(d.z,d.x)-atan(sun.z,sun.x);
- float alt=asin(clamp(d.y,-1.,1.)),elev=asin(clamp(sun.y,.07,.999));
- float skyAlt=alt<=elev?alt*.33441/elev:.33441+(alt-elev)*1.23638/(1.570796-elev);
- vec2 eqSky=vec2(az/6.2831853+.60009766,clamp(.5+skyAlt/3.14159265,.502,.9999));
- vec3 cloudSample=texture2D(cloudPlate,eqSky).rgb;
- float q=dot(cloudSample,vec3(.213,.715,.072));
- // Keep blue radiance away from the sun. Use the luminance structure of
- // the existing Qwantani HDRI to soften the distant bands of cirrus.
- float h=clamp(d.y,0.,1.);
- float uSun=pow(a,5.);
- float w=smoothstep(.19,.99,warm);
- vec3 zenith=mix(vec3(.034,.153,.422),vec3(.049,.171,.379),w);
- vec3 mid=mix(vec3(.115,.396,.832),vec3(.062,.248,.71),w);
- vec3 nearH=mix(vec3(.398,.763,1.087),vec3(.344,.599,.886),w);
- vec3 haze=mix(nearH,mid,1.-exp(-h*8.7));
- vec3 air=mix(haze,zenith,smoothstep(.17,.965,h));
- air+=w*mix(vec3(.026,.025,.009),vec3(.289,.16,.072),uSun)*exp(-h*5.94);
- float cloud=clamp(smoothstep(.36,1.376,q)*.47+smoothstep(.525,.705,n)*.57,0.,.94);
- cloud*=smoothstep(.026,.177,h)*(1.-.80*uSun);
- vec3 white=mix(vec3(.927,1.12,1.40),vec3(1.504,1.13,.92),w*(.5+.5*a));
- vec3 detail=white*(.703+.47*q/(q+.77))*(.76+.34*n);
- vec3 horizon=mix(air,detail,cloud);
- vec3 realSun=mix(vec3(1.,.91,.742),vec3(1.,.674,.353),w)*
-    (.043*pow(a,21.)+.408*pow(a,158.)+7.8*pow(a,1120.)+40.*smoothstep(.99993,.999991,a));
- vec3 eveningSky=mix(vec3(.24,.188,.225),vec3(.018,.039,.112),1.-exp(-h*6.3));
- eveningSky+=vec3(.258,.121,.057)*uSun*exp(-h*5.)+cloud*vec3(.055,.067,.091);
- col=mix(horizon+realSun,eveningSky,smoothstep(.04,1.,night));
-  gl_FragColor=vec4(col,1.);`);skyPatch.needsUpdate=true;
+ const envTargets=[];
+ const cloudMaps=campusClouds.attach(T,sky.material,patina.dome);
+ if(offline)await cloudMaps;
  function measured(m,kind,rep,s,tint){
  let d=tex[kind+'-Diffuse'],n=tex[kind+'-nor_gl'],r=tex[kind+'-Rough'];
  for(let t of [d,n,r]){t.repeat.set(...rep);t.needsUpdate=true}

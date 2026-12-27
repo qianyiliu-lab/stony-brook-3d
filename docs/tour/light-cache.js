@@ -8,7 +8,7 @@ const campusLight=(()=>{
  if(query.has('live')||(query.has('render')&&!query.has('baked'))||
    network?.saveData||/2g/.test(network?.effectiveType)||!window.createImageBitmap)return state;
  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),20000);
- const config=fetch('tour/light/manifest.json?v=grove1',{signal:abort.signal})
+ const config=fetch('tour/light/manifest.json?v=grove3',{signal:abort.signal})
    .then(res=>res.ok?res.json():null).catch(()=>null);
  const storage=window.caches?.open('courts-hd-v1').catch(()=>null);
  async function get(file){

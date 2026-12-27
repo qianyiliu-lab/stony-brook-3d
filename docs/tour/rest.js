@@ -71,7 +71,7 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
  const horizontal=(x,z)=>hypot(x-pos.x,z-pos.z);
  const delta=a=>Math.atan2(Math.sin(a),Math.cos(a));
- let seat=null,transition=null,closeBy=null,suggest=null,returnTo=null,watch=null;
+ let seat=null,transition=null,closeBy=null,suggest=null,returnTo=null,watch=null,skyReturn=null;
  let hint='',pinTarget=null,lastX=-1e5,lastZ=-1e5;
  function name(v){return choose(v.en,v.name)}
  function previous(q){return {eye:pos.toArray(),q:{...q},fov:camera.fov}}
@@ -120,8 +120,9 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    view.setFromQuaternion(camera.quaternion,'YXZ');
    const start=clock(),p=view.x,y=view.y,f=camera.fov,from=pos.clone(),target=new T.Vector3(...to);
    const dy=delta(yaw-y);
+   const duration=finish?555:Math.max(728,Math.min(1420,Math.abs(dy)*876));
    transition={run(now){
-     const t=reduced?1:cap((now-start)/(finish?555:728),0,1),e=t*t*(3-2*t);
+     const t=reduced?1:cap((now-start)/duration,0,1),e=t*t*(3-2*t);
      // Shift the weight before lowering the eyes. Reverse on rising.
      const s=finish?e*e:e*(2-e);
      pos.lerpVectors(from,target,s);
@@ -172,11 +173,11 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  function clear(){
    shot=null;
    if(journal.active){journal.close();bookLabels()}
-   seat=watch=transition=returnTo=pinTarget=closeBy=suggest=null;
+   seat=watch=skyReturn=transition=returnTo=pinTarget=closeBy=suggest=null;
    $('walk').disabled=false;
    lastX=-1e5;hint='';
    near.hidden=tools.hidden=dot.hidden=true;
-   hud.classList.remove('is-seated','watching');
+   hud.classList.remove('is-seated','watching','looking-up');
    menu.hidden=true;tab.setAttribute('aria-expanded','false')
  }
  function open(){
@@ -189,6 +190,11 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    menu.hidden=true;tab.setAttribute('aria-expanded','false')
  }
  function locate(id){
+   if(/^clouds(-picnic|-steps)?$/.test(id)){
+     if(!locate('sit-'+(id.split('-')[1]||'lawn')))return false;
+     if(transition)transition.sky=true;else skyView();
+     return true
+   }
    if(id==='geese'){
      if(!locate('sit-pond'))return false;
      if(transition)transition.observe=true;else beginWatch();
@@ -210,6 +216,7 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  function updateControls(){
    hud.classList.toggle('is-seated',!!seat);
    hud.classList.toggle('watching',!!watch);
+   hud.classList.toggle('looking-up',!!skyReturn);
    tools.hidden=!seat;
    const label=choose(seat?'Change seat':'Take a seat',seat?'换座':'小憩');
    tab.innerHTML=campusSeats.icon+'<span>'+label+'</span>';
@@ -218,6 +225,11 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    $('readNotes').hidden=!!watch;$('readNotes').disabled=!!transition;
    $('walk').textContent=choose('Stand up','起身');$('walk').disabled=!!transition;
    $('restTitle').textContent=name(seat);
+   const up=$('lookUp');
+   $('duskRun').hidden=!skyReturn;$('duskRun').disabled=!!transition;
+   up.hidden=!seat.lawn&&!seat.tier;up.disabled=!!transition;
+   up.textContent=skyReturn?choose('Look back','看回草坪'):choose('Watch clouds','看云');
+   up.title=choose('V to change view, L for light','按 V 切换视角，L 切换光线');
    $('seatFocus').hidden=!seat.watch;
    $('seatNext').hidden=!watch;
    $('ripple').textContent=choose('Ripples','涟漪');
@@ -243,10 +255,33 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    $('restHelp').textContent=choose('Take a seat opens four views. Press R near an empty bench or on Staller lawn to sit, then R to get up. On a pond bench, use B to watch birds. Drag to look around, or use the arrow keys.','点「小憩」可以直接选座。在湖边空长椅、图书馆草坪和草阶旁按 R 坐下或起身。看湖时按 B 观鸟。坐下后可拖动或用方向键环顾。');
    $('seatPin').innerHTML=campusSeats.icon+'<span>'+choose('Sit','坐下')+'</span>';
    $('restHelp').textContent+=choose(' Tap the pond or press P for ripples. G finds grazing deer. B brings a deer closer, N switches subjects and C saves a photo.',' 点水面或按 P 泛起涟漪。按 G 找鹿，B 拉近，N 换一只，C 拍照。');
+   $('restHelp').textContent+=choose(' On the lawn or steps, press V to look up and L to change the light. While watching the sky, press T for a time-lapse.',' 在草坪或草阶上，按 V 看云，按 L 切换光线。看云时按 T 播放或暂停暮色延时。');
    journal.translate();
    $('restHelp').textContent+=choose(' J opens your field notes. Tap the page edges or use ← and →.',' 按 J 读手记，点书页或用左右键翻页。');
    hint='';updateControls()
  }
+ // Take a second look without moving the visitor's walk anchor. Preserve
+ // the last hand-adjusted orientation, including zoom, across the glance.
+ function skyView(){
+   if(!seat||(!seat.lawn&&!seat.tier)||transition||journal.active)return;
+   hide();stop();reset();
+   if(skyReturn){
+     const back=skyReturn;skyReturn=null;
+     motion(seat.eye,...back);
+     if(!seat.local)address(seat.id)
+   }else{
+     view.setFromQuaternion(camera.quaternion,'YXZ');
+     skyReturn=[view.x,view.y,camera.fov];
+     const upright=innerWidth<innerHeight;
+     const heading=seat.local?view.y:seat.id==='sit-lawn'?(upright?2.051:1.945):-seat.yaw;
+     const library=!seat.local&&seat.id==='sit-lawn';
+     const rise=library?(upright?.568:.435):(upright?.514:.477);
+     motion(seat.eye,rise,heading,upright?87:67);
+     if(!seat.local)address(seat.id==='sit-lawn'?'clouds':seat.id.replace('sit-','clouds-'))
+   }
+   updateControls()
+ }
+ $('lookUp').onclick=skyView;
  function beginWatch(){
    if(!seat?.watch||transition||journal.active)return;
    if(watch){unfocus();return}
@@ -276,10 +311,14 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    pos.lerpVectors(watch.from,watch.to,u*u*(3-2*u));
    const a=species(seat.watch[watch.i]),b=a.poseAt(now*.001);
    const [X,Y,Z]=b.aim||[b.x,b.y+(a.kind==='goose'?.366:.169)*a.size,b.z];
-   const x=X-pos.x,z=Z-pos.z,y=Y-pos.y;
+   // The lower strip of shorter landscape screens is occupied by the
+   // watching controls. Reserve room for the webbed feet without moving
+   // the bench, shifting the swimmers or changing the zoom in portrait.
+   const margin=a.ashore&&innerWidth>=innerHeight?cap((886-innerHeight)/227,0,2.26):0;
+   const x=X-pos.x,z=Z-pos.z,y=Y-pos.y-.101*margin;
    const d=hypot(x,z);
    const converge=reduced?1:1-Math.exp(-dt*13);
-   const extent=b.aim?(a.ashore?.66:.584):1.07;
+   const extent=b.aim?(a.ashore?.66+.099*margin:.584):1.07;
    const v=innerWidth<innerHeight?(b.aim?Math.max(1.2,innerHeight/innerWidth*(a.ashore?.796:.68)):1.68):extent;
    const f=cap(Math.atan2(v,d)*360/Math.PI*watch.zoom,2.7,b.aim?68:19);
    view.setFromQuaternion(camera.quaternion,'YXZ');
@@ -309,6 +348,7 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  function restore(){
    if(!seat||transition||journal.active)return;
    if(watch&&seat.waterEye)address(seat.id);
+   if(skyReturn){skyView();return}
    watch=null;motion(seat.eye,...seat.home);updateControls()
  }
  function pinSeat(){
@@ -358,7 +398,8 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    if(transition){
      const move=transition;
      move.run(now);
-     if(move.observe&&!transition)beginWatch()
+     if(move.observe&&!transition)beginWatch();
+     if(move.sky&&!transition)skyView()
    }
    else if(journal.active){journal.tick(now);if(noteIndex!==journal.spread)bookLabels()}
    else if(watch)bird(dt,now);
@@ -378,6 +419,7 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
    if(!menu.hidden){close();tab.focus();return true}
    if(journal.active){if(!transition)shut();return true}
    if(watch){unfocus();return true}
+   if(skyReturn){skyView();return true}
    if(seat){stand();return true}
    return false
  }
@@ -443,7 +485,7 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  tab.onclick=open;
  near.onclick=()=>toggle(suggest);
  dot.onclick=()=>{if(pinTarget)sit(pinTarget)};
- return {down,drag,up,ripple,rippled,read,readKeys,pointer:journal.pointer,get reading(){return journal.active},get spread(){return journal.spread},locate,open,close,toggle,cancel,clear,stand,restore,point,adjust,beginWatch,birdNext,
+ return {down,drag,up,ripple,rippled,read,readKeys,pointer:journal.pointer,get reading(){return journal.active},get spread(){return journal.spread},locate,open,close,toggle,cancel,clear,stand,restore,point,adjust,beginWatch,birdNext,skyView,get sky(){return !!skyReturn},
    languageUpdate,update,postcard,afterDraw,scan(q){scan(q);suggest=q},
    get active(){return seat},get busy(){return !!transition},get here(){return closeBy},
    get watching(){return watch?seat.watch[watch.i]:null},

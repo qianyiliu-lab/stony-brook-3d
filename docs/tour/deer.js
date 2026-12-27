@@ -50,14 +50,27 @@ async function whiteTailGeometry(T,retry=false){
      weights(i,6,9,t);
      if(z>.827&&y<.559)mouth.push(i)
    }else if(z>.07&&y>-.042){
-     // Each band has two weights. The poll is a separate joint so the
-     // animal can look sideways without turning its shoulders.
+     // Blend across four consecutive rings with a cubic B-spline at the
+     // chest. A two-ring interpolation made a crease under the throat.
      const along=(z-.38)*.59+(y-.115)*.807;
-     const w=clamp(along/.389)*5;
-     const k=Math.min(4,Math.floor(w));
-     weights(i,k,k+1,w-k);
-     const head=curve((y-.386+.5*(z-.57))/.211);
-     if(head>0)weights(i,5,6,head);
+     const height=y-.38+.5*(z-.57);
+     const nape=curve((.613-z)/.13);
+     const head=curve(height/.225)*(1-nape)+nape*curve((height+.068)/.35);
+     if(along<-.063)weights(i,0,0,0);
+     else if(head>=1)weights(i,6,6,0);
+     else{
+       // The poll starts turning before the preceding neck ring has
+       // settled. Keep both contributions as the throat meets the jaw.
+       const w=Math.max(4*curve((height+.205)/.205),clamp((along+.064)/.461)*5.87-.87);
+       const k=Math.floor(w),u=w-k,v=1-u,off=i*4;
+       const scale=(1-head)/6;
+       for(let j=0;j<4;j++)bones[off+j]=Math.max(0,Math.min(5,k+j-1));
+       blend[off]=v*v*v*scale;blend[off+1]=(4-6*u*u+3*u*u*u)*scale;
+       blend[off+2]=(4-6*v*v+3*v*v*v)*scale;blend[off+3]=u*u*u*scale;
+       if(head>0){
+         blend[off+2]+=blend[off+3];bones[off+3]=6;blend[off+3]=head
+       }
+     }
      if(z>.648&&z<.746&&y>.649&&y<.716&&r>.055)iris[side].push(i)
    }else if(y<.075&&(z>.011||z<-.265)){
      const front=z>0,l=(front?0:2)+side,b=11+l*3;
@@ -73,7 +86,22 @@ async function whiteTailGeometry(T,retry=false){
    // Blend the shin compression at the upper joint; don't shorten the toes.
    const foot=h<.119?.119+(h-.119)*(1+.183*curve(h/.12)):h;
    const u=z<-.59&&y>.137?.7+y:foot;
-   xyz.set([x,u,z],3*i)
+   // Tuck the lower breastbone into the chest, preserving both shoulder
+   // sockets and the front knees. Fade through the shoulder to the neck.
+   const rise=(.133-y)/.226,at=(z-.239)/.246,under=(y+.306)/.166;
+   const chest=curve(at)*curve(rise)*curve(under);
+   if(chest){
+     // Inverse-transpose of the breast adjustment. Preserve the source
+     // shading normals at UV boundaries instead of welding the seams.
+     const slope=t=>t>0&&t<1?6*t*(1-t):0;
+     const dy=curve(at)*(slope(under)*curve(rise)/.166-slope(rise)*curve(under)/.226);
+     const dz=slope(at)*curve(rise)*curve(under)/.246;
+     const a=norm[i*3],b=norm[i*3+1],c=norm[i*3+2];
+     const gain=(.054*b-.075*c)/(1+.054*dy-.075*dz);
+     const n1=b-gain*dy,n2=c-gain*dz,s=32767/Math.hypot(a,n1,n2);
+     norm.set([a*s,n1*s,n2*s],i*3)
+   }
+   xyz.set([x,u+.054*chest,z-.075*chest],3*i)
  }
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.BufferAttribute(xyz,3));
@@ -91,12 +119,19 @@ function whiteTailCoat(T,g,youth){
    normalScale:new T.Vector2(.184,.184),roughness:.872,color:youth?0xffefdd:0xf5ede9});
  coat.name=youth?'White-tail • younger coat':'White-tail • doe';
  coat.onBeforeCompile=shader=>{
+   shader.uniforms.coatAge={value:youth?1:0};
    shader.vertexShader='varying vec3 furP;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfurP=position;');
-   shader.fragmentShader=`varying vec3 furP;
+   shader.fragmentShader=`varying vec3 furP;\nuniform float coatAge;
      float coatFiber(vec2 p){
        vec3 h=fract(p.xyx*vec3(.1031,.1030,.0973));
        h+=dot(h,h.yzx+33.33);
        return fract((h.x+h.y)*h.z)-.5;
+     }
+     float coatShade(vec2 p){
+       vec2 u=fract(p),i=floor(p);
+       u=u*u*(3.-2.*u);
+       return mix(mix(coatFiber(i),coatFiber(i+vec2(1.,0.)),u.x),
+                  mix(coatFiber(i+vec2(0.,1.)),coatFiber(i+vec2(1.)),u.x),u.y);
      }
      float coatTufts(vec2 st){
        vec2 p=st*vec2(94.,728.);
@@ -126,6 +161,14 @@ function whiteTailCoat(T,g,youth){
      vec2 neck=vec2(furP.y-.12*side,furP.z+side*.62-.46*furP.y);
      flank.y+=.0023*sin(73.*flank.x+163.*flank.y)+.0059*sin(28.*flank.x+7.*flank.y);
      neck.y+=.0026*sin(83.*neck.x+66.*neck.y)+.0048*sin(24.*neck.x+9.*neck.y);
+     // Keep the undertones on the rest mesh as the neck turns. Larger
+     // patches are distinct on each flank and between the two coats.
+     vec2 patchID=vec2(furP.x*.81+coatAge*27.3,37.08*coatAge);
+     vec2 under=flank+patchID;
+     float tone=coatShade(under*vec2(6.3,12.7));
+     float lead=coatShade((under+tone*.013)*vec2(18.,41.));
+     float clump=coatShade((under+.005*lead)*vec2(39.,112.));
+     float tufts=mix(.55*tone+.34*lead+.31*clump,coatShade((neck+patchID)*vec2(26.,54.))*.53,throat);
      float tails=coatTufts(flank);
      float hair=mix(tails,coatTufts(neck),throat);
      vec3 lightCoat=pow(max(diffuseColor.rgb,vec3(0.)),vec3(.855,.875,.891));
@@ -135,7 +178,21 @@ function whiteTailCoat(T,g,youth){
      diffuseColor.rgb*=mix(.58,1.058,foot)+vec3(.071,.037,.034)*(.92-.51*shoulder);
      float belly=(1.-smoothstep(.52,.786,furP.y))*(1.-smoothstep(.016,.156,side));
      diffuseColor.rgb*=1.-.24*belly;
+     float bib=smoothstep(.18,.31,furP.z)*(1.-smoothstep(.632,.778,furP.y));
+     float seam=smoothstep(.032,.231,diffuseColor.g);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.218,.111,.067),bib*(.327+.642*seam));
      diffuseColor.rgb*=1.+hair*(.52+.157*face)*smoothstep(.006,.046,diffuseColor.r);
+     // Broad shadows of the guard coat, a narrow darker ridge along
+     // the spine and a warmer, shorter coat below the shoulder.
+     float coarse=mid*smoothstep(.29,.64,furP.y)*(1.-.62*face);
+     float ridge=smoothstep(.849,.986,furP.y)*(1.-smoothstep(.017,.124,side+tone*.036))*
+       (1.-smoothstep(.14,.44,furP.z));
+     float flanks=smoothstep(.45,.625,furP.y)*(1.-smoothstep(.721,1.026,furP.y))*
+       smoothstep(.05,.138,side)*(1.-smoothstep(.19,.54,furP.z));
+     vec3 tint=mix(vec3(1.022,1.026,1.034),vec3(1.115,1.018,.954),coatAge);
+     tint+=vec3(.119,.034,-.034)*flanks+vec3(.079,.019,-.027)*tone;
+     tint*=1.+.376*tufts-.258*ridge;
+     diffuseColor.rgb*=mix(vec3(1.),tint,coarse);
      // Dark, tapering meeting line of the lips in bind space. Its position
      // therefore follows the lateral chewing motion and jaw opening.
      float lipU=smoothstep(.772,.801,furP.z)*(1.-smoothstep(.868,.884,furP.z));
@@ -145,6 +202,13 @@ function whiteTailCoat(T,g,youth){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.006,.004),lip*.72);
      float muzzle=1.-smoothstep(.02,.092,length((furP-vec3(0.,1.30,.87))*vec3(.83,1.6,.86)));
      `)
+      .replace('#include <opaque_fragment>',`
+        // Soft, grazing reflection over fur. Keep polished eyes, nose and
+        // hooves outside the lobe. Use incident light, so it falls at dusk.
+        float rim=max(0.,1.-saturate(dot(normalize(vViewPosition),normal)));
+        outgoingLight+=reflectedLight.indirectDiffuse*rim*rim*(.59+.39*hair)*coarse;
+        #include <opaque_fragment>
+      `)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.35,muzzle);')
  };
  return coat
