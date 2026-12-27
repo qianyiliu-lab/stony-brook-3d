@@ -3,13 +3,21 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {createHash}=require('node:crypto');
 const run=require('./browser.cjs');
-const {pieces,album}=require('../src/music/walk/manifest.json');
+const {pieces,album,recital}=require('../src/music/walk/manifest.json');
 const key='sbu-west-campus-music-1';
-for(const track of [...pieces,album]){
+for(const track of [...pieces,album,recital]){
   const bytes=fs.readFileSync(path.join('docs/tour/music',track.file));
   assert.equal(bytes.length,track.bytes);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),track.sha256);
 }
+
+const data=fs.readFileSync('docs/tour/recital.js','utf8');
+const piano=JSON.parse(data.match(/const stallerRecital=(.+);/)[1]);
+const events=Object.values(piano).flat();
+assert.equal(events.length,recital.notes);
+assert(events.every(([on,off])=>on>=0&&on<off&&off<=recital.seconds));
+for(const {midi,start_s,finger_lift_s} of require('../src/music/act2/piano_cues.json').all_keys)
+  assert(piano[midi].some(([on,off])=>on===start_s&&off===finger_lift_s));
 
 // Exercise many more routes than the real-time test. Instrument only a private VM.
 const js=fs.readFileSync('docs/tour/walk-score.js','utf8');
@@ -67,6 +75,7 @@ function instrument(){
   };
   window.level=()=>{
     const values=new Float32Array(2048);
+    if(!probes.length)return 0;
     probes.at(-1).getFloatTimeDomainData(values);
     return Math.sqrt(values.reduce((sum,x)=>sum+x*x,0)/values.length)
   }
@@ -78,15 +87,21 @@ run(async({b,out,base,errors})=>{
   p.on('request',r=>{if(r.url().includes('.mp3'))files.push(r.url().split('/').pop())});
   await p.addInitScript(instrument);
   const go=async()=>{
-    if(p.url()!=='about:blank')await p.goto('about:blank');
+    if(p.url()!=='about:blank'){
+      await p.evaluate(()=>localStorage.removeItem('sbu-walk-muted'));
+      await p.goto('about:blank')
+    }
     files.length=0;
-    await p.goto(base+'?lang=zh&v=suite1#roth-pond',{waitUntil:'load',timeout:60000});
+    await p.goto(base+'?lang=zh&v=hall1#roth-pond',{waitUntil:'load',timeout:60000});
     await p.waitForSelector('#stage.painted');
-    assert.equal(files.length,0);
-    assert.equal(await p.evaluate(()=>media.length),0)
+    await p.waitForFunction(()=>document.querySelector('#sound').getAttribute('aria-pressed')==='true'||document.querySelector('#scoreNext')?.textContent.includes('再试一次'));
+    const pending=await p.evaluate(()=>document.querySelector('#scoreNext').classList.contains('listen'));
+    if(pending)await p.touchscreen.tap(189,330);
+    await p.waitForFunction(()=>starts.length>0||document.querySelector('#scoreNext')?.textContent.includes('再试一次'))
   };
   await go();
-  await p.tap('#sound');
+  assert.equal(await p.evaluate(()=>media.length),1);
+  assert.equal(new Set(files).size,1);
   await p.waitForSelector('#scoreNext:visible');
   assert.equal(files[0],'pond.mp3');
   await p.waitForFunction(()=>level()>.001,null,{timeout:8000});
@@ -122,7 +137,7 @@ run(async({b,out,base,errors})=>{
   assert.equal(await p.evaluate(()=>media.filter(a=>!a.paused).length),1);
   const played=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).history,key);
   assert.equal(new Set(played.slice(0,8)).size,8);
-  await go();await sound.tap();await p.waitForSelector('#scoreNext:visible');
+  await go();await p.waitForSelector('#scoreNext:visible');
   assert(!played.slice(-5).includes(files[0].split('.')[0]));
   await sound.tap();
   console.log('Audio output, pause, hold, rapid skips and return visit passed.');
@@ -131,12 +146,12 @@ run(async({b,out,base,errors})=>{
     await p.evaluate(k=>localStorage.removeItem(k),key);
     let blocked=1;
     await p.route('**/tour/music/*.mp3',r=>blocked>0?(blocked--,r.abort('failed')):r.continue());
-    await go();await sound.tap();
+    await go();
     await p.waitForFunction(()=>level()>.001,null,{timeout:12000});
     assert.equal(files[0],'pond.mp3');assert.notEqual(files[1],files[0]);
     await sound.tap();
     blocked=8;
-    await go();await sound.tap();
+    await go();
     await p.waitForSelector('#scoreNext:has-text("再试一次")',{timeout:8000});
     assert.equal(files.length,3);assert.equal(await sound.getAttribute('aria-pressed'),'false');
     blocked=0;await next.tap();await p.waitForFunction(()=>level()>.001,null,{timeout:8000});
@@ -145,7 +160,7 @@ run(async({b,out,base,errors})=>{
   }
   for(const page of ['credits-zh.html','credits.html']){
     files.length=0;
-    await p.goto(base+page+'?v=suite1#walk-music',{waitUntil:'domcontentloaded'});
+    await p.goto(base+page+'?v=hall1#walk-music',{waitUntil:'domcontentloaded'});
     const player=p.locator('#walk-music audio');
     assert.equal(files.length,0);
     assert(await player.evaluate(a=>a.getBoundingClientRect().right<=innerWidth));

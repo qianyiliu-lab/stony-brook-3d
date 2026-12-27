@@ -237,6 +237,7 @@ function startUI(){
    height=phi=0;distance=1;
    focus.set(...x.aim);viewStart.set(...x.eye);
    let fov=Math.min(83,x.fov*(innerWidth<innerHeight?(track?1.99:1.325):1));
+   if(track&&innerWidth<innerHeight)fov=Math.max(fov,Math.min(83,360/Math.PI*Math.atan(.29*innerHeight/innerWidth)));
    pose(x.eye,x.aim,fov);
    if(track){camera.near=.027;camera.updateProjectionMatrix();follow(performance.now()*.001,x)}
    else if(x.indoor){
@@ -507,6 +508,23 @@ function startUI(){
     if(near[0]?.[0]<54)return toView(near[0][1]);
     lensReset();wild=null;resting.clear();walk=track=false;anchor=null;free=true;pose([x,164,z+99],[x,g(x,z),z],49);setPlace()
  };
+ // Use the actual house wall and stage limits in Staller's local coordinates.
+ // A small hysteresis keeps small steps at a threshold from restarting a piece.
+ let scoredRoom=null;
+ const theatre=D.rooms?.registry.get('theatre');
+ const embedded=window.frameElement?.id==='fullStage'?window.frameElement:null;
+ function scoreTheRoom(){
+   // The HD view can finish loading behind a different panorama or menu.
+   if(!music||embedded&&!embedded.classList.contains('active'))return;
+   const zone=walk?anchor?.id:!free&&items[idx]?.zone;
+   let inside=false;
+   if(zone==='theatre'&&theatre){
+     const [u,v]=theatre.local(pos.x,pos.z);
+     inside=Math.abs(u-30.58)<14.18&&v>=-108.62&&v<=-61.46+(scoredRoom ? .36 : -.03)
+   }
+   if(inside===scoredRoom)return;
+   scoredRoom=inside;music.arrive(inside)
+ }
  let first=true;
  function frameUI(now){
     let dt=last?clamp((now-last)/1000,0,.094):0;last=now;
@@ -581,8 +599,9 @@ function startUI(){
     nearRoom();
     resting.scan(walk&&!tour?anchor:null);
     checkTrail(walk&&!resting.active,idx);
-   const pianoTime=window.campusMusic?.pianoTime??-1;
-   if(D.playAction&&(pianoTime>=0||D.playhead)){D.playhead=pianoTime>=0;D.playAction(pianoTime)}
+    scoreTheRoom();
+    const pianoTime=window.campusMusic?.pianoTime??-1;
+    if(D.playAction&&(pianoTime>=0||D.playhead)){D.playhead=pianoTime>=0;D.playAction(pianoTime,window.campusMusic?.recital?stallerRecital:null)}
     draw(now*.001);
     resting.afterDraw();
     if(first){first=false;tourAt=performance.now()}
@@ -664,7 +683,7 @@ function startUI(){
      const z=zones[el.dataset.section];el.textContent=choose(items[z[0]].en,z[1]);
    }
    music?.refresh();
-   $('musicHelp').textContent=music?choose('Tap Music to play or pause. Tap the piece title or hold Music to skip.','点「配乐」播放或暂停。点曲名或长按「配乐」切换到下一首。'):'';
+   $('musicHelp').textContent=music?choose('Music is on by default. Tap Music to mute or resume. The solo piano starts when you enter the Main Stage. Tap the title or hold Music to skip.','配乐默认开启。点「配乐」静音或继续，点曲名或长按「配乐」切歌。走进斯托勒主厅时会自动切到钢琴独奏。'):'';
    $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');
    document.querySelector('footer a:last-child').href=choose('credits.html','credits-zh.html');
@@ -680,6 +699,7 @@ function startUI(){
  const params=new URLSearchParams(location.search);
  if(params.has('walk')&&!walk)walking();
  if(params.has('threshold'))atDoor();
+ scoreTheRoom();
  campusPresentation.run(frameUI,restoreDisplay)
 }
 

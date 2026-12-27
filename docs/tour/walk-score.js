@@ -1,5 +1,5 @@
 // West Campus Suite. Only the two playing or upcoming media elements can hold audio.
-// Script evaluation is silent. Selecting a place never interrupts the current piece.
+// Start after the opening view is ready. The concert hall can interrupt the walk once per visit.
 (()=>{
 'use strict';
 if(window.frameElement?.id==='arrivalWindow')return;
@@ -19,6 +19,12 @@ const pieces={
   concert:['Staller Recital','斯托勒音乐厅',1.42]
 };
 const ids=Object.keys(pieces),key='sbu-west-campus-music-1';
+// The solo is a location cue, never part of the shuffled outdoor playlist.
+pieces.recital=['At the Grand','舞台上的独奏',1.75];
+const mainStage=new Set(['main-stage','concert-shell','concert-grand','from-the-apron']);
+const muteKey='sbu-walk-muted';
+let enabled=true,waiting=false,inHall=false,soloDue=false,visited=false;
+try{enabled=localStorage.getItem(muteKey)!=='1'}catch{}
 const base=new URL('music/',document.currentScript.src);
 const gain=.48,failed=new Set(),views=new Set();
 let lastView=null,output=null,current=null,queued=null,starting=null,retiring=null;
@@ -38,7 +44,8 @@ function record(id){
   try{localStorage.setItem(key,JSON.stringify({history,remaining}))}catch{}
 }
 function theme(place){
-  if(/concert|staller|main-stage|theatre|apron/.test(place))return 'concert';
+  // Leave the principal melody for the piano when arriving from the lobby.
+  if(/concert|staller|main-stage|theatre|apron/.test(place))return 'bricks';
   if(/pond|goose|geese|mallard|flock|duck|water|hen$|brook|shore|lake/.test(place))return 'pond';
   if(/cloud|lawn|dusk|steps|reading-break/.test(place))return 'dusk';
   if(/deer|grove|forest|trees|apartments|east-walk/.test(place))return 'grove';
@@ -54,9 +61,13 @@ function choose(){
   if(!available.length)available=ids.filter(k=>!failed.has(k)&&!recent.includes(k));
   if(!available.length)available=ids.filter(k=>!failed.has(k)&&k!==history.at(-1));
   if(!available.length)return null;
-  const preferred=theme(lastView?.place()||'');
+  const place=lastView?.place()||'';
+  if((!current||current.id==='recital'||/staller|theatre/.test(place))&&available.length>1){
+    available=available.filter(id=>id!=='concert')
+  }
+  const preferred=theme(place);
   const last=history.at(-1);
-  if(available.includes(preferred)&&(!last||lastView?.place()!==current?.place))return preferred;
+  if(available.includes(preferred)&&(!last||place!==current?.place))return preferred;
   const prior=history.lastIndexOf(last,history.length-2);
   const previousFollower=prior<0?'':history[prior+1];
   const alternatives=available.filter(k=>k!==previousFollower);
@@ -70,7 +81,7 @@ function engage(){
   if(!output&&location.protocol!=='file:'){
     try{output=new (window.AudioContext||window.webkitAudioContext)()}catch{}
   }
-  if(output&&output.state!=='running')output.resume().catch(()=>{})
+  if(output&&output.state!=='running')output.resume().then(()=>{if(waiting&&enabled&&output.state==='running')begin(true)}).catch(()=>{})
 }
 function level(item,target,seconds=0){
   if(!item)return;
@@ -119,7 +130,7 @@ function prepare(id,slot=null){
       item.source.connect(item.fader);item.fader.connect(output.destination)
     }catch{item.fader=null}
   }
-  item.id=id;item.place=lastView?.place()||'';
+  item.id=id;item.logged=false;item.place=lastView?.place()||'';
   level(item,0);
   a.preload='auto';
   a.loop=false;
@@ -150,19 +161,21 @@ function tick(item){
   }
   if(queued&&!reusing&&left<=pieces[item.id][2]&&queued.audio.readyState>=2)advance(false)
 }
+function pauseSoon(item,seconds){
+  clearTimeout(item.timer);clearTimeout(item.stall);
+  level(item,0,seconds);
+  item.timer=setTimeout(()=>{
+    if(item===queued||item===current&&!running)item.audio.pause()
+  },seconds*1000+15)
+}
 function stop(error=false){
-  token++;running=false;notice=error?'error':'';
+  token++;running=false;waiting=false;notice=error?'error':'';
   if(starting&&starting!==current)release(starting);
   starting=null;
   retire(null,0);
   if(error){release(queued);queued=null;release(current);current=null}
-  if(current){
-    clearTimeout(current.stall);
-    level(current,0,.046);
-    const item=current;
-    clearTimeout(item.timer);
-    item.timer=setTimeout(()=>{if(!running&&item===current)item.audio.pause()},58)
-  }
+  if(current)pauseSoon(current,.046);
+  if(queued&&!queued.audio.paused)pauseSoon(queued,.046);
   announce(error)
 }
 async function start(item,skip){
@@ -186,26 +199,43 @@ async function start(item,skip){
       if(previous.audio.ended||skip)advance(skip);
       return
     }
-    failed.add(item.id);
     if(item===current)current=null;
+    const blocked=e.name==='NotAllowedError';
+    if(blocked&&item.id==='recital'&&inHall)soloDue=true;
+    if(!blocked)failed.add(item.id);
     release(item);
-    if(e.name==='NotAllowedError'||++retries>=3)return stop(true);
+    if(blocked){
+      // A fresh browser may require an actual interaction. Keep the selection armed.
+      running=false;waiting=true;announce(true);return
+    }
+    if(++retries>=3)return stop(true);
     return advance(skip)
   }finally{clearTimeout(timeout)}
   if(stamp!==token)return;
   starting=null;current=item;retries=0;
   const fresh=item!==previous;
   if(fresh){
-    record(item.id);
-    if(previous)retire(previous,skip ? .42 : pieces[previous.id][2])
+    if(item.id!=='recital'&&!item.logged){record(item.id);item.logged=true}
+    if(previous){
+      if(item.id==='recital'&&previous.id!=='concert'&&!previous.audio.error&&
+         previous.audio.duration-previous.audio.currentTime>6){
+        // Reserve the other element for the interrupted piece. No second download on exit.
+        queued=previous;
+        pauseSoon(previous,.83)
+      }else retire(previous,skip ? .52 : pieces[previous.id][2])
+    }
   }
-  level(item,gain,skip ? .38 : fresh ? .14 : .07);
+  level(item,gain,item.id==='recital'&&fresh ? .24 : skip ? .41 : fresh ? .14 : .07);
   announce(!fresh||!previous||skip)
 }
 function advance(skip){
   if(starting)return;
   if(retiring)retire(null,0);
   let item=queued;queued=null;
+  if(soloDue&&inHall){
+    soloDue=false;
+    if(item?.id!=='recital'){release(item);item=prepare('recital')}
+  }
   if(!item)item=prepare(choose());
   if(reusing&&current&&item){
     const id=item.id,slot=current;current=null;
@@ -214,12 +244,51 @@ function advance(skip){
   }
   start(item,skip)
 }
+function begin(gesture=false){
+  if(!enabled||!visited||running)return;
+  engage();
+  if(!gesture&&output&&output.state!=='running'){
+    waiting=true;announce(true);return
+  }
+  waiting=false;running=true;retries=0;failed.clear();
+  if(current&&!current.audio.ended&&!current.audio.error&&!soloDue&&
+     (current.id!=='recital'||inHall))start(current,false);
+  else advance(false)
+}
 function toggle(view){
   lastView=view;
-  if(running)return stop();
-  engage();running=true;retries=0;failed.clear();
-  if(current&&!current.audio.ended&&!current.audio.error)start(current,false);
-  else advance(false)
+  enabled=visited?!(running||waiting):!enabled;
+  try{if(enabled)localStorage.removeItem(muteKey);else localStorage.setItem(muteKey,'1')}catch{}
+  if(!enabled)return stop();
+  if(visited)begin(true);
+  else{engage();announce()}
+}
+function arrive(view,inside=mainStage.has(view.place())){
+  lastView=view;
+  const first=!visited;
+  visited=true;
+  if(inside!==inHall){
+    inHall=inside;
+    soloDue=inside;
+    // A location change supersedes an in-flight play request. A series of
+    // camera cuts inside one room must not repeatedly restart the pianist.
+    if(starting&&(inside||starting.id==='recital')){
+      token++;
+      if(starting!==current)release(starting);
+      starting=null;
+    }
+    if(running){
+      if(inside&&current?.id==='recital')soloDue=false;
+      else if(inside||current?.id==='recital'||!current)advance(true);
+      else announce()
+    }else if(current?.id==='recital'&&!inside){
+      release(current);current=queued?.logged?queued:null;
+      if(current){clearTimeout(current.timer);current.audio.pause()}
+      else release(queued);
+      queued=null;announce()
+    }
+  }
+  if(first&&enabled)begin()
 }
 function skip(view){
   if(starting)return;
@@ -247,22 +316,26 @@ function bind(button,place){
     },6500)
   }
   function reveal(){
-    if(!current&&!notice)return;
+    if(!current&&!notice&&!waiting)return;
     dock.hidden=false;hideLater()
   }
   const view={place,paint(show=false){
     const cn=zh(),track=pieces[current?.id],title=track?.[cn?1:0]||'';
-    const text=notice?(cn?'音频不可用':'No audio'):running?(cn?'配乐 开':'Music on'):(cn?'配乐 关':'Music off');
-    const label=running?(cn?'暂停配乐':'Pause music'):(cn?'播放配乐':'Play music');
-    button.setAttribute('aria-pressed',String(running));
+    const on=visited?running||waiting:enabled;
+    const text=notice?(cn?'音频不可用':'No audio'):on?(cn?'配乐 开':'Music on'):(cn?'配乐 关':'Music off');
+    const label=on&&!running?(cn?'配乐已开启，点此静音':'Music enabled, tap to mute'):
+      running?(cn?'暂停配乐':'Pause music'):(cn?'播放配乐':'Play music');
+    button.setAttribute('aria-pressed',String(on));
     button.setAttribute('aria-label',label+(title?' · '+title:''));
     button.title=notice?text:button.getAttribute('aria-label');
     if(hd)button.textContent=text;
-    name.textContent=notice?(cn?'再试一次':'Try again'):title;
-    dock.title=notice?name.textContent:((cn?'下一首':'Next piece')+' · '+title);
+    name.textContent=waiting?(cn?'轻触画面播放配乐':'Tap the scene for music'):
+      notice?(cn?'再试一次':'Try again'):title;
+    dock.classList.toggle('listen',waiting);
+    dock.title=notice||waiting?name.textContent:((cn?'下一首':'Next piece')+' · '+title);
     dock.setAttribute('aria-label',dock.title);
     dock.disabled=!!starting;
-    if(!running&&!notice)dock.hidden=true;
+    if(!running&&!notice&&!waiting||starting&&!current)dock.hidden=true;
     else if(show)reveal()
   }};
   // On touch screens the temporary title can disappear before someone wants to skip.
@@ -282,21 +355,33 @@ function bind(button,place){
   };
   button.addEventListener('pointerenter',e=>{if(running&&e.pointerType==='mouse')reveal()});
   button.addEventListener('focus',()=>{if(running)reveal()});
-  dock.onclick=()=>{if(notice)toggle(view);else skip(view)};
+  dock.onclick=()=>{if(waiting)begin(true);else if(notice)toggle(view);else skip(view)};
+  const gestures=['pointerdown','pointerup','touchend','click','keydown'];
+  const unlock=e=>{
+    if(!enabled||!e.isTrusted||e.target?.closest?.('#sound,#scoreNext'))return;
+    if(e.type==='keydown'&&(e.metaKey||e.altKey||e.ctrlKey||e.repeat))return;
+    if(waiting){lastView=view;begin(true)}
+    else if(!visited||output&&output.state!=='running')engage()
+  };
+  for(const event of gestures)doc.addEventListener(event,unlock,{capture:true,passive:true});
   dock.onpointerleave=dock.onblur=hideLater;
-  views.add(view);lastView=view;view.paint();
+  views.add(view);if(!lastView)lastView=view;view.paint();
   const observe=new win.MutationObserver(()=>view.paint());
   observe.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
   win.addEventListener('pagehide',e=>{
     if(e.persisted)return;
+    for(const event of gestures)doc.removeEventListener(event,unlock,true);
     clearTimeout(hold);clearTimeout(clock);observe.disconnect();views.delete(view);
     if(lastView===view)lastView=[...views].at(-1)||null
   });
-  return {refresh:()=>view.paint()}
+  return {refresh:()=>view.paint(),arrive:inside=>arrive(view,inside)}
 }
 window.addEventListener('pagehide',()=>{stop();current?.audio.pause()});
-window.campusMusic={bind,get pianoTime(){
-  if(!running||current?.id!=='concert'||current.audio.paused||current.audio.currentTime>=70)return -1;
+window.addEventListener('pageshow',e=>{if(e.persisted&&enabled)begin()});
+window.campusMusic={bind,get recital(){return current?.id==='recital'},get pianoTime(){
+  if(!running||!current||current.audio.paused)return -1;
+  if(current.id==='recital')return current.audio.currentTime;
+  if(current.id!=='concert'||current.audio.currentTime>=70)return -1;
   return current.audio.currentTime
 }};
 })();

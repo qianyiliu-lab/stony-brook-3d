@@ -17,6 +17,8 @@
             linear-gradient(#ffdfab 0 0) 8px center/2px 67% no-repeat,
             linear-gradient(#ffdfab 0 0) 12px center/2px 36% no-repeat
 }
+#scoreNext.listen svg{display:none}
+#scoreNext.listen{font-size:13px;min-height:38px;padding-inline:15px}
 #scoreNext span{overflow:hidden;text-overflow:ellipsis}
 #scoreNext svg{color:#ffdfab;display:block;flex-shrink:0;stroke:none;fill:currentColor}
 #scoreNext:is(:hover,:focus-visible){background:#253e51;outline:1px solid #ffe3b2}

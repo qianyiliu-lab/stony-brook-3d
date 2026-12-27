@@ -12,7 +12,7 @@ The first-person view appears once the first HD frame is ready. If the browser i
 
 ### Music for the walk
 
-From [Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=suite1#roth-pond), tap the music note to hear the flute and guitar. Tap the track title to skip. The player remembers recent pieces, plays all eight before starting another round and keeps going as you enter the HD walk. Music loads only when you turn it on. [Listen to West Campus Suite](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html?v=suite1#walk-music) in a fixed order (11:45) or see the [recording notes](src/music/walk/README.md).
+Music is on by default. If your browser waits for input, tap the view or press a movement key. Tap the note to mute and the title to skip. Your mute choice carries over between visits. The eight pieces continue from [Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=hall1#roth-pond) into the HD walk. Enter [Staller’s Main Stage](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=hall1#concert-grand) for a separate 90-second piano solo with the keys moving in time. [Listen to West Campus Suite](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html?v=hall1#walk-music) in a fixed order (11:45) or read the [recording notes](src/music/walk/README.md).
 
 ### Watch the sky on your phone
 
@@ -115,7 +115,7 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 [六个机位的新旧画面对照](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn2) · [《两节课之间》中文竖版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3) · [英文横版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) ｜ 30 秒，从湖岸到草坪，沿路看看加拿大鹅、读书的同学和低头吃草的鹿。
 
-[在罗斯池边听音乐](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=suite1#roth-pond)时，点右上角的音符开启配乐，点曲名切歌。音乐开启后才加载，从快速漫游进入高清步行时可以接着听。八首播完再重新排曲，尽量避开刚听过的旋律。也可以[单独听《漫步石溪》连续版](https://qianyiliu-lab.github.io/stony-brook-3d/credits-zh.html?v=suite1#walk-music)，全长 11 分 45 秒。
+[从罗斯池出发](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=hall1#roth-pond)，配乐默认开启。如浏览器限制自动播放，轻触画面或按移动键即可。点音符静音，点曲名切歌，下次访问会记住静音选择。进入高清步行时，八首曲目会接着播放。走进[斯托勒主厅](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=hall1#concert-grand)，可以听到 90 秒的钢琴独奏，琴键随演奏起落。也可以[单独听《漫步石溪》连续版](https://qianyiliu-lab.github.io/stony-brook-3d/credits-zh.html?v=hall1#walk-music)，全长 11 分 45 秒。
 
 快速版的「坐一会儿」可以预览四处坐姿全景。在高清步行里，走到空长椅、草阶或平缓的草坪上按 **R** 坐下，再按一次起身。在草坪和草阶上按 **V** 看云，再按一次回到原来的视角。按 **T** 播放或暂停暮色延时，**L** 切换时段。[对比三种光线下的云层](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn2#sky)。天空和时段均为模拟。按 **J** 翻开校园手记。在湖边点水面试试涟漪，按 **B** 观察水鸟。按 **G** 找鹿，再按 **B** 近看、**N** 换一只、**C** 保存照片。手机可以点画面里的按钮。四对鹿在绿地中结伴吃草。从看云预览进入高清校园时，图书馆这对会留在你看到的位置，其余三对仍随机选点。动物位置和活动均为模拟。
 

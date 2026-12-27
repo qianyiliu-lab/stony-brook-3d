@@ -89,5 +89,15 @@
       "LRA_LU": 4.2,
       "dBTP": -3
     }
-  ]
+  ],
+  "recital": {
+    "file": "recital.mp3",
+    "seconds": 90,
+    "notes": 338,
+    "sha256": "6ddaf0afb7ceb485e5b4878c81e9ac99cb5c5fed4494cdd812d2aaf24e6078f0",
+    "bytes": 2002837,
+    "LUFS_I": -16.4,
+    "LRA_LU": 4.7,
+    "dBTP": -2.3
+  }
 }

@@ -1,6 +1,6 @@
 # West Campus Suite · 漫步石溪
 
-[Continuous listening edition](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html?v=suite1#walk-music) · [中文选曲](https://qianyiliu-lab.github.io/stony-brook-3d/credits-zh.html?v=suite1#walk-music) · [Walk from Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=suite1#roth-pond)
+[Continuous listening edition](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html?v=hall1#walk-music) · [中文选曲](https://qianyiliu-lab.github.io/stony-brook-3d/credits-zh.html?v=hall1#walk-music) · [Walk from Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=hall1#roth-pond)
 
 The eight performances last 11:56.05 in total. The continuous edition runs 11:44.73 after overlapping the ends of phrases. Times below refer to the continuous recording. The walk varies the order.
 
@@ -17,11 +17,17 @@ The eight performances last 11:56.05 in total. The continuous edition runs 11:44
 
 ## Listening on campus
 
-Tap the note in the panorama or on the lawn, or Music in the HD walk. Tap again to pause. Tap the title to skip, or hold the music control when the title is hidden. The HD walk embedded in the panorama uses the same media clock. Separate page loads start silent.
+Music is on by default after the first view is ready. When autoplay needs permission, a tap in the view or a movement key starts playback. Tap the note or Music to mute or resume. Tap the title to skip, or hold the music control when the title is hidden. The panorama and its embedded HD walk share one player and clock.
 
-The player selects a first piece for the current location when available. A change of scenery can influence the next selection but will never interrupt a piece. Each round exhausts all eight before another starts. The player excludes the previous five across rounds and avoids repeating the same pair where possible. If a file fails, it tries other playable pieces. A run of three playback errors stops automatic retry. The browser stores only recent track IDs and the unplayed list under `sbu-west-campus-music-1`. If storage is blocked the selection still works for the open page.
+The player selects a first piece for the current location when available. Each round plays all eight pieces. It excludes the previous five across rounds and varies the order when possible. A failed request tries another playable piece, up to three consecutive errors. Local storage holds recent track IDs and the unplayed list under `sbu-west-campus-music-1` and a mute preference under `sbu-walk-muted`. With storage disabled both work for the current page.
 
-Audio loads on demand. The walk requests a single MP3 (1.74–2.33 MB) and preloads the next near the end. It never requests the continuous edition. The individual tails run from 0.79 to 2.45 seconds. The player uses the original 70-second key animation only during the corresponding passage in Staller Recital. For browsers requiring a single user-activated media element the next piece reuses that element after the current one ends.
+The first request is one MP3 (1.74–2.33 MB). The next is preloaded near the end. A muted visit does not fetch audio. The continuous edition is only available on the listening pages. The individual transitions last 0.79 to 2.45 seconds. Browsers that require one activated media element reuse it between pieces.
+
+### At the Grand · 舞台上的独奏
+
+Entering [the Main Stage](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=hall1#concert-grand) starts a separate [90-second solo](../../../docs/tour/music/recital.mp3) once per visit. The solo is outside the eight-piece shuffle. The HD walk tests the actual auditorium boundary, so changing seats or stepping onto the stage keeps the same performance. A guest who muted the walk can unmute in the room to begin the solo.
+
+The interrupted piece fades and pauses in the second media element. It can resume on exit or after the solo. A nearly finished piece, the related suite arrangement or a browser that requires a single media element advances to another track instead. The solo follows all 338 key attacks and releases from the film. The shorter suite arrangement keeps the original 70-second animation.
 
 ## Production
 
@@ -37,4 +43,4 @@ python src/music/walk/album.py ../masters ../masters/West-Campus-Suite
 node production/music-check.cjs ../walk-check
 ```
 
-The scripts check decoded lengths and loudness. To publish a new mix, copy the eight MP3s to `docs/tour/music` and the continuous recording to `docs/tour/music/west-campus.mp3`. Update the measurements, check the timestamps on both credit pages, then run the browser check. The older film and the offline package have independent soundtracks.
+The scripts check decoded lengths and loudness. To publish a new mix, copy the eight MP3s to `docs/tour/music` and the continuous recording to `docs/tour/music/west-campus.mp3`. Update the measurements, check the timestamps on both credit pages, then run the browser check. For the hall, render the film session with `python src/music/act2/render.py --out ../film-masters` first. The piano and mechanics stems must be available under `COURTS_CACHE/film`. Run `python src/music/walk/recital.py ../solo` and copy `recital.js` to `docs/tour` and `recital.mp3` to `docs/tour/music`. The film and offline package retain their own soundtracks.

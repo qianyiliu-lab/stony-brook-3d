@@ -23,13 +23,14 @@ function browseSeats(){
     tr('Choose a view, or watch the sunset from the lawn. For birds and deer in motion, open HD walk.',
        '选个座位环顾四周，也可以去草坪看日落。想近距离观鸟、看鹿，可以进入高清步行。')+'</p>'+
     campusSeats.cards(tr)+'<div class="restLinks">'+
-    '<a id="watchClouds" href="sky.html?lang='+(zh?'zh':'en')+'&amp;v=lawn2">'+tr('Clouds in 360°   ↗','草坪看云 · 360°   ↗')+'</a>'+
+    '<a id="watchClouds" href="sky.html?lang='+(zh?'zh':'en')+'&amp;v=hall1">'+tr('Clouds in 360°   ↗','草坪看云 · 360°   ↗')+'</a>'+
     '<button id="watchWild" type="button">'+tr('Watch deer in HD   ↗','高清步行 · 看鹿   ↗')+'</button></div>');
   $('watchWild').onclick=()=>{modal.close();chooseWalk('deer')};
   sheet.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>go(b.dataset.seat))
 }
-window.campusMusic?.bind($('sound'),()=>current?.id||location.hash);
-const hd=id=>'hd.html?v=suite1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const walkScore=window.campusMusic?.bind($('sound'),()=>current?.id||location.hash);
+const panoramaVersion=id=>/^(roth-pond|sit-pond|hen|mallard|goose|flock)$/.test(id)?'hall1':'lawn2';
+const hd=id=>'hd.html?v=hall1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?122:innerWidth<740?128:innerWidth<820?133:138;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
@@ -62,7 +63,7 @@ function chooseWalk(destination){
       if(splash.querySelector(':scope > a'))show()
    }
  },250);
- cancel.onclick=()=>{clearInterval(timer);frame.remove();bar.remove()};
+ cancel.onclick=()=>{clearInterval(timer);frame.remove();bar.remove();walkScore?.arrive()};
  status.onclick=show
 }
 function aim(from,to){
@@ -237,7 +238,7 @@ async function loadDetail(){
  const token=fetching=new AbortController(),id=current.id;
  let url;
  try{
-   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v=lawn2',{signal:token.signal});
+   const response=await fetch('tour/detail/'+id+'-'+i+'.webp?v='+panoramaVersion(id),{signal:token.signal});
    if(!response.ok)throw Error(response.status);
    url=URL.createObjectURL(await response.blob());
    const t=await new T.TextureLoader().loadAsync(url);
@@ -281,7 +282,7 @@ async function openPlace(id){
    }
    releaseAtlas()
   }else{
-   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v=lawn2';
+   const loader=new T.TextureLoader(),url='tour/views/'+dest.id+'.webp?v='+panoramaVersion(dest.id);
    const newtex=await loader.loadAsync(url).catch(async e=>{
       if(ticket!==serial)throw e;
       await new Promise(ok=>setTimeout(ok,280));return loader.loadAsync(url)
@@ -294,10 +295,19 @@ async function openPlace(id){
    skyScene.rotation.set(dest.pitch,-dest.yaw,0,'YXZ');
    inverseBasis.copy(skyScene.quaternion).invert();
    scene=skyScene;current=dest;idx=isSeated()?catalogue.findIndex(v=>v.id===dest.at):catalogue.indexOf(dest);
-   cam.position.set(0,0,0);yaw=dest.yaw-(innerWidth<innerHeight&&dest.portrait||0);pitch=dest.pitch;fov=innerWidth<innerHeight?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18)
+   cam.position.set(0,0,0);
+   const portrait=innerWidth<innerHeight;
+   yaw=dest.yaw-(portrait&&dest.portrait||0);pitch=dest.pitch;
+   fov=portrait?Math.min(91,dest.fov*1.76):Math.max(49,dest.fov*1.18);
+   // Leave space for the tip of the extended bill in tall phone views.
+   if(portrait&&['mallard','hen','goose'].includes(dest.id)){
+     yaw+=({mallard:.031,hen:.012,goose:-.046})[dest.id];
+     fov=Math.max(fov,Math.min(91,360/Math.PI*Math.atan(.29*innerHeight/innerWidth)))
+   }
   }
   cam.far=180;cam.near=.03;fit();labels();render();
   document.documentElement.dataset.view=current.id;
+  walkScore?.arrive();
   $('loading').hidden=!graphicsPaused;
   history.replaceState(null,'',location.pathname+location.search+'#'+current.id)
  }catch(e){if(ticket===serial)fail(e)}
@@ -329,7 +339,7 @@ function places(){
  sheet.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{modal.close();goSpot(+b.dataset.spot)})
 }
 function info(){
- dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Tap the music note to play or pause. Tap the piece title or hold the note to skip.','点一下音符播放或暂停。点曲名或长按音符切换到下一首。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p><p><a href="between-classes/?lang='+(zh?'zh':'en')+'&amp;v=lawn2" target="_blank" rel="noopener">'+tr('Compare six views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗')+'</a></p>')
+ dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Music is on by default. Tap the note to mute or resume. Tap the title or hold the note to skip. The Main Stage has a solo piano performance.','配乐默认开启。点一下音符静音或继续，点曲名或长按音符切歌。进入斯托勒主厅会自动播放钢琴独奏。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p><p><a href="between-classes/?lang='+(zh?'zh':'en')+'&amp;v=lawn2" target="_blank" rel="noopener">'+tr('Compare six views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗')+'</a></p>')
 }
 function localDate(){const d=new Date();return new Date(+d-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
 function checkIn(){

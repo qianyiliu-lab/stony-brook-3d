@@ -48,7 +48,7 @@ function sync(){
    b.setAttribute('aria-pressed',String(b.dataset.sun===id));
    if(b.dataset.sun===id)$('range').setAttribute('aria-valuetext',b.textContent)
  }
- $('walk').href='hd.html?walk=1&lang='+lang()+'&v=suite1'+(id==='warm'?'':'&light='+id)+'#clouds'
+ $('walk').href='hd.html?walk=1&lang='+lang()+'&v=hall1'+(id==='warm'?'':'&light='+id)+'#clouds'
 }
 function remember(){
  address.searchParams.set('lang',lang());
@@ -64,7 +64,7 @@ function translate(){
  $('title').textContent=tr('The library lawn','图书馆草坪');
  $('hint').textContent=touch.matches?tr('Drag to look · Pinch to zoom','拖动环顾 · 双指缩放'):tr('Drag to look · Scroll to zoom','拖动环顾 · 滚轮缩放');
  $('about').textContent=tr('Live sky · Still panorama','实时天空 · 固定全景');
- $('campus').href='./?lang='+lang()+'&v=suite1#sit-lawn';
+ $('campus').href='./?lang='+lang()+'&v=hall1#sit-lawn';
  label('campus',tr('Courts of Light · Explore campus','Courts of Light · 校园漫游'));
  $('credits').textContent=tr('Credits','来源');$('credits').href=tr('credits.html','credits-zh.html');
  $('walk').querySelector('span').textContent=tr('HD walk','高清步行');
@@ -79,8 +79,8 @@ function translate(){
  caption();sync()
 }
 translate();
+const lawnScore=!intro&&window.campusMusic?.bind($('sound'),()=> 'clouds');
 if(intro)document.querySelector('.screen').hidden=true;
-else window.campusMusic?.bind($('sound'),()=> 'clouds');
 function unavailable(){
  if(intro)intro.fallback(window);
  failed=true;load.hidden=false;document.body.classList.remove('recovering');
@@ -244,6 +244,7 @@ async function build(){
  function reveal(){
    if(!started||lost||failed)return;
    draw();load.hidden=true;document.body.classList.remove('recovering');
+   if(!intro)lawnScore?.arrive(false);
    if(intro)intro.show(window,still=>{
      if(lost||failed)return;
      draw();still.width=canvas.width;still.height=canvas.height;

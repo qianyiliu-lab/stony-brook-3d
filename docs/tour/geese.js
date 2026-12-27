@@ -67,12 +67,12 @@ function campusGeese(T,D,scene){
      const yaw=atan2(dx,dz),y=level+bob;
      const pitch=.023*sin(phase)+.013*cos(2.07*phase);
      return {x,y,z,yaw,pitch,roll:.026*sin(phase*.78),dx,dz,speed,
-       morph:[max(0,-turn),max(0,turn),0,paddle,1-paddle,.48+.32*sin(phase*.68)],
+       morph:shapeSwimmer([max(0,-turn),max(0,turn),0,paddle,1-paddle,.48+.32*sin(phase*.68)],true),
        aim:[x+.046*size*sin(yaw),y+.207*size,z+.046*size*cos(yaw)]}
    }
    function show(a){
      mesh.position.set(a.x,a.y,a.z);mesh.rotation.set(a.pitch,a.yaw,a.roll,'YXZ');
-     for(let k=0;k<6;k++)mesh.morphTargetInfluences[k]=a.morph[k];
+     for(let k=0;k<a.morph.length;k++)mesh.morphTargetInfluences[k]=a.morph[k];
      hulls[i].set(a.x,a.z,a.dx,a.dz);strokes[i].set(size*1.422,a.morph[3]-.5,0)
    }
    family.add(mesh);
@@ -88,11 +88,11 @@ function campusGeese(T,D,scene){
    if(shared.has(g))return shared.get(g);
    const copy=new T.BufferGeometry();
    copy.index=g.index;copy.attributes={...g.attributes};
+   const p=copy.attributes.position=bankPositions.get(g)||g.attributes.position.clone();
    // The paddle shape keys also store the webbing and leg weights.
    // Undo the tucked swimming posture before rotating the ankles on land.
    if(g===src.mesh.geometry){
      const [,,,left,right]=g.morphAttributes.position;
-     const p=copy.attributes.position=g.attributes.position.clone();
      for(let j=0;j<p.count;j++){
        const f=(left.getY(j)+right.getY(j))/.033;
        if(f){
@@ -102,15 +102,16 @@ function campusGeese(T,D,scene){
      }
    }else if(g===iris?.geometry){
      // Keep the pinpoint sky reflections outside the corneal domes.
-     const p=copy.attributes.position=g.attributes.position.clone();
      for(let j=0;j<p.count;j++)if(g.attributes.color.getX(j)>.32){
        p.setX(j,p.getX(j)+.00113*Math.sign(p.getX(j)))
      }
    }
+   fitBankNeck(T,copy);
    copy.boundingSphere=new T.Sphere(new T.Vector3(0,.1,.08),.92);
    shared.set(g,copy);return copy
  }
  const poseShader=`
+   attribute vec3 bankReach,bankArc;
    uniform vec4 goosePose;
    uniform vec3 gooseL,gooseR;
    uniform vec4 gooseSlope;
@@ -128,18 +129,16 @@ function campusGeese(T,D,scene){
        return p;
      }
      float graze=goosePose.x;
-     float neck=smoothstep(.080,.222,high)*smoothstep(.120,.270,position.z);
-     float head=smoothstep(.218,.312,high);
-     // Unfold the tucked neck. Pivot the head independently so the
-     // mandible meets the turf before the cheek does.
+     float neck=smoothstep(.152,.454,high)*smoothstep(.120,.270,position.z);
      float shift=vector?0.:1.;
-     vec2 pivot=vec2(.131,.294)*shift;
-     vec2 skull=vec2(.451,.349)*shift;
-     p.y+=shift*(.139*smoothstep(.119,.311,high)*smoothstep(.14,.27,position.z)+
-                goosePose.w*smoothstep(.03,.24,high));
-     p.yz=brantaRot(-.75*graze*head)*(p.yz-skull)+skull;
-     p.yz=brantaRot(1.66*graze*neck)*(p.yz-pivot)+pivot;
-     vec2 axis=vec2(0.,.274)*shift;
+     if(vector){
+       // Surface normal, shadow caster and feathers all use the same bend.
+       p.yz=brantaRot(2.*mix(bankArc.z,bankReach.z,graze))*p.yz;
+     }else{
+       p.yz+=bankReach.xy*graze+bankArc.xy*(4.*graze*(1.-graze));
+       p.y+=goosePose.w*neck;
+     }
+     vec2 axis=vec2(0.,mix(.347,.298,graze))*shift;
      p.xz=brantaRot(goosePose.y*neck)*(p.xz-axis)+axis;
      p.yz=brantaRot(goosePose.z*smoothstep(-.117,.0,high))*p.yz;
      return p;
@@ -246,15 +245,25 @@ function campusGeese(T,D,scene){
      const {x,z,yaw}=point(step-.5);
      const c=cos(yaw),s=sin(yaw),index=Math.floor(step),beat=step-index;
      const phase=t*(id===3?3.14:2.81)+id;
-     const feed=ease((second-3.24)/1.13)*ease((8.35-second)/1.07);
-     const graze=feed*(.977+.023*sin(phase*2.14));
+     const feed=ease((second-3.08)/1.29)*ease((8.59-second)/1.31);
+     const graze=feed*(.988+.012*sin(phase*2.14));
      const turn=.61*sin(.75*t+id*3.73)*(.98-.81*feed)+.195*cos(.54*t+id*1.21);
-     const y=ground(x,z)+(.294-.025*graze+.006*sin(beat*PI))*size;
-     // Follow the fall of the bank with the neck, so the nibbling bill
-     // reaches grass even when the bird faces directly down the slope.
-     const beak=.692*size,az=yaw-.6*turn;
-     const lip=ground(x+sin(az)*beak,z+cos(az)*beak);
-     const pitch=(.201+Math.atan2(ground(x,z)-lip,beak))*graze+.012*sin(phase)*(1-feed);
+     const h=ground(x,z),y=h+(.294-.025*graze+.006*sin(beat*PI)**2)*size;
+     // The extended tip is 419 mm beyond the turn pivot. Solve height and
+     // horizontal reach together, as a steeper pitch shortens that reach.
+     const bob=.004*sin(phase*.57);
+     let pitch=.012*sin(phase)*(1-feed);
+     if(graze>0){
+       const side=-.419*sin(turn),reach=.298+.419*cos(turn),height=-.12334+bob;
+       const arc=hypot(height,reach);
+       let drop=.265;
+       for(let j=0;j<4;j++){
+         const span=Math.sqrt(arc*arc-drop*drop);
+         const lip=ground(x+size*(s*span+c*side),z+size*(c*span-s*side));
+         drop=max(.055,min(.5,.265+(h-lip)/size))
+       }
+       pitch+=(atan2(height,reach)+Math.asin(drop/arc))*graze
+     }
      const feet=[];
      const slope=[];
      for(let k=0;k<2;k++){
@@ -277,7 +286,7 @@ function campusGeese(T,D,scene){
      const b=point(step-.49),a=point(step-.51),v=min(1,second/1.6);
      const k=12*v*(1-v)/1.6/.02,dx=(b.x-a.x)*k,dz=(b.z-a.z)*k;
      return {x,y,z,yaw,pitch,roll:0,dx,dz,speed:hypot(dx,dz),feet,slope,
-       posture:[graze,turn,pitch,.004*sin(phase*.57)],
+       posture:[graze,turn,pitch,bob],
        aim:[x+(.05+.064*graze)*s*size,y+(.104-.146*graze)*size,z+(.05+.064*graze)*c*size]}
    }
    function show(a){

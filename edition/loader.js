@@ -9,7 +9,7 @@
    async function script(url){
      const el=document.createElement('script');
      const id=url.slice(5,-3);
-     const version=id==='hd-ui'?'suite1':['walk-pack','hd-light','lawn-arrive','deer','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
+     const version=['hd-ui','geese','deer','recital','bird-pose'].includes(id)?'hall1':['walk-pack','hd-light','lawn-arrive','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
      el.src=url.startsWith('tour/')?url+'?v='+version:url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
@@ -123,6 +123,25 @@
       if(packed?.framed.includes(i))slices=packed.read(new Uint8Array(await new Blob(slices).arrayBuffer()));
       const overrides={11:'melville',19:'meadow',65:'daylight',67:'surfaces',68:'grade-view'};
       if(overrides[i]){await script('tour/'+overrides[i]+'.js');continue}
+      // Keep the original 70 s animation for the suite. The solo has its own
+      // full 90 s note list, extended cadenza and final pedal release.
+      if(i===12){
+        const piano=await new Blob(slices).text();
+        const solo=piano.replace('D.playAction=t=>{','D.playAction=(t,recital)=>{')
+          .replace('sustain=sustainAt(t);','sustain=sustainAt(t,recital);')
+          .replace('function sustainAt(t){','function sustainAt(t,recital){')
+          .replace('of splitBars[bar]||[]','of (recital?{7:[2.25,3.67],15:[2.05,3.95],17:[1.53,2.58],19:[2.114,3.99],29:[2.17,4],33:[2.25,3.99]}:splitBars)[bar]||[]')
+          .replace('let gap=min(beat,4-beat);','let gap=recital&&bar>=34?min(beat+4*(bar-34),7.23-beat-4*(bar-34)):min(beat,4-beat);')
+          .replace('of keyboardScore[i]||[]','of (recital||keyboardScore)[i]||[]')
+          .replace('if(on>69&&t<2)','if(!recital&&on>69&&t<2)');
+        slices.length=0;slices.push(solo)
+      }
+      // Sample bill beads only after the neck, head and feather poses agree.
+      if(i===42){
+        const flock=await new Blob(slices).text();
+        slices.length=0;slices.push(flock.replace('const drips=typeof wetBills',
+          'if(!mode)articulatePond(T,entries,D.siteSurvey.pond);const drips=typeof wetBills'))
+      }
       // The water mirror resizes after rotations on a phone. Release its
       // old GPU handles in the lost context, before the first resize.
       if(i===43){
@@ -172,7 +191,7 @@
       const url=URL.createObjectURL(new Blob(slices,{type:'text/javascript'}));
       try{await script(url)}finally{URL.revokeObjectURL(url)}
       if(i===59){
-        await Promise.all(['light-cache','clouds','hd-light','glazing','landscape','people-detail','shore-seating','seats','rest','tailor','notebook','geese','deer'].map(n=>script('tour/'+n+'.js')));
+        await Promise.all(['light-cache','clouds','hd-light','glazing','landscape','people-detail','shore-seating','seats','rest','tailor','notebook','geese','deer','recital','bird-pose'].map(n=>script('tour/'+n+'.js')));
         building=init().then(()=>null,e=>e)
       }
    }

@@ -108,6 +108,17 @@ The 18 studio roof monitors at Staller follow the four groups in the [New York a
 
 ## Walk soundtrack
 
-Run `node production/music-check.cjs ../walk-check` from the repository root. The check verifies the eight MP3s and the continuous recording, simulates 256 rounds and tests audible output in the browser. It covers pausing, holding to skip, repeated skips, a return visit, recovery after an unavailable file and the chapter controls on both listening pages. The failed requests are simulated only against the local test server.
+Run `node production/music-check.cjs ../walk-check` from the repository root. The check verifies the eight walk tracks, the continuous recording, the hall solo and all 338 note events, simulates 256 rounds and tests audible output in the browser. It covers pausing, holding to skip, repeated skips, a return visit, recovery after an unavailable file and the chapter controls on both listening pages. The failed requests are simulated only against the local test server.
 
 Set `LONG_MUSIC=1` to wait through the first nine starts at normal speed. The check records transition times in `round.json` and takes about twelve minutes. Pass the deployed site URL with its trailing slash as a second argument to exercise the production pages. See the [recording notes](../src/music/walk/README.md) for the mix and track list.
+
+
+Run `node production/hall-check.cjs ../hall-check` for autoplay, switching to solo piano, camera changes, returning to the previous piece, mute persistence and direct entry. Set `CHECK_HD=1` to walk across the theatre doorway in both directions and check a late key attack and pedal release. `PHONE=1` uses a touch viewport, `COMPLETE_SOLO=1` waits through the full solo and `EMBED=1` checks the shared clock between the panorama and HD.
+
+## Wildlife movement
+
+The live HD page extends the existing bird poses before the droplet emitters sample them. The same curve drives the bill, eyes, feathers and body. The two bank geese solve pitch against the terrain at each bill tip. The deer use cubic skin weights from shoulder to head, with a fitted reference pose and live corrections for slope, chewing and head turns.
+
+- `python production/fit-neck.py` checks the six fitted neck frames against the shipped white-tail mesh using NumPy and SciPy. Use `--print` to inspect the coefficients in `docs/tour/deer.js`.
+- `node production/neck-check.cjs ../neck-check` measures bill and muzzle clearance, edge stretch through eleven deer poses and head speed. Set `PROOF=1` to save side views from the HD scene.
+- `node production/geese-check.cjs ../geese-check` tests an hour of flock trajectories, grounded steps and the wake shader. `node production/grazing-check.cjs ../grazing-check` tests alternate herd placements.

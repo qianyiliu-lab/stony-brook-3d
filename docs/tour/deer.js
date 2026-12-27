@@ -36,6 +36,8 @@ async function whiteTailGeometry(T,retry=false){
    const side=Number(x>0),r=Math.abs(x);
    const h=y<-.245?.455+(y+.245)*(.455/.70835):.7+y;
    const tip=curve((r-.094)/.062)*curve((y-.66)/.077);
+   const rise=(.133-y)/.226,at=(z-.239)/.246,under=(y+.306)/.166;
+   const chest=curve(at)*curve(rise)*curve(under);
    if(z<-.575&&y>.125){
      const q=curve((-z-.54+.33*(y-.26))/.17);
      // Shorten the raised flag, exposing the white underside only on a flick.
@@ -49,28 +51,17 @@ async function whiteTailGeometry(T,retry=false){
      const t=curve((z-.746)/.08)*curve((.58-y)/.037);
      weights(i,6,9,t);
      if(z>.827&&y<.559)mouth.push(i)
-   }else if(z>.07&&y>-.042){
-     // Blend across four consecutive rings with a cubic B-spline at the
-     // chest. A two-ring interpolation made a crease under the throat.
-     const along=(z-.38)*.59+(y-.115)*.807;
-     const height=y-.38+.5*(z-.57);
-     const nape=curve((.613-z)/.13);
-     const head=curve(height/.225)*(1-nape)+nape*curve((height+.068)/.35);
-     if(along<-.063)weights(i,0,0,0);
-     else if(head>=1)weights(i,6,6,0);
-     else{
-       // The poll starts turning before the preceding neck ring has
-       // settled. Keep both contributions as the throat meets the jaw.
-       const w=Math.max(4*curve((height+.205)/.205),clamp((along+.064)/.461)*5.87-.87);
-       const k=Math.floor(w),u=w-k,v=1-u,off=i*4;
-       const scale=(1-head)/6;
-       for(let j=0;j<4;j++)bones[off+j]=Math.max(0,Math.min(5,k+j-1));
-       blend[off]=v*v*v*scale;blend[off+1]=(4-6*u*u+3*u*u*u)*scale;
-       blend[off+2]=(4-6*v*v+3*v*v*v)*scale;blend[off+3]=u*u*u*scale;
-       if(head>0){
-         blend[off+2]+=blend[off+3];bones[off+3]=6;blend[off+3]=head
-       }
-     }
+   }else if(z>.033&&y>-.042){
+     // Oblique sections distribute the reach across the withers. The
+     // underside of the throat rolls forward sooner than the mane does.
+     const Y=h+.054*chest,Z=z-.075*chest;
+     const chestLine=Y+1.055*(Z-.497),jawLine=Y+.556*(Z-.655);
+     const along=chestLine+(jawLine-chestLine)*curve((Y+.422*(Z-.54)-.793)/.438)-.674;
+     const w=Math.min(7,Math.max(-1,along/.089));
+     const k=Math.floor(w),u=w-k,v=1-u,off=i*4;
+     for(let j=0;j<4;j++)bones[off+j]=Math.max(0,Math.min(6,k+j-1));
+     blend[off]=v*v*v/6;blend[off+1]=(4-6*u*u+3*u*u*u)/6;
+     blend[off+2]=(4-6*v*v+3*v*v*v)/6;blend[off+3]=u*u*u/6;
      if(z>.648&&z<.746&&y>.649&&y<.716&&r>.055)iris[side].push(i)
    }else if(y<.075&&(z>.011||z<-.265)){
      const front=z>0,l=(front?0:2)+side,b=11+l*3;
@@ -88,8 +79,6 @@ async function whiteTailGeometry(T,retry=false){
    const u=z<-.59&&y>.137?.7+y:foot;
    // Tuck the lower breastbone into the chest, preserving both shoulder
    // sockets and the front knees. Fade through the shoulder to the neck.
-   const rise=(.133-y)/.226,at=(z-.239)/.246,under=(y+.306)/.166;
-   const chest=curve(at)*curve(rise)*curve(under);
    if(chest){
      // Inverse-transpose of the breast adjustment. Preserve the source
      // shading normals at UV boundaries instead of welding the seams.
@@ -228,8 +217,19 @@ function whiteTailActor(T,D,asset,material,size,phase){
  const temp=V(),delta=V(),end=V(),q=new T.Quaternion(),r=new T.Quaternion(),u=new T.Quaternion(),headQ=new T.Quaternion();
  const angle=new T.Euler(0,0,0,'YXZ'),one=V(1,1,1),origin=V(0,.699,.331),poll=V(0,1.324,.608);
  const jaw=V(0,1.274,.719),tail=V(0,.944,-.588),ear=[V(-.092,1.398,.56),V(.092,1.398,.56)];
- const limbs=[[.151,.458],[.211,.506],[.272,.545],[.35,.566],[.44,.591]].map(([y,z])=>V(0,.7+y,z));
- const guide=limbs.map(()=>V());
+ // Polynomial fit to the neck frames from production/fit-neck.py.
+ // Each row holds neutral Y, Z and pitch, followed by four joint corrections.
+ const sections=[
+   [0.85,0.46,0.0,-0.06341,0.02347,0.26912,0.02502,0.0205,0.06176,-0.10794,-0.0548,-0.347,0.04693,0.01458,0.28102],
+   [0.9,0.496,0.0,-0.09273,0.15663,0.61805,-0.17545,-0.19693,0.34529,0.1301,0.11223,-0.64176,-0.04824,-0.03627,0.21647],
+   [0.959,0.523,0.0,-0.16522,0.20186,1.0915,-0.00645,-0.08758,0.33527,-0.10408,-0.11478,-1.50397,0.02958,0.05404,0.82702],
+   [1.044,0.538,0.0,-0.24748,0.53283,1.15863,-0.46121,-0.47375,0.61039,0.43776,-0.06977,-0.39164,-0.17573,0.07895,-0.3846],
+   [1.123,0.56,0.0,-0.8162,0.60522,1.11866,0.60491,-0.44498,3.16514,-0.69255,-0.03021,-5.08621,0.2443,-0.04526,2.31209],
+   [1.324,0.608,0.0,-0.69923,1.27059,1.209,-1.03599,-1.4689,0.0,1.01714,0.55461,-0.0,-0.31513,-0.14904,0.0]
+ ];
+ const curveAt=(row,k,g)=>row[k]+g*(row[3+k]+g*(row[6+k]+g*(row[9+k]+g*row[12+k])));
+ const limbs=sections.map(([y,z])=>V(0,y,z));
+
  const skull=V(),body=V(),place=V(),hooves=Array.from({length:4},()=>V());
  const {min,max,hypot,sin,cos,atan2,sqrt,PI}=Math;
  const clamp=(x,a=0,b=1)=>min(b,max(a,x));
@@ -250,6 +250,7 @@ function whiteTailActor(T,D,asset,material,size,phase){
      a0:atan2(B.z-A.z,B.y-A.y),a1:atan2(C.z-B.z,C.y-B.y),pa:V(),pb:V(),pc:V()}
  });
  const step=(x,start)=>curve((x-start)/.65)-curve((x-start-9.48)/.85);
+ const soft=x=>{const u=clamp(x);return u*u*u*(10+u*(6*u-15))};
  const omega=new T.Quaternion();
  const floor=(x,z)=>D.outdoorY(x,z);
  const aim=V();
@@ -257,8 +258,10 @@ function whiteTailActor(T,D,asset,material,size,phase){
    const tx=sin(yaw),tz=cos(yaw),t=time+phase;
    const cycle=19.67+1.64*sin(phase*1.68),seg=(t%cycle+cycle)%cycle;
    const bite=sin(t*5.7+.45*sin(t*2.1));
-   const glance=curve((seg-10.74)/1.31)*(1-curve((seg-15.61)/1.95));
-   const see=mode??max(glance,curious);
+   // Blend a spontaneous glance with curiosity. Neither the start of an
+   // approach nor the instant the two responses meet should snap the head.
+   const glance=soft((seg-10.52)/1.69)*(1-soft((seg-15.47)/2.23));
+   const see=mode??(1-(1-glance)*(1-curve(curious)));
    const forage=1-see;
    const advance=.183*(step(seg,4.05)+step(seg,4.79))*.5-.088;
    x+=tx*size*advance;z+=tz*size*advance;
@@ -266,37 +269,43 @@ function whiteTailActor(T,D,asset,material,size,phase){
    root.position.set(x,y,z);root.rotation.y=yaw;
    const terrain=(X,Z)=>(floor(x+size*(tz*X+tx*Z),z+size*(-tx*X+tz*Z))-y)/size;
    const grade=clamp((terrain(0,-.6)-terrain(0,.25))/.85,-.116,.116);
-   const trunk=.006+.039*forage+grade;
+   const trunk=.003+.090*forage+grade;
    body.set(.008*sin(t*.97),.702-.003*forage+.0028*sin(t*2.8),-.138);
    omega.setFromEuler(angle.set(trunk,0,.009*sin(t*.8)));
    place.set(0,.7,-.138);set(0,place,body,omega);
    const spine=bones[0].matrixWorld;
-   const look=.154*sin(.72*t+1.17)+.072*cos(t*1.152);
-   const scan=see*(.345*sin(t*.862)+.186*cos(t*1.51));
-   // Fit the muzzle to the grass under its projected feeding point.
-   const pitch=.961*forage+see*(.036*sin(t*2.84)-.019)+.023*bite*forage;
-   const az=look+scan;
-   const grazingY=terrain(az*.898,.999)+.038-.009*bite;
-   headQ.setFromEuler(angle.set(pitch,az+.108*sin(t*1.93)*forage,.047*sin(t*1.45)+.024));
+   const gaze=t=>.154*sin(.72*t+1.17)+.072*cos(t*1.152)+see*(.345*sin(t*.862)+.186*cos(t*1.51));
+   // The head leads a turn. The shoulder follows by a fraction, keeping
+   // the poll and the throat directly behind the skull during a look.
+   const pitch=1.209*forage+see*(.039*sin(t*2.84)-.02)+.027*bite*forage;
+   const az=gaze(t),heading=.71*gaze(t-.115);
+   headQ.setFromEuler(angle.set(pitch,az+.085*sin(t*1.93)*forage,.035*sin(t*1.45)+.017));
    const muzzle=delta.set(0,-.069,.268).applyQuaternion(headQ);
    const base=end.copy(origin).applyMatrix4(spine);
    const length=origin.distanceTo(poll),offset=atan2(poll.z-origin.z,poll.y-origin.y);
+   const grazingY=terrain(muzzle.x+.59*sin(heading),base.z+muzzle.z+.59*cos(heading)-.094)+.016-.007*bite;
    const drop=Math.acos(clamp((grazingY-base.y-muzzle.y)/length,-.98,.95))-offset;
-   const angleNeck=drop*forage+(.036+.084*sin(t*.743))*see;
+   const alertPitch=.026+.061*sin(t*.743);
+   const angleNeck=drop*forage+alertPitch*see;
+   r.setFromEuler(angle.set(angleNeck,heading,0));
+   skull.copy(poll).sub(origin).applyQuaternion(r).add(base);
+   skull.z-=forage*(.094+.060*see);
+   const correctionY=skull.y-curveAt(sections[5],0,forage);
+   const correctionZ=skull.z-curveAt(sections[5],1,forage);
+   const neutral=.093*forage,ct=cos(neutral),sn=sin(neutral);
    for(let i=1;i<=5;i++){
-     const f=i/5;
-     q.setFromEuler(angle.set(transitionPitch(f,trunk,angleNeck),az*f,.009*(1-f)));
-     const ref=limbs[i-1],p=guide[i-1];
-     // Interpolate adjacent cross-sections around the shoulder, with
-     // increasing bend at the base and a gentler curve under the jaw.
+     const f=i/6,weight=curve(f),row=sections[i-1];
+     const ref=limbs[i-1],p=delta;
      place.copy(ref).applyMatrix4(spine);
-     p.copy(ref).sub(origin).applyQuaternion(r.setFromEuler(angle.set(angleNeck,az,0))).add(base);
-     p.z+=forage*[.015,.083,.103,.063,.054][i-1];
-     p.y+=forage*[.0,.059,.080,.070,.059][i-1];
-     place.lerp(p,curve(.056+f*1.2));
-     set(i,ref,place,q)
+     const offsetY=place.y-(.7-.003*forage+(ref.y-.7)*ct-(ref.z+.138)*sn);
+     const offsetZ=place.z-(-.138+(ref.y-.7)*sn+(ref.z+.138)*ct);
+     p.set(place.x*(1-weight)+skull.x*weight,
+       curveAt(row,0,forage)+(1-weight)*offsetY+weight*correctionY,
+       curveAt(row,1,forage)+(1-weight)*offsetZ+weight*correctionZ);
+     const tilt=curveAt(row,2,forage)+(trunk-neutral)*(1-weight)+alertPitch*see*weight;
+     q.setFromEuler(angle.set(tilt,heading*weight,.01*(1-f)*sin(t*.8)));
+     set(i,ref,p,q)
    }
-   skull.copy(poll).sub(origin).applyQuaternion(q).add(base);
    set(6,poll,skull,headQ);
    for(let i=0;i<2;i++){
      const sign=i?1:-1,beat=sin(1.91*t+i*5.32);
@@ -346,7 +355,6 @@ function whiteTailActor(T,D,asset,material,size,phase){
    aim.applyMatrix4(root.matrixWorld);
    return see
  }
- function transitionPitch(f,trunk,target){return trunk+(target-trunk)*curve(f*1.19)}
  return {root,mesh,aim,bones,hooves,update,size,detail}
 }
 
@@ -594,7 +602,7 @@ function grazingLayout(D,seed,matchLawn=false){
        const yaw=a-face*(face===side?.82+rand()*.428:1.21+rand()*.49),u=side*(spacing*.5+(rand()-.5)*.22),v=side*(.302+rand()*.305);
        const px=x+u*cos(a)+v*sin(a),pz=z-u*sin(a)+v*cos(a);
        if(!safe(px,pz,yaw,size))break;
-       row.pair.push({x:px,z:pz,yaw,size,phase:(side<0?2.71:10.72)+rand()*1.31+3.9*k,alert:0})
+       row.pair.push({x:px,z:pz,yaw,size,phase:(side<0?2.71:10.72)+rand()*1.31+3.9*k,alert:0,interest:0})
      }
      if(row.pair.length!==2)continue;
      if(!meadowLookout(D,row,step,false)||!meadowLookout(D,row,step,true))continue;
@@ -642,7 +650,9 @@ function campusDeer(T,D,scene){
      if(!rig.root.visible)continue;
      rig.detail.visible=d<12;
      const attention=baking?0:Math.min(1,Math.max(0,(4.19-d)/1.36));
-     a.alert+=(attention-a.alert)*(1-Math.exp(-dt*(attention>a.alert?3.27:.97)));
+     const follow=attention>a.alert?4.33:2.39;
+     a.interest+=(attention-a.interest)*(1-Math.exp(-dt*follow));
+     a.alert+=(a.interest-a.alert)*(1-Math.exp(-dt*follow));
      let phase=t*clockScale;
      if(opening?.includes(a)&&D.lawnTime)phase=6.3+(D.lawnTime(t)-6.3)*clockScale;
      a.raised=rig.update(a.x,a.z,a.yaw,phase,a.alert)
