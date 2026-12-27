@@ -108,6 +108,15 @@ audio{display:block;max-width:100%;width:315px;height:42px}
  h2{margin-bottom:10px}
  tr,.files,.score{break-inside:avoid}
 }
+
+#walk-music{scroll-margin-top:20px}
+.suite-cues{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:0 0 22px}
+.suite-cues a{display:flex;align-items:center;gap:.8em;min-height:44px;padding:0 8px;border-bottom:1px solid #273c4526;font-size:15px;text-decoration:none;line-height:1.3}
+.suite-cues a:hover,.suite-cues a:focus-visible{background:#273c450b;text-decoration:underline}
+.suite-cues a[aria-current]{background:#19343d;color:#fff8ea;border-radius:4px}
+.suite-cues span{font:12px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.025em;color:var(--rust)}
+.suite-cues a[aria-current] span{color:#f4c391}
+@media(max-width:850px){.suite-cues{grid-auto-flow:row;grid-template-columns:1fr}}
 </style>
 </head>
 <body id="top">
@@ -247,11 +256,23 @@ audio{display:block;max-width:100%;width:315px;height:42px}
  <section id="studio">
   <div><span class="key">04 &nbsp; / &nbsp; STUDIO</span><h2>配乐与制作</h2></div>
   <div>
-   <div class="score">
-    <div><strong>光落庭间 II</strong><em lang="en">Courts of Light II</em></div>
-    <audio controls preload="none" src="score.mp3" aria-label="试听 70 秒网页循环版"><a href="score.mp3">试听网页配乐</a></audio>
+   <div class="score" id="walk-music">
+    <div><strong>漫步石溪</strong><em>8 首 · 11 分 45 秒</em></div>
+    <audio controls preload="none" src="tour/music/west-campus.mp3" aria-label="试听《漫步石溪》全曲"><a href="tour/music/west-campus.mp3">试听《漫步石溪》</a></audio>
    </div>
-   <p>这里可试听配乐《光落庭间 II》的 70 秒网页循环版。影片用 90 秒完整混音，原创旋律与配器由 AI 辅助创作。钢琴、木管和弦乐采用 <a href="https://github.com/sgossner/VCSL">VCSL</a> 和 <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a> 的 CC0 单音采样。录音与制作人员包括 Sam Gossner、Simon Dalzell 和 Elan Hickler。</p>
+<div class="suite-cues" role="group" aria-label="选曲试听">
+ <a href="tour/music/arch.mp3" data-at="0"><span>00:00</span>穿过拱门</a>
+ <a href="tour/music/bricks.mp3" data-at="89.64"><span>01:30</span>阳光下的砖路</a>
+ <a href="tour/music/grove.mp3" data-at="176.45"><span>02:56</span>橡树下的圆舞曲</a>
+ <a href="tour/music/page.mp3" data-at="266.41"><span>04:26</span>读到这一页</a>
+ <a href="tour/music/plaza.mp3" data-at="357.05"><span>05:57</span>下课以后</a>
+ <a href="tour/music/pond.mp3" data-at="445.21"><span>07:25</span>罗斯池的涟漪</a>
+ <a href="tour/music/concert.mp3" data-at="530.76"><span>08:51</span>斯托勒音乐厅</a>
+ <a href="tour/music/dusk.mp3" data-at="604.34"><span>10:04</span>草坪上的余晖</a>
+</div>
+<script defer src="tour/suite.js?v=suite1"></script>
+   <p>从<a href="./?lang=zh&amp;v=suite1#roth-pond">罗斯池</a>出发，点一下音符就能边走边听。七首新曲由 AI 辅助创作，音乐厅一曲改编自<a href="score.mp3">原来的 70 秒主题</a>。漫游时曲序会参考你所在的地点和最近听过的曲目。上方的<a href="tour/music/west-campus.mp3">连续试听版</a>按固定顺序，从拱门一路走到图书馆草坪。</p>
+   <p>影片使用《光落庭间 II》的 90 秒完整混音，旋律和配器由 AI 辅助创作。影片与漫游配乐还使用了 <a href="https://github.com/sgossner/VCSL">VCSL</a> 和 <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a> 的 CC0 单音采样。录音与制作人员包括 Sam Gossner、Simon Dalzell 和 Elan Hickler。</p>
    <p>20 秒短片<a href="between-classes/?lang=zh&amp;v=melody1&amp;film=sky#film">《云过石溪》</a>沿用了《光落庭间 II》开头的四个音。配乐由 AI 辅助创作，混音时加入了 VCSL 和 VSCO 2 CE 的三角钢琴、竖琴与低音提琴采样。<a href="tour/clips/sky-over-melville.mp3?v=melody1">单独试听配乐（MP3）</a></p>
    <p>异地环境录音和拟音包括 Thimras 的<a href="https://opengameart.org/content/park-ambiences">公园声景</a>、Voltiment555 的<a href="https://opengameart.org/content/book-flip-sounds">翻页声</a>与 rubberduck 的<a href="https://opengameart.org/content/40-cc0-water-splash-slime-sfx">水声</a>，均按 CC0 取用。脚步等声音由程序合成。影片没有在校园现场收音。</p>
    <h3>场景与渲染</h3>

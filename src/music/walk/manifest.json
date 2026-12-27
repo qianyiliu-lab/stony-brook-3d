@@ -1,0 +1,93 @@
+{
+  "album": {
+    "file": "west-campus.mp3",
+    "seconds": 704.73,
+    "sha256": "6d868a05e46daef91b753a989a9c01611f10756b797c2beb745829b6a2117bcd",
+    "bytes": 15567385,
+    "LUFS_I": -16.3,
+    "LRA_LU": 5.1,
+    "dBTP": -2.2
+  },
+  "pieces": [
+    {
+      "file": "arch.mp3",
+      "cue": 0,
+      "seconds": 91.89,
+      "bytes": 1926019,
+      "sha256": "f19ca2d430b4ec7662341312a2be14514abaa2e4f40e47af0b983f19797f02ba",
+      "LUFS_I": -16.3,
+      "LRA_LU": 6.9,
+      "dBTP": -2.3
+    },
+    {
+      "file": "bricks.mp3",
+      "cue": 89.64,
+      "seconds": 88.23,
+      "bytes": 1912006,
+      "sha256": "668ae511f02ecaaa0ae2075aeac5ff87c60cdcd487918b28b289f3e8a0bfb22b",
+      "LUFS_I": -16.3,
+      "LRA_LU": 4.3,
+      "dBTP": -2.3
+    },
+    {
+      "file": "grove.mp3",
+      "cue": 176.45,
+      "seconds": 90.75,
+      "bytes": 2068250,
+      "sha256": "24fc48105654632c95919d1396d53c4135696198c18b60664c38dee5d5094e0e",
+      "LUFS_I": -16.3,
+      "LRA_LU": 5.4,
+      "dBTP": -2.2
+    },
+    {
+      "file": "page.mp3",
+      "cue": 266.41,
+      "seconds": 92.41,
+      "bytes": 1898082,
+      "sha256": "8f85a9e8802f47867e4891fdd32cddd29e3577ebfa20d4c6cdb7d39eacffe639",
+      "LUFS_I": -16.3,
+      "LRA_LU": 4,
+      "dBTP": -2.3
+    },
+    {
+      "file": "plaza.mp3",
+      "cue": 357.05,
+      "seconds": 90.61,
+      "bytes": 1943563,
+      "sha256": "302f0db22b5579b086b10f85d249a7d75477363654ce3533a9051a78a1c02ff0",
+      "LUFS_I": -16.3,
+      "LRA_LU": 6.1,
+      "dBTP": -2.2
+    },
+    {
+      "file": "pond.mp3",
+      "cue": 445.21,
+      "seconds": 86.77,
+      "bytes": 1936877,
+      "sha256": "83efd36f450b2672e34047dc69273fc61df97085a982fe85d913fe36bb9adb8c",
+      "LUFS_I": -16.3,
+      "LRA_LU": 6.5,
+      "dBTP": -2.3
+    },
+    {
+      "file": "concert.mp3",
+      "cue": 530.76,
+      "seconds": 75,
+      "bytes": 1742472,
+      "sha256": "c11fb93623e628887c1c8bb21f352fa9a6b61846bb2d8c7c0c22d6a24e0b6c36",
+      "LUFS_I": -16.3,
+      "LRA_LU": 1.8,
+      "dBTP": -4
+    },
+    {
+      "file": "dusk.mp3",
+      "cue": 604.34,
+      "seconds": 100.39,
+      "bytes": 2328871,
+      "sha256": "2ca25e503611a6369ca6349af811039cd5d6dfb7f01ff5545ff7f077fe74e8ce",
+      "LUFS_I": -16.3,
+      "LRA_LU": 4.2,
+      "dBTP": -3
+    }
+  ]
+}

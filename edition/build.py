@@ -40,6 +40,8 @@ if '--offline' in sys.argv:sys.exit()
 
 (out/'chunks').mkdir(parents=True,exist_ok=True)
 for f in r.iterdir():
+ # Keep the live music player and production notes separate from the offline credits.
+ if f.name in {'credits.html','credits-zh.html'} and (out/f.name).exists():continue
  if f.is_file() and (f.suffix!='.js' or f.name=='data.js') and f.name!='index.html':
   shutil.copy2(f,out/f.name)
 (out/'.nojekyll').touch()
@@ -60,6 +62,7 @@ with (base/'English/resources.gz').open('rb') as f:
   (out/name).write_bytes(b)
   chunks.append([name,len(b),sha])
 loader=(d/'loader.js').read_text(encoding='utf8').replace('__CHUNKS__',json.dumps(chunks)).replace('__BOUNDARIES__',json.dumps(offsets))
+html=html.replace('</head>','<link rel="stylesheet" href="tour/walk-score.css?v=suite1"><script defer src="tour/walk-score.js?v=suite1"></script></head>')
 html=html.split('<script src=')[0]+'<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=swift1"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js"></script><script>'+loader+'</script></body></html>'
 (out/'hd.html').write_text(html,encoding='utf8')
 print(len(chunks),len(scripts),start,(base/'English/resources.gz').stat().st_size)

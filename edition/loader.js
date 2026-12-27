@@ -9,7 +9,7 @@
    async function script(url){
      const el=document.createElement('script');
      const id=url.slice(5,-3);
-     const version=['walk-pack','hd-ui','hd-light','lawn-arrive','deer','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
+     const version=id==='hd-ui'?'suite1':['walk-pack','hd-light','lawn-arrive','deer','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
      el.src=url.startsWith('tour/')?url+'?v='+version:url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}

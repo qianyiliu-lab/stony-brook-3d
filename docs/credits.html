@@ -108,7 +108,16 @@ audio{display:block;max-width:100%;width:315px;height:42px}
  h2{margin-bottom:10px}
  tr,.files,.score{break-inside:avoid}
 }
-h1,h2,.score strong{letter-spacing:.01em}.top{flex-wrap:wrap}.top .caps{letter-spacing:.1em}body{line-height:1.65}</style>
+h1,h2,.score strong{letter-spacing:.01em}.top{flex-wrap:wrap}.top .caps{letter-spacing:.1em}body{line-height:1.65}
+#walk-music{scroll-margin-top:20px}
+.suite-cues{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:0 0 22px}
+.suite-cues a{display:flex;align-items:center;gap:.8em;min-height:44px;padding:0 8px;border-bottom:1px solid #273c4526;font-size:15px;text-decoration:none;line-height:1.3}
+.suite-cues a:hover,.suite-cues a:focus-visible{background:#273c450b;text-decoration:underline}
+.suite-cues a[aria-current]{background:#19343d;color:#fff8ea;border-radius:4px}
+.suite-cues span{font:12px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.025em;color:var(--rust)}
+.suite-cues a[aria-current] span{color:#f4c391}
+@media(max-width:850px){.suite-cues{grid-auto-flow:row;grid-template-columns:1fr}}
+</style>
 </head>
 <body id="top">
 <header>
@@ -207,8 +216,20 @@ h1,h2,.score strong{letter-spacing:.01em}.top{flex-wrap:wrap}.top .caps{letter-s
 <p>Fictional figures use <a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md">CC0 assets</a> from <a href="https://static.makehumancommunity.org/assets/assetpacks.html">MakeHuman Community</a>. The <a href="https://mint.gg/free-3d-models/mallard-duck">mallard</a> and <a href="https://mint.gg/free-3d-models/canada-goose">Canada goose</a> use Mint CC0 models with custom poses, paths and wakes. Source licenses apply to their respective assets.</p>
 <p>The HD walk uses the mesh and maps from Mint's <a href="https://mint.gg/free-3d-models/white-tailed-doe">White-tailed Doe</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). The articulated deer, feeding poses, shoreline geese, wakes and observation views were adapted for the tour. The <a href="https://extapps.dec.ny.gov/docs/administration_pdf/deer2.pdf">New York State DEC field guide</a> informed the autumn coats. Wildlife positions and behaviours are simulated. The seats and field notes are artistic interpretations.</p></div></section>
 <section id="studio"><div><span class="key">04 / STUDIO</span><h2>Sound and production</h2></div><div>
-<div class="score"><div><strong>Courts of Light II</strong><em>70-second web loop</em></div><audio preload="none" controls src="score.mp3" aria-label="Original score"><a href="score.mp3">Listen</a></audio></div>
-<p>The 90-second film features an original AI-assisted score. Piano, winds and strings use CC0 samples from <a href="https://github.com/sgossner/VCSL">VCSL</a> and <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a>. Recording and production credits include Sam Gossner, Simon Dalzell and Elan Hickler.</p>
+<div class="score" id="walk-music"><div><strong>West Campus Suite</strong><em>8 pieces · 11:45</em></div><audio preload="none" controls src="tour/music/west-campus.mp3" aria-label="Listen to West Campus Suite"><a href="tour/music/west-campus.mp3">Listen to the suite</a></audio></div>
+<div class="suite-cues" role="group" aria-label="Jump to a movement">
+ <a href="tour/music/arch.mp3" data-at="0"><span>00:00</span>Through the Arch</a>
+ <a href="tour/music/bricks.mp3" data-at="89.64"><span>01:30</span>Sunlit Bricks</a>
+ <a href="tour/music/grove.mp3" data-at="176.45"><span>02:56</span>Under the Oaks</a>
+ <a href="tour/music/page.mp3" data-at="266.41"><span>04:26</span>An Open Book</a>
+ <a href="tour/music/plaza.mp3" data-at="357.05"><span>05:57</span>Between Lectures</a>
+ <a href="tour/music/pond.mp3" data-at="445.21"><span>07:25</span>Ripples on Roth Pond</a>
+ <a href="tour/music/concert.mp3" data-at="530.76"><span>08:51</span>Staller Recital</a>
+ <a href="tour/music/dusk.mp3" data-at="604.34"><span>10:04</span>Last Light on the Lawn</a>
+</div>
+<script defer src="tour/suite.js?v=suite1"></script>
+<p>Start at <a href="./?lang=en&amp;v=suite1#roth-pond">Roth Pond</a> and tap the music note. Seven new AI-assisted pieces join the Staller recital, adapted from the <a href="score.mp3">original 70-second theme</a>. The walk varies the order with your route and listening history. The <a href="tour/music/west-campus.mp3">continuous recording</a> above takes a fixed path from the arch to the library lawn.</p>
+<p>The 90-second film features an original AI-assisted score. The film and walk also use CC0 instrumental samples from <a href="https://github.com/sgossner/VCSL">VCSL</a> and <a href="https://versilian-studios.com/vsco-community/">VSCO 2 CE</a>. Recording and production credits include Sam Gossner, Simon Dalzell and Elan Hickler.</p>
 <p>The 20-second short <a href="between-classes/?lang=en&amp;v=melody1&amp;film=sky#film">Sky over Melville</a> opens with the four-note theme from <i>Courts of Light II</i>. The AI-assisted performance is layered with grand piano, harp and double bass samples from VCSL and VSCO 2 CE. <a href="tour/clips/sky-over-melville.mp3?v=melody1">Listen to the score (MP3)</a>.</p>
 <p>CC0 field recordings made elsewhere include <a href="https://opengameart.org/content/park-ambiences">park ambience</a> by Thimras, <a href="https://opengameart.org/content/book-flip-sounds">page turns</a> by Voltiment555 and <a href="https://opengameart.org/content/40-cc0-water-splash-slime-sfx">splashes</a> by rubberduck. Footsteps were synthesized.</p>
 <h3>Rendering</h3><p>The film combines Blender screen recordings, Cycles sequences, moves over still renders and WebGL camera work at 24 fps. Both landscape and portrait versions are available in English and Chinese.</p>

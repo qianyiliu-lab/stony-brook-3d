@@ -15,12 +15,13 @@ for(const [file,as] of ['isc','s-1450','international-student-center'].includes(
  const link=document.createElement('link');link.rel='preload';link.as=as;if(as==='image')link.crossOrigin='anonymous';link.href='tour/'+file;document.head.append(link)
 }
 </script>
-<script defer src="tour/three.min.js"></script><script defer src="tour/seats.js?v=grove3"></script><script defer src="tour/app.js?v=swift1"></script>
+<link rel="stylesheet" href="tour/walk-score.css?v=suite1"><script defer src="tour/walk-score.js?v=suite1"></script>
+<script defer src="tour/three.min.js"></script><script defer src="tour/seats.js?v=grove3"></script><script defer src="tour/app.js?v=suite1"></script>
 </head><body>
 <canvas id="stage" aria-label="Interactive campus" tabindex="0"></canvas>
 <div id="shade"></div>
 <header><div id="word"><small>STONY BROOK &nbsp; / &nbsp; NY</small><strong id="brand">Courts of Light</strong></div>
-<div class="cluster"><button id="language">中文</button><button id="help" aria-label="Help">?</button><button id="clean" aria-label="Hide controls">⛶</button></div></header>
+<div class="cluster"><button id="language">中文</button><button id="sound" type="button" hidden></button><button id="help" aria-label="Help">?</button><button id="clean" aria-label="Hide controls">⛶</button></div></header>
 <button id="show" hidden aria-label="Show controls">☰</button>
 <div id="loading" role="status">Loading…</div>
 <button id="visit" hidden></button>

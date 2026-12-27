@@ -105,3 +105,9 @@ The Melville east landing, path joints, west lobby light spill and low branch cl
 Tree prototypes have a small number of unassigned normals. Before capturing the glass environment, the renderer restores missing directions from adjacent faces and includes the full sky sphere in the capture distance. Invalid radiance in one source texel can spread to many levels during roughness filtering. The bake rejects non-finite binary16 values.
 
 The 18 studio roof monitors at Staller follow the four groups in the [New York aerial survey](https://gis.ny.gov/orthoimagery). The local 2024 laser returns give a vertical drop of about 0.53 m per metre along the slope. The north-facing window frames use the existing studio grid. Folded edges, seams, surface finish and pane colours are visual estimates.
+
+## Walk soundtrack
+
+Run `node production/music-check.cjs ../walk-check` from the repository root. The check verifies the eight MP3s and the continuous recording, simulates 256 rounds and tests audible output in the browser. It covers pausing, holding to skip, repeated skips, a return visit, recovery after an unavailable file and the chapter controls on both listening pages. The failed requests are simulated only against the local test server.
+
+Set `LONG_MUSIC=1` to wait through the first nine starts at normal speed. The check records transition times in `round.json` and takes about twelve minutes. Pass the deployed site URL with its trailing slash as a second argument to exercise the production pages. See the [recording notes](../src/music/walk/README.md) for the mix and track list.

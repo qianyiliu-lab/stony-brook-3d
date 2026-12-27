@@ -27,6 +27,7 @@ function startUI(){
     <p>在「去哪里」选择室内、校园或水景。进入室内后可沿走廊和楼梯走动。选择池塘水鸟会贴近水面跟拍，拖动画面能改变跟拍角度。</p>
     <p>拖动旋转视线，滚轮或双指缩放。使用 WASD、箭头键或触屏方向键移动，按 Shift 加速。飞行时 Q / E 控制高度。点小地图可俯瞰校园。</p>
     <p>双击画面回到当前机位。按 H 隐藏界面，空格切换导览，F 切换步行，L 更改光线。打卡面板内可保存当前视角的明信片。</p>
+    <p id="musicHelp"></p>
     <p id="restHelp"></p>
     <p><a id="album" target="_blank" rel="noopener" style="color:inherit"></a></p>
     <small>室内仅覆盖部分公共空间。高程、地图和公开影像的年代不同，局部为艺术推演。请勿用于现实导航。</small>
@@ -64,12 +65,14 @@ function startUI(){
   <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> &nbsp; / &nbsp; NYS ITS · USGS 2024 &nbsp; / &nbsp; <a href="credits.html" target="_blank" rel="noopener">来源</a></footer>
   <button id="restore" hidden>显示界面</button>`;
  const map=$('map'),c=map.getContext('2d'),img=D.surveyMaterial.map.image;
- const song=new Audio();song.preload="none";song.src="score.mp3";song.loop=true;song.volume=.48;
- $('sound').onclick=async()=>{
-   if(song.paused){
-     try{await song.play();$('sound').textContent=t('配乐 开')}catch{$('sound').textContent=t('音频不可用')}
-   }else{song.pause();$('sound').textContent=t('配乐 关')}
- };
+ // In the embedded walk the panorama owns the same soundtrack.
+ const music=window.campusMusic?.bind($('sound'),()=>{
+   if(resting.sky)return 'clouds';
+   if(wild)return 'deer';
+   if(walk&&anchor?.id)return anchor.id;
+   return items[idx]?.id||location.hash
+ });
+ if(!music)$('sound').hidden=true;
  $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
  const pos=camera.position,dir=()=>camera.getWorldDirection(V());
  let keys={},idx=0,walk=false,anchor=null,tour=false,tourAt=0,tourIdx=0,play=0,last=0,tick=0,free=false,track=false,phi=0,height=0,distance=1;
@@ -578,7 +581,8 @@ function startUI(){
     nearRoom();
     resting.scan(walk&&!tour?anchor:null);
     checkTrail(walk&&!resting.active,idx);
-   if(D.playAction&&(!song.paused||D.playhead)){D.playhead=!song.paused;D.playAction(D.playhead?song.currentTime:-1)}
+   const pianoTime=window.campusMusic?.pianoTime??-1;
+   if(D.playAction&&(pianoTime>=0||D.playhead)){D.playhead=pianoTime>=0;D.playAction(pianoTime)}
     draw(now*.001);
     resting.afterDraw();
     if(first){first=false;tourAt=performance.now()}
@@ -659,7 +663,8 @@ function startUI(){
    for(const el of all('.subgroup')){
      const z=zones[el.dataset.section];el.textContent=choose(items[z[0]].en,z[1]);
    }
-   $('sound').textContent=t(song.paused?'配乐 关':'配乐 开');
+   music?.refresh();
+   $('musicHelp').textContent=music?choose('Tap Music to play or pause. Tap the piece title or hold Music to skip.','点「配乐」播放或暂停。点曲名或长按「配乐」切换到下一首。'):'';
    $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');
    document.querySelector('footer a:last-child').href=choose('credits.html','credits-zh.html');

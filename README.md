@@ -10,6 +10,10 @@ An independent 3D reconstruction of Stony Brook University's West Campus by **Qi
 
 The first-person view appears once the first HD frame is ready. If the browser interrupts graphics, the viewer can briefly show a still while rebuilding the scene. [View the Melville east approach](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#east-walk). Its stair landing, paving joints and planting edges are estimates pending field photographs.
 
+### Music for the walk
+
+From [Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=suite1#roth-pond), tap the music note to hear the flute and guitar. Tap the track title to skip. The player remembers recent pieces, plays all eight before starting another round and keeps going as you enter the HD walk. Music loads only when you turn it on. [Listen to West Campus Suite](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html?v=suite1#walk-music) in a fixed order (11:45) or see the [recording notes](src/music/walk/README.md).
+
 ### Watch the sky on your phone
 
 [Open the library lawn in 360°](https://qianyiliu-lab.github.io/stony-brook-3d/sky.html?lang=en&v=lawn2) · [中文看云](https://qianyiliu-lab.github.io/stony-brook-3d/sky.html?lang=zh&v=lawn2)
@@ -80,7 +84,7 @@ The two 90-second edits feature real Blender screen recordings, Cycles animation
 - [Blender 4.5 LTS scene, part 001](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook.blend.001) and [part 002](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook.blend.002). Join both files in order using 7-Zip or the restoration script.
 - [GLB exchange model](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook-GLB.zip) with embedded materials and simplified close-up vegetation.
 - [Original production sources and resources](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Source.zip) and [Chinese exhibition package](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Showcase.zip). The source archive excludes raw survey tiles, third-party reference photos, temporary renders and installed tools.
-- [Film mix](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/master.wav) · [Music only](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/score.wav) · [Tour loop](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/loop.wav)
+- [Film mix](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/master.wav) · [Music only](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/score.wav) · [Original 70-second tour loop](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/loop.wav)
 
 To restore the original v2.0 delivery, clone this repository and run `python restore.py` with Python 3.10+ and an authenticated GitHub CLI, or place the nine files listed in `assets.json` under `downloads/` first. Allow at least 14 GB free. The script writes to a new `Restored/` directory and checks all 128 files against their SHA-256 digests.
 
@@ -111,6 +115,8 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 [六个机位的新旧画面对照](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn2) · [《两节课之间》中文竖版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-zh.mp4?v=grove3) · [英文横版](https://qianyiliu-lab.github.io/stony-brook-3d/tour/clips/between-classes-en.mp4?v=grove3) ｜ 30 秒，从湖岸到草坪，沿路看看加拿大鹅、读书的同学和低头吃草的鹿。
 
+[在罗斯池边听音乐](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=suite1#roth-pond)时，点右上角的音符开启配乐，点曲名切歌。音乐开启后才加载，从快速漫游进入高清步行时可以接着听。八首播完再重新排曲，尽量避开刚听过的旋律。也可以[单独听《漫步石溪》连续版](https://qianyiliu-lab.github.io/stony-brook-3d/credits-zh.html?v=suite1#walk-music)，全长 11 分 45 秒。
+
 快速版的「坐一会儿」可以预览四处坐姿全景。在高清步行里，走到空长椅、草阶或平缓的草坪上按 **R** 坐下，再按一次起身。在草坪和草阶上按 **V** 看云，再按一次回到原来的视角。按 **T** 播放或暂停暮色延时，**L** 切换时段。[对比三种光线下的云层](https://qianyiliu-lab.github.io/stony-brook-3d/between-classes/?lang=zh&v=lawn2#sky)。天空和时段均为模拟。按 **J** 翻开校园手记。在湖边点水面试试涟漪，按 **B** 观察水鸟。按 **G** 找鹿，再按 **B** 近看、**N** 换一只、**C** 保存照片。手机可以点画面里的按钮。四对鹿在绿地中结伴吃草。从看云预览进入高清校园时，图书馆这对会留在你看到的位置，其余三对仍随机选点。动物位置和活动均为模拟。
 
 [国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#isc) 位于梅尔维尔图书馆一层 S-1450。从[馆内走廊](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh#melville-library-galleria)直接走进 S-1450，房间与走廊共享三维空间，摇杆或 WASD 可自由移动。点击地图标记家乡，或选择仅盖章。打卡记录留在当前浏览器。门位、空间尺度和家具布局根据现有平面与照片估算。中心模型、二维码与双语海报见上方链接。旧版离线包与影片保持原样。
@@ -137,7 +143,7 @@ This independent, unofficial 3D reconstruction includes estimated geometry and i
 - [SBU-Source.zip](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/SBU-Source.zip) 含制作代码、打包后的运行资源、材质与剪辑记录等 1,207 个文件。仓库 src 便于查看脚本，完整制作资料请从发行包解压到独立目录。原始测绘 LAS、参考影像、工具安装包、渲染中间帧与临时缓存未纳入。
 - [StonyBrook-GLB.zip](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook-GLB.zip) 为通用交换模型。
 - Blender 4.5 LTS 原生文件有 [001](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook.blend.001) 与 [002](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.0.0/StonyBrook.blend.002) 两个按字节切分的卷。下载到同一目录后用 7-Zip 合并，或按下方说明恢复全部成品。
-- 影片混音 master.wav、纯音乐 score.wav、漫游音乐 loop.wav 独立提供。原始许可与素材署名请见[资料来源](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html)。
+- 影片混音 master.wav、纯音乐 score.wav、原版 70 秒漫游音乐 loop.wav 独立提供。原始许可与素材署名请见[资料来源](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html)。
 
 ### 恢复完整交付目录
 
