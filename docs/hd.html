@@ -80,22 +80,70 @@ const campusLanguage=(()=>{
  });
 }
 </script>
-<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=steady3"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js"></script><script>(async()=>{
+<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=swift1"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js"></script><script>(async()=>{
  const msg=document.querySelector('#status'),bar=document.querySelector('#splash progress');
  const {choose,t}=campusLanguage;
  function announce(text){msg.dataset.step=text;msg.textContent=t(text)}
  try{
    if(!window.DecompressionStream||!window.crypto.subtle)throw Error(t('请使用新版 Chrome、Edge、Safari 或 Firefox 打开网页'));
    const entries=[["chunks/df24220afea3b50a386e.bin", 6291456, "df24220afea3b50a386eb85fe89275ad0f283dbd7ec8652d809375ebf34dff06"], ["chunks/418e1e5a81fb5d0aba45.bin", 6291456, "418e1e5a81fb5d0aba45b0f06ac9a73cc4e48ded2cb7a9372e6453734a9e5b03"], ["chunks/faf6d6810d0962f8f61e.bin", 6291456, "faf6d6810d0962f8f61eb59843d3c5f5255007a36c1b9ced0aaeba7a1b2e0395"], ["chunks/7e92d6db2ec942ad88eb.bin", 6291456, "7e92d6db2ec942ad88ebc5bdacfb7d44f3a360b5252a480dd5e048139524356f"], ["chunks/eaeca4c94d4162648530.bin", 6291456, "eaeca4c94d41626485304bbcad0c114128ec24f0e6d84b0ced071e81c86bbd97"], ["chunks/a040600a80767349297d.bin", 6291456, "a040600a80767349297d77ea5acaae5626743e4200400f54f8d5a618e31160c7"], ["chunks/4edc09b37aa28c21b7bc.bin", 6291456, "4edc09b37aa28c21b7bccce1b3d94513b857d663f87b0fc9caaa0364b43ac935"], ["chunks/3e92cf633dc31270f0c0.bin", 6291456, "3e92cf633dc31270f0c0434333aff15398a0ef12db9df39b7b2f47bd4b5a2bc3"], ["chunks/b8fe00eab4009867ce89.bin", 6291456, "b8fe00eab4009867ce89677594027916e22e195205698593dcde9de7c46d85a3"], ["chunks/85f95ac9444668616228.bin", 6291456, "85f95ac9444668616228c9312225c64a7819577a8959cb49365d8a50d54fb941"], ["chunks/cbe5fae6b0e625502daa.bin", 6291456, "cbe5fae6b0e625502daa6efa7e3eacc365aa202b552b426c5ec77c93845f6ec8"], ["chunks/9dcd2f1064ab72fca8a3.bin", 6291456, "9dcd2f1064ab72fca8a3161198352714b39d5d05cf162b34adf4de1c1152a8fe"], ["chunks/b24df5b8348f23d330bc.bin", 6291456, "b24df5b8348f23d330bcddf814f555b92bb2c056fe4e67972bf5ef7897f0b208"], ["chunks/90405c5fbb138f97401f.bin", 6291456, "90405c5fbb138f97401f6caef0854369fcd7e02690c57acb692bba9fbe3a8a67"], ["chunks/bafbbd4057e04f80bd16.bin", 6291456, "bafbbd4057e04f80bd16a6b08ca91ec761e7cdd04acb66af529e91310c46ae62"], ["chunks/caa973191547b679d510.bin", 6291456, "caa973191547b679d510c57481e96080e1812c8333d8fe2a9828727c1a7c2568"], ["chunks/8d279f02b542e433e6df.bin", 6291456, "8d279f02b542e433e6df7853d31fdc30f17adbadcdd79e4471846b81f085a7d4"], ["chunks/3d4a583b32c991c8dda7.bin", 6291456, "3d4a583b32c991c8dda70066d68d9e93d5dfffbf86b4667b1018a1ecb98544df"], ["chunks/21ff95c38f5a921d43d0.bin", 6291456, "21ff95c38f5a921d43d0f5c66ff7b0ce682609e7709a69e0deb20882d7c09d67"], ["chunks/5d0dacbcea4d9547b9b8.bin", 6291456, "5d0dacbcea4d9547b9b8383a30f1dc2446afdb6b4dabb4cddb0fce0e505c1d8c"], ["chunks/4516f53cbc5d9f8173e6.bin", 6291456, "4516f53cbc5d9f8173e6e198b66520921ce4c081b21a7f2ad49b094b3f80b482"], ["chunks/1847a93f6c3621323183.bin", 6291456, "1847a93f6c36213231839030e05d163ce8c6b55dbc3230391b4e261a8f423a47"], ["chunks/6d3e65346a53c5d6cc7b.bin", 3506402, "6d3e65346a53c5d6cc7bc6db0c4ed6b5f0dff921e7e9077f846eb6c9f72aa815"]], sizes=new Array(entries.length).fill(0);
-   const total=entries.reduce((n,[p,len])=>n+len,0);
-   function update(){
-     const n=sizes.reduce((a,b)=>a+b,0);
-     HTMLProgressElement.prototype && Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,"value").set.call(bar,n/total*6);
-     announce(choose('Loading campus  ','下载校园模型  ')+(n/1000000).toFixed(1)+' / '+Math.ceil(total/1000000)+' MB');
+   const revised=new Set(['people-detail','daylight','seats']);
+   async function script(url){
+     const el=document.createElement('script');
+     const id=url.slice(5,-3);
+     const version=['walk-pack','hd-ui','hd-light','lawn-arrive','deer','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
+     el.src=url.startsWith('tour/')?url+'?v='+version:url;
+     try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
+     finally{el.remove()}
+   }
+
+   const sizesJs=[[0, 669884], [669884, 21430357], [21430357, 21437565], [21437565, 21452978], [21452978, 21457303], [21457303, 21463282], [21463282, 26540906], [26540906, 26547599], [26547599, 26553139], [26553139, 26626339], [26626339, 26656894], [26656894, 27224674], [27224674, 27314849], [27314849, 27676376], [27676376, 27741405], [27741405, 28875273], [28875273, 28877775], [28877775, 28902017], [28902017, 29930224], [29930224, 29937579], [29937579, 29971993], [29971993, 29976486], [29976486, 29985124], [29985124, 29989692], [29989692, 29993125], [29993125, 30002918], [30002918, 31552307], [31552307, 32244372], [32244372, 32332260], [32332260, 34640176], [34640176, 34735050], [34735050, 34745945], [34745945, 34756908], [34756908, 34761666], [34761666, 34776443], [34776443, 34792365], [34792365, 34803654], [34803654, 34973996], [34973996, 39155357], [39155357, 46520321], [46520321, 52429512], [52429512, 52434227], [52434227, 52455435], [52455435, 52472242], [52472242, 52478394], [52478394, 52525009], [52525009, 52527410], [52527410, 52542287], [52542287, 52571074], [52571074, 52574046], [52574046, 52585898], [52585898, 52599678], [52599678, 52705027], [52705027, 52708781], [52708781, 90638246], [90638246, 90767678], [90767678, 90835065], [90835065, 90855883], [90855883, 116109536], [116109536, 116175014], [116175014, 127170909], [127170909, 192021438], [192021438, 196043741], [196043741, 197268348], [197268348, 197277212], [197277212, 197286099], [197286099, 208146165], [208146165, 208160534], [208160534, 208167988], [208167988, 208175460], [208175460, 208181812], [208181812, 208188001], [208188001, 208208791]];
+   const query=new URLSearchParams(location.search);
+   let preview;
+   if(window===top&&location.hash==='#clouds'&&!query.has('render')&&!query.has('model')&&
+      !query.has('noPreview')&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType)){
+     // The arrival view is optional. A blocked iframe must not stall HD.
+     preview=new Promise(done=>{
+       const release=()=>{clearTimeout(timer);removeEventListener('lawn-preview',release);done()};
+       const timer=setTimeout(release,4600);
+       addEventListener('lawn-preview',release);
+       script('tour/lawn-arrive.js').catch(release)
+     })
    }
    const cache=await window.caches?.open('courts-hd-v1').catch(()=>null);
+   let packed=null;
+   if(!query.has('full')&&!query.has('model')&&(!query.has('render')||query.has('packed'))){
+     // A repeat visitor may have the original 23 verified blocks on disk.
+     // Reuse them intact. Never download the second pack on a warm visit.
+     const stored=await cache?.keys().catch(()=>null);
+     const urls=new Set(stored?.map(r=>r.url));
+     const missing=rows=>rows.reduce((sum,[file,len])=>
+       sum+(urls.has(new URL(file,document.baseURI).href)?0:len),0);
+     const remaining=missing(entries);
+     if(remaining||query.has('packed')){
+       try{
+         await script('tour/walk-pack.js');
+         const p=globalThis.campusWalkPack;
+         if(p?.source?.length===entries.length&&entries.every((row,i)=>p.source[i]===row[2])&&
+            p.bounds.length===sizesJs.length&&p.entries.length>0&&typeof p.read==='function'&&
+            (query.has('packed')||missing(p.entries)<remaining))packed=p;
+       }catch{/* Missing or stale recipe: original stream stays available. */}
+     }
+   }
+   const blocks=packed?.entries||entries;
+   const total=blocks.reduce((n,[p,len])=>n+len,0);
+   const descriptor=Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,'value');
+   let lastDisplay=-1;
+   function update(){
+     const n=sizes.reduce((a,b)=>a+b,0);
+     // Avoid invalidating the splash for every small network buffer.
+     if(n<total&&n-lastDisplay<300000)return;
+     lastDisplay=n;
+     descriptor.set.call(bar,Math.max(descriptor.get.call(bar),n/total*6));
+     announce(choose('Loading campus  ','下载校园模型  ')+(n/1000000).toFixed(1)+' / '+(total/1000000).toFixed(1)+' MB');
+   }
    async function get(i){
-     const [file,len,sha]=entries[i];
+     const [file,len,sha]=blocks[i];
      for(let retry=0;retry<3;retry++){
        const abort=new AbortController();
        let timer;
@@ -103,16 +151,17 @@ const campusLanguage=(()=>{
        try{
          extend();sizes[i]=0;
          const hit=(!retry&&cache)?await cache.match(file).catch(()=>null):null;
-         const r=hit||await fetch(file,{signal:abort.signal,cache:retry?'reload':'default'});
+         const r=hit||await fetch(file,{signal:abort.signal,priority:parallel===1?'low':'auto',cache:retry?'reload':'default'});
          if(!r.ok)throw Error('HTTP '+r.status);
-         const reader=r.body.getReader(),parts=[];
+         const reader=r.body.getReader(),data=new ArrayBuffer(len),view=new Uint8Array(data);
          while(true){
            const {value,done}=await reader.read();if(done)break;
-           extend();parts.push(value);sizes[i]+=value.byteLength;update()
+           if(value.byteLength>len-sizes[i]){await reader.cancel();throw Error(t('文件不完整'))}
+           extend();view.set(value,sizes[i]);sizes[i]+=value.byteLength;update()
          }
-         const data=await new Blob(parts).arrayBuffer();
+         if(sizes[i]!==len)throw Error(t('文件不完整'));
          const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
-         if(actual!==sha||data.byteLength!==len)throw Error(t('文件不完整'));
+         if(actual!==sha)throw Error(t('文件不完整'));
          if(!hit&&cache)cache.put(file,new Response(data)).catch(()=>{});
          return data
        }catch(e){
@@ -123,37 +172,29 @@ const campusLanguage=(()=>{
    }
    // Download in parallel, inflate in order, evaluate each script at its byte boundary.
    // Release completed buffers as we go. Cache entries never bypass integrity checks.
-   let next=0,first=0;
+   // Reserve browser connections for the foreground until the sky is
+   // interactive. Keep one background model request running throughout.
+   let next=0,first=0,parallel=preview?1:5;
    const work=new Map();
    function schedule(){
-     while(next<entries.length&&next<first+5){
+     while(next<blocks.length&&next<first+parallel){
        work.set(next,get(next).then(data=>({data}),error=>({error})));next++;
      }
    }
+   preview?.then(()=>{parallel=5;schedule()});
    const source=new ReadableStream({async pull(controller){
       schedule();const {data,error}=await work.get(first);
       if(error){controller.error(error);return}
       work.delete(first++);controller.enqueue(new Uint8Array(data));schedule();
-      if(first===entries.length)controller.close()
+      if(first===blocks.length)controller.close()
    }});
    const bytes=source.pipeThrough(new DecompressionStream('gzip')).getReader();
-   const revised=new Set(['rest','people-detail','deer','clouds','hd-light','daylight','light-cache','hd-ui','seats']);
-   async function script(url){
-     const el=document.createElement('script');
-     const id=url.slice(5,-3);
-     const version=['glazing','rest','clouds','light-cache'].includes(id)?'lawn2':id==='hd-light'?'lawn1':revised.has(id)?'grove3':'grove1';
-     el.src=url.startsWith('tour/')?url+'?v='+version:url;
-     try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
-     finally{el.remove()}
-   }
    let pos=0,part,offset=0,release,building;
-   const sizesJs=[[0, 669884], [669884, 21430357], [21430357, 21437565], [21437565, 21452978], [21452978, 21457303], [21457303, 21463282], [21463282, 26540906], [26540906, 26547599], [26547599, 26553139], [26553139, 26626339], [26626339, 26656894], [26656894, 27224674], [27224674, 27314849], [27314849, 27676376], [27676376, 27741405], [27741405, 28875273], [28875273, 28877775], [28877775, 28902017], [28902017, 29930224], [29930224, 29937579], [29937579, 29971993], [29971993, 29976486], [29976486, 29985124], [29985124, 29989692], [29989692, 29993125], [29993125, 30002918], [30002918, 31552307], [31552307, 32244372], [32244372, 32332260], [32332260, 34640176], [34640176, 34735050], [34735050, 34745945], [34745945, 34756908], [34756908, 34761666], [34761666, 34776443], [34776443, 34792365], [34792365, 34803654], [34803654, 34973996], [34973996, 39155357], [39155357, 46520321], [46520321, 52429512], [52429512, 52434227], [52434227, 52455435], [52455435, 52472242], [52472242, 52478394], [52478394, 52525009], [52525009, 52527410], [52527410, 52542287], [52542287, 52571074], [52571074, 52574046], [52574046, 52585898], [52585898, 52599678], [52599678, 52705027], [52705027, 52708781], [52708781, 90638246], [90638246, 90767678], [90767678, 90835065], [90835065, 90855883], [90855883, 116109536], [116109536, 116175014], [116175014, 127170909], [127170909, 192021438], [192021438, 196043741], [196043741, 197268348], [197268348, 197277212], [197277212, 197286099], [197286099, 208146165], [208146165, 208160534], [208160534, 208167988], [208167988, 208175460], [208175460, 208181812], [208181812, 208188001], [208188001, 208208791]];
-   const descriptor=Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,'value');
    Object.defineProperty(bar,'value',{set(v){descriptor.set.call(this,Math.max(descriptor.get.call(this),4.1+3.9*v/8))},get(){return descriptor.get.call(this)}});
    window.finishData=new Promise(ok=>release=ok);
-   for(const [i,[start,end]] of sizesJs.entries()){
+   for(const [i,[start,end]] of (packed?.bounds||sizesJs).entries()){
       if(start!==pos)throw Error('Unexpected script boundary');
-      const slices=[];
+      let slices=[];
       while(pos<end){
          if(!part||offset===part.length){part=(await bytes.read()).value;offset=0}
          if(!part)throw Error('Unexpected end of campus data');
@@ -161,6 +202,7 @@ const campusLanguage=(()=>{
          slices.push(part.subarray(offset,offset+take));pos+=take;offset+=take
       }
       if(i===69||i===72)continue;
+      if(packed?.framed.includes(i))slices=packed.read(new Uint8Array(await new Blob(slices).arrayBuffer()));
       const overrides={11:'melville',19:'meadow',65:'daylight',67:'surfaces',68:'grade-view'};
       if(overrides[i]){await script('tour/'+overrides[i]+'.js');continue}
       // The water mirror resizes after rotations on a phone. Release its

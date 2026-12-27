@@ -28,8 +28,8 @@ function browseSeats(){
   $('watchWild').onclick=()=>{modal.close();chooseWalk('deer')};
   sheet.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>go(b.dataset.seat))
 }
-const hd=id=>'hd.html?v=lawn2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
-const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?145:innerWidth<740?150:innerWidth<820?155:160;
+const hd=id=>'hd.html?v=swift1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?122:innerWidth<740?128:innerWidth<820?133:138;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
 const corridor=()=>interior()&&current!==isc;

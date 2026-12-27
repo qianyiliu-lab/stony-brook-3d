@@ -1,7 +1,7 @@
 'use strict';
 // Eye-level interactions. Keep the collision controller at the last legal foot
 // position, including during the bend. A sitting eye is never a walking origin.
-function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,stop,reset,choose}){
+function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,stop,reset,choose,opening}){
  const $=id=>document.getElementById(id),hud=$('hud'),pos=camera.position;
  const menu=$('breaks'),tab=$('rest'),dot=$('seatPin'),near=$('sitHere'),tools=$('seatTools');
  const journal=campusNotebook({T,scene,camera,people,choose,reduced,images:menu.getElementsByTagName('img')});
@@ -192,7 +192,23 @@ function campusRest({T,D,scene,people,camera,step,reduced,depart,arrive,hide,sto
  function locate(id){
    if(/^clouds(-picnic|-steps)?$/.test(id)){
      if(!locate('sit-'+(id.split('-')[1]||'lawn')))return false;
-     if(transition)transition.sky=true;else skyView();
+     if(id==='clouds'&&opening){
+       // The view is already seated. Preserve the user's camera on handoff,
+       // and keep the authored home orientation for the first V keypress.
+       const shot=opening;opening=null;
+       transition=null;skyReturn=seat.home.slice();
+       pos.fromArray(seat.eye);
+       setView(shot.pitch,shot.heading,shot.fov);
+       // Start the visible lawn at the captured pose. A slow first shader
+       // compile must not skip several seconds of the sky or the first bite.
+       let started;
+       D.lawnTime=t=>{
+         if(started===undefined&&window.ready)started=t;
+         return started===undefined?6.3:6.3+Math.max(0,t-started)
+       };
+       campusClouds.advance(shot.time-6.3);
+       address('clouds');updateControls()
+     }else if(transition)transition.sky=true;else skyView();
      return true
    }
    if(id==='geese'){

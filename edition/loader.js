@@ -5,15 +5,63 @@
  try{
    if(!window.DecompressionStream||!window.crypto.subtle)throw Error(t('请使用新版 Chrome、Edge、Safari 或 Firefox 打开网页'));
    const entries=__CHUNKS__, sizes=new Array(entries.length).fill(0);
-   const total=entries.reduce((n,[p,len])=>n+len,0);
-   function update(){
-     const n=sizes.reduce((a,b)=>a+b,0);
-     HTMLProgressElement.prototype && Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,"value").set.call(bar,n/total*6);
-     announce(choose('Loading campus  ','下载校园模型  ')+(n/1000000).toFixed(1)+' / '+Math.ceil(total/1000000)+' MB');
+   const revised=new Set(['people-detail','daylight','seats']);
+   async function script(url){
+     const el=document.createElement('script');
+     const id=url.slice(5,-3);
+     const version=['walk-pack','hd-ui','hd-light','lawn-arrive','deer','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
+     el.src=url.startsWith('tour/')?url+'?v='+version:url;
+     try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
+     finally{el.remove()}
+   }
+
+   const sizesJs=__BOUNDARIES__;
+   const query=new URLSearchParams(location.search);
+   let preview;
+   if(window===top&&location.hash==='#clouds'&&!query.has('render')&&!query.has('model')&&
+      !query.has('noPreview')&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType)){
+     // The arrival view is optional. A blocked iframe must not stall HD.
+     preview=new Promise(done=>{
+       const release=()=>{clearTimeout(timer);removeEventListener('lawn-preview',release);done()};
+       const timer=setTimeout(release,4600);
+       addEventListener('lawn-preview',release);
+       script('tour/lawn-arrive.js').catch(release)
+     })
    }
    const cache=await window.caches?.open('courts-hd-v1').catch(()=>null);
+   let packed=null;
+   if(!query.has('full')&&!query.has('model')&&(!query.has('render')||query.has('packed'))){
+     // A repeat visitor may have the original 23 verified blocks on disk.
+     // Reuse them intact. Never download the second pack on a warm visit.
+     const stored=await cache?.keys().catch(()=>null);
+     const urls=new Set(stored?.map(r=>r.url));
+     const missing=rows=>rows.reduce((sum,[file,len])=>
+       sum+(urls.has(new URL(file,document.baseURI).href)?0:len),0);
+     const remaining=missing(entries);
+     if(remaining||query.has('packed')){
+       try{
+         await script('tour/walk-pack.js');
+         const p=globalThis.campusWalkPack;
+         if(p?.source?.length===entries.length&&entries.every((row,i)=>p.source[i]===row[2])&&
+            p.bounds.length===sizesJs.length&&p.entries.length>0&&typeof p.read==='function'&&
+            (query.has('packed')||missing(p.entries)<remaining))packed=p;
+       }catch{/* Missing or stale recipe: original stream stays available. */}
+     }
+   }
+   const blocks=packed?.entries||entries;
+   const total=blocks.reduce((n,[p,len])=>n+len,0);
+   const descriptor=Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,'value');
+   let lastDisplay=-1;
+   function update(){
+     const n=sizes.reduce((a,b)=>a+b,0);
+     // Avoid invalidating the splash for every small network buffer.
+     if(n<total&&n-lastDisplay<300000)return;
+     lastDisplay=n;
+     descriptor.set.call(bar,Math.max(descriptor.get.call(bar),n/total*6));
+     announce(choose('Loading campus  ','下载校园模型  ')+(n/1000000).toFixed(1)+' / '+(total/1000000).toFixed(1)+' MB');
+   }
    async function get(i){
-     const [file,len,sha]=entries[i];
+     const [file,len,sha]=blocks[i];
      for(let retry=0;retry<3;retry++){
        const abort=new AbortController();
        let timer;
@@ -21,16 +69,17 @@
        try{
          extend();sizes[i]=0;
          const hit=(!retry&&cache)?await cache.match(file).catch(()=>null):null;
-         const r=hit||await fetch(file,{signal:abort.signal,cache:retry?'reload':'default'});
+         const r=hit||await fetch(file,{signal:abort.signal,priority:parallel===1?'low':'auto',cache:retry?'reload':'default'});
          if(!r.ok)throw Error('HTTP '+r.status);
-         const reader=r.body.getReader(),parts=[];
+         const reader=r.body.getReader(),data=new ArrayBuffer(len),view=new Uint8Array(data);
          while(true){
            const {value,done}=await reader.read();if(done)break;
-           extend();parts.push(value);sizes[i]+=value.byteLength;update()
+           if(value.byteLength>len-sizes[i]){await reader.cancel();throw Error(t('文件不完整'))}
+           extend();view.set(value,sizes[i]);sizes[i]+=value.byteLength;update()
          }
-         const data=await new Blob(parts).arrayBuffer();
+         if(sizes[i]!==len)throw Error(t('文件不完整'));
          const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
-         if(actual!==sha||data.byteLength!==len)throw Error(t('文件不完整'));
+         if(actual!==sha)throw Error(t('文件不完整'));
          if(!hit&&cache)cache.put(file,new Response(data)).catch(()=>{});
          return data
        }catch(e){
@@ -41,37 +90,29 @@
    }
    // Download in parallel, inflate in order, evaluate each script at its byte boundary.
    // Release completed buffers as we go. Cache entries never bypass integrity checks.
-   let next=0,first=0;
+   // Reserve browser connections for the foreground until the sky is
+   // interactive. Keep one background model request running throughout.
+   let next=0,first=0,parallel=preview?1:5;
    const work=new Map();
    function schedule(){
-     while(next<entries.length&&next<first+5){
+     while(next<blocks.length&&next<first+parallel){
        work.set(next,get(next).then(data=>({data}),error=>({error})));next++;
      }
    }
+   preview?.then(()=>{parallel=5;schedule()});
    const source=new ReadableStream({async pull(controller){
       schedule();const {data,error}=await work.get(first);
       if(error){controller.error(error);return}
       work.delete(first++);controller.enqueue(new Uint8Array(data));schedule();
-      if(first===entries.length)controller.close()
+      if(first===blocks.length)controller.close()
    }});
    const bytes=source.pipeThrough(new DecompressionStream('gzip')).getReader();
-   const revised=new Set(['rest','people-detail','deer','clouds','hd-light','daylight','light-cache','hd-ui','seats']);
-   async function script(url){
-     const el=document.createElement('script');
-     const id=url.slice(5,-3);
-     const version=['glazing','rest','clouds','light-cache'].includes(id)?'lawn2':id==='hd-light'?'lawn1':revised.has(id)?'grove3':'grove1';
-     el.src=url.startsWith('tour/')?url+'?v='+version:url;
-     try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
-     finally{el.remove()}
-   }
    let pos=0,part,offset=0,release,building;
-   const sizesJs=__BOUNDARIES__;
-   const descriptor=Object.getOwnPropertyDescriptor(HTMLProgressElement.prototype,'value');
    Object.defineProperty(bar,'value',{set(v){descriptor.set.call(this,Math.max(descriptor.get.call(this),4.1+3.9*v/8))},get(){return descriptor.get.call(this)}});
    window.finishData=new Promise(ok=>release=ok);
-   for(const [i,[start,end]] of sizesJs.entries()){
+   for(const [i,[start,end]] of (packed?.bounds||sizesJs).entries()){
       if(start!==pos)throw Error('Unexpected script boundary');
-      const slices=[];
+      let slices=[];
       while(pos<end){
          if(!part||offset===part.length){part=(await bytes.read()).value;offset=0}
          if(!part)throw Error('Unexpected end of campus data');
@@ -79,6 +120,7 @@
          slices.push(part.subarray(offset,offset+take));pos+=take;offset+=take
       }
       if(i===69||i===72)continue;
+      if(packed?.framed.includes(i))slices=packed.read(new Uint8Array(await new Blob(slices).arrayBuffer()));
       const overrides={11:'melville',19:'meadow',65:'daylight',67:'surfaces',68:'grade-view'};
       if(overrides[i]){await script('tour/'+overrides[i]+'.js');continue}
       // The water mirror resizes after rotations on a phone. Release its

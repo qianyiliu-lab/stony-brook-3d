@@ -99,7 +99,15 @@ const campusPresentation=(()=>{
      }
      if(freshSize){schedule();return}
      state='live';window.ready=true;window.hdNotice='';
-     boot?.remove();boot=null;clearTimeout(warning);hold.hidden=true;canvas.style.visibility='';
+     clearTimeout(warning);hold.hidden=true;canvas.style.visibility='';
+     // Only blend after a frame at the matched eye has actually arrived.
+     // The optional arrival renderer has already released its context.
+     const prior=boot;boot=null;
+     if(prior?.classList.contains('onLawn')&&prior.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+       prior.inert=true;
+       const remove=()=>prior.remove();
+       prior.animate([{opacity:1},{opacity:0}],{duration:310,easing:'ease-out'}).finished.then(remove,remove)
+     }else prior?.remove();
      snapAt=performance.now()+900;schedule()
    }
    requestAnimationFrame(reveal)

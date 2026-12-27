@@ -60,7 +60,7 @@ const t=pair=>pair[+zh];
 function target(id){
  const lang=zh?'zh':'en';
  const mode=id==='clouds'&&sun!=='warm'?'&light='+sun:'';
- return root+(id==='home'?'?lang='+lang+'&v=lawn2':'hd.html?walk=1&lang='+lang+'&v=lawn2'+mode+'#'+id)
+ return root+(id==='home'?'?lang='+lang+'&v=lawn2':'hd.html?walk=1&lang='+lang+'&v=swift1'+mode+'#'+id)
 }
 function anchor(key){
  if(!local)history.replaceState(null,'','?lang='+(zh?'zh':'en')+'&v=lawn2'+(key==='film'?'&film='+slugs[choice]:'')+'#'+key)

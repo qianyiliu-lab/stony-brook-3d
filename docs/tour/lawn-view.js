@@ -5,6 +5,7 @@
 const $=id=>document.getElementById(id),canvas=$('view'),load=$('loading');
 const address=new URL(location.href),touch=matchMedia('(pointer: coarse)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const intro=address.searchParams.has('arrival')&&window.frameElement?.id==='arrivalWindow'&&parent.lawnArrival;
 let zh=address.searchParams.get('lang')==='zh',toastTimeout;
 const tr=(en,cn)=>zh?cn:en,lang=()=>zh?'zh':'en';
 const marks=[...document.querySelectorAll('[data-sun]')];
@@ -47,7 +48,7 @@ function sync(){
    b.setAttribute('aria-pressed',String(b.dataset.sun===id));
    if(b.dataset.sun===id)$('range').setAttribute('aria-valuetext',b.textContent)
  }
- $('walk').href='hd.html?walk=1&lang='+lang()+'&v=lawn2'+(id==='warm'?'':'&light='+id)+'#clouds'
+ $('walk').href='hd.html?walk=1&lang='+lang()+'&v=swift1'+(id==='warm'?'':'&light='+id)+'#clouds'
 }
 function remember(){
  address.searchParams.set('lang',lang());
@@ -78,7 +79,9 @@ function translate(){
  caption();sync()
 }
 translate();
+if(intro)document.querySelector('.screen').hidden=true;
 function unavailable(){
+ if(intro)intro.fallback(window);
  failed=true;load.hidden=false;document.body.classList.remove('recovering');
  $('notice').textContent=tr('The panorama could not start here.','这个浏览器暂时无法打开全景。');
  const a=document.createElement('a');a.href='between-classes/?lang='+lang()+'&v=lawn2#sky';
@@ -96,9 +99,14 @@ function photoTexture(T,img,mip=false){
 }
 async function plate(T,file,detail=false){
  const img=new Image();img.decoding='async';
- if(detail)img.fetchPriority=file==='view0'?'auto':'low';
+ const face=detail&&file.startsWith('view');
+ if(detail)img.fetchPriority=file==='view0'?'auto':intro&&face?'high':'low';
  img.src='tour/lawn/'+file+'.webp?v=lawn2';await img.decode();
- return photoTexture(T,img,detail)
+ const tex=photoTexture(T,img,detail);
+ // At the periphery a screen pixel covers a long, narrow footprint on the
+ // cube. Preserve leaf edges without sharpening glass masks or cloud maps.
+ if(face)tex.anisotropy=touch.matches?2:4;
+ return tex
 }
 // Straight colour in display space is recovered *after* filtering premultiplied
 // texels. This keeps branches clean over both bright and dark clouds.
@@ -153,7 +161,7 @@ const groundShader=`
  }
  void main(){
    vec4 base=texture2D(atlas,tile(q,cell,512.));
-   if(crisp>0.)base=mix(base,texture2D(detail,q),crisp);
+   if(crisp>0.)base=mix(base,texture2D(detail,q,-.23),crisp);
    if(base.a<.002)discard;
    vec3 rgb=base.rgb/max(base.a,.001);
    vec3 g=mix(stopsAt(interval.x),stopsAt(interval.y),interval.z);
@@ -197,7 +205,12 @@ async function build(){
  function reset(){
    home=true;heading=vertical()?2.042:1.945;
    pitch=vertical()?clamp((innerHeight-390)*.00071,.142,.345):clamp((innerHeight-280)*.000398,.125,.262);
-   fov=vertical()?88:67
+   fov=vertical()?88:67;
+   if(intro){
+     heading=vertical()?2.051:1.945;
+     pitch=vertical()?clamp((innerHeight-395)*.00066,.13,.333):clamp((innerHeight-225)*.000444,.12,.299);
+     fov=vertical()?88:74
+   }
  }
  function resize(){
    if(home)reset();
@@ -229,17 +242,26 @@ async function build(){
  }
  function reveal(){
    if(!started||lost||failed)return;
-   draw();load.hidden=true;document.body.classList.remove('recovering')
+   draw();load.hidden=true;document.body.classList.remove('recovering');
+   if(intro)intro.show(window,still=>{
+     if(lost||failed)return;
+     draw();still.width=canvas.width;still.height=canvas.height;
+     still.getContext('2d').drawImage(canvas,0,0);
+     return {pitch,heading,fov,time:sky.skyTime.value}
+   })
  }
  let recovery;
  canvas.addEventListener('webglcontextlost',e=>{
-   e.preventDefault();lost=true;load.hidden=false;document.body.classList.add('recovering');
+   e.preventDefault();lost=true;
+   if(intro){intro.fallback(window);return}
+   load.hidden=false;document.body.classList.add('recovering');
    $('notice').textContent=tr('Restoring the sky…','正在恢复天空…');
    recovery=setTimeout(()=>{if(lost)unavailable()},13000)
  });
  canvas.addEventListener('webglcontextrestored',()=>{
    clearTimeout(recovery);lost=false;previous=0;resize();light();reveal()
  });
+ let firstDetail=intro?plate(T,'view0',true).catch(()=>null):null;
  const atlas=await plate(T,'lawn');
  const mirrors={glass:{value:fallback},paneSize:{value:new T.Vector2(1,1)},
    axisA:{value:new T.Vector3(1,0,0)},axisB:{value:new T.Vector3(0,0,1)}};
@@ -304,13 +326,17 @@ async function build(){
    const o=want.find(o=>!o.unavailable&&o.u.detail.value===fallback);
    if(!o){settled=true;return}
    fetching=true;
-   inFlight=plate(T,'view'+o.index,true).then(tex=>{
+   const tile=o.index===0&&firstDetail?firstDetail:plate(T,'view'+o.index,true);
+   if(o.index===0)firstDetail=null;
+   inFlight=tile.then(tex=>{
+     if(!tex)throw Error('Missing lawn face');
      const stored=order.filter(k=>k.u.detail.value!==fallback);
      if(stored.length>=limit){
        const drop=stored.sort((a,b)=>a.used-b.used)[0].u;
        drop.crisp.value=0;drop.detail.value.dispose();drop.detail.value=fallback
      }
-     o.u.detail.value=tex;o.u.crisp.value=.001;dirty=true
+     o.u.detail.value=tex;o.u.crisp.value=.001;dirty=true;
+     if(intro&&o.index===0)document.documentElement.dataset.front='loaded'
    }).catch(()=>{
      o.unavailable=true;
      toast(tr('Detail is offline · Preview available','这部分暂时只能显示预览图'))
@@ -356,11 +382,12 @@ async function build(){
    return b?Math.hypot(b.x-a.x,b.y-a.y):0
  };
  const pan=(x,y)=>{
-   const k=fov*Math.PI/180/innerHeight;
-   heading+=k*x;pitch=clamp(pitch+k*y,-1.559,1.559);home=false;dirty=true
+   const k=intro?-(touch.matches?.0042:.003)*Math.min(1,fov/46):fov*Math.PI/180/innerHeight;
+   const limit=intro?1.526:1.559;
+   heading+=k*x;pitch=clamp(pitch+k*y,-limit,limit);home=false;dirty=true
  };
  function zoom(amount){
-   fov=clamp(fov*amount,25,98);home=false;dirty=true
+   fov=intro?clamp(fov*amount,32,88):clamp(fov*amount,25,98);home=false;dirty=true
  }
  function release(){hands.clear();keys.clear();previous=0}
  addEventListener('blur',release);
@@ -546,6 +573,11 @@ async function build(){
      if(e.target===$('range'))return;
      e.preventDefault();keys.add(k);return
    }
+   if(intro){
+     if(k==='v')reset();
+     if(k==='='||k==='+')zoom(.82);if(k==='-')zoom(1/.82);
+     return
+   }
    if(e.repeat)return;
    if(k==='h'||(k==='escape'&&screen.hidden))layout();
    if(k==='c')save();
@@ -564,7 +596,8 @@ async function build(){
    previous=now;elapsed+=dt;
    if(keys.size){
      const k=innerHeight*dt*.77;
-     pan(k*(keys.has('arrowleft')-keys.has('arrowright')),k*(keys.has('arrowup')-keys.has('arrowdown')))
+     const speed=intro?-k:k;
+     pan(speed*(keys.has('arrowleft')-keys.has('arrowright')),speed*(keys.has('arrowup')-keys.has('arrowdown')))
    }
    if(lapse&&!lapse.paused){
      lapse.elapsed+=dt;
@@ -576,11 +609,11 @@ async function build(){
    for(const {u} of faces.values())if(u.crisp.value>0&&u.crisp.value<1){
      u.crisp.value=reduce.matches?1:Math.min(1,u.crisp.value+dt*4.5);dirty=true
    }
-   if(dirty||(!reduce.matches&&now-clock>=(touch.matches?61:40))){draw();clock=now}
+   if(dirty||(!reduce.matches&&now-clock>=(intro?76:touch.matches?61:40))){draw();clock=now}
    refine(now)
  }
  started=true;reveal();requestAnimationFrame(tick);
- if(target===.83)loadGains()
+ if(target===.83&&!intro)loadGains()
 }
 build().catch(unavailable)
 })();

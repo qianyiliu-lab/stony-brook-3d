@@ -86,11 +86,14 @@ function draw(t,plate=null,jitter=0){
    decal.visible=f>0;decal.material.opacity=opacity*f*f*(3-2*f)
  }
  D.meadow?.(camera,t,land.visible);
- campusClouds.tick(skyU,t);
- sky.position.copy(camera.position);lm.update(t,night);people?.update(t,night);air?.update(t,night);branches?.update(t);
+ // Birds and their tracking cameras share absolute time. The seated
+ // preview hands off only the sky and the visible lawn animation.
+ const lawnTime=D.lawnTime?.(t)??t;
+ campusClouds.tick(skyU,lawnTime);
+ sky.position.copy(camera.position);lm.update(t,night);people?.update(lawnTime,night);air?.update(t,night);branches?.update(lawnTime);
  geese?.(camera,t,night);herd?.(camera,t,night);
  updateOptics?.(t);D.pond.material.map.offset.y=t*.017;
- if(wardrobe?.(camera,t))displayView?.invalidate();
+ if(wardrobe?.(camera,lawnTime))displayView?.invalidate();
  D.venueFloor?.(camera,t);verge?.(camera,t,night);
  if(camera.position.y<42)renderer.shadowMap.needsUpdate=true;
  if(displayView)displayView.draw(scene,camera,night,plate,jitter);
@@ -643,6 +646,11 @@ async function init(){
  restrictMirrors(T,D);filterPond(D);
  refineGlazing(T,scene);await progress(7,"绘制第一帧");light(.83);
  if(!offline||campusLight.stats.hdr)await displayView?.warm(scene,camera);
+ if(D.deer?.matchLawn&&!D.deer.loaded){
+   // Allow the visible preview pair to finish decoding, but an unavailable
+   // optional animal file should never leave a visitor on the splash.
+   await Promise.race([D.deer.ready,new Promise(done=>setTimeout(done,950))])
+ }
  if(offline){pose([322,181,283],[28,1,-40]);draw(0)}
  await progress(8,"进入石溪大学");
  if(!offline){

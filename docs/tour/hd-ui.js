@@ -1,5 +1,6 @@
 // Offline-friendly camera catalogue, foot navigation and cinematic tracking.
 function startUI(){
+ const opening=window.lawnArrival?.finish();
  campusPresentation.cover();
  const {choose,t}=campusLanguage;
  const $=id=>document.getElementById(id),all=selector=>Array.from(document.querySelectorAll(selector));
@@ -475,7 +476,8 @@ function startUI(){
          ctx.fillStyle='#ffffffbd';ctx.font='500 18px Arial';ctx.fillText(choose(items[zones[zone][0]].en+'   /   Sketch',zones[zone][1]+'   /   示意'),17,31,407)
       }else{
          miniBox=[-1260,-1140,440/2580,362/2123];
-         ctx.drawImage(img,(R-1260)*img.width/2880,(R-1140)*img.height/2880,2580*img.width/2880,2123*img.height/2880,0,0,440,362);
+         if(D.insetSurvey)ctx.drawImage(img,0,0);
+         else ctx.drawImage(img,(R-1260)*img.width/2880,(R-1140)*img.height/2880,2580*img.width/2880,2123*img.height/2880,0,0,440,362);
       }
       const [x,z,s,q]=miniBox;
       for(let v of items.filter(v=>zone?v.zone===zone:!!zonesKey(v.i)||v.i===6||v.i===7)){
@@ -582,7 +584,7 @@ function startUI(){
     if(first){first=false;tourAt=performance.now()}
  }
 
- const resting=campusRest({T,D,scene,people,camera,step,reduced,choose,
+ const resting=campusRest({T,D,scene,people,camera,step,reduced,choose,opening,
    hide:hidePanes,stop:stopTour,reset:()=>{keys={};pointers.clear()},
    depart(q,place,keep){
      lensReset(true);wild=null;

@@ -552,14 +552,16 @@ function meadowLookout(D,row,step,portrait){
  }
  return null
 }
-function grazingLayout(D,seed){
+function grazingLayout(D,seed,matchLawn=false){
  const zones=[
    [[96.45,-38.89,-.03,2.77,'melville'],[121.42,-31.99,-1.37,2.74,'steps'],[96.52,-34.57,1.79,2.85,'reading-break']],
    [[88.08,-6.82,.758,2.72,'academic-mall'],[95.45,1.11,-.208,2.89,'academic-mall'],[114.7,-5.13,-.08,2.7,'academic-mall']],
    [[221.94,-63.87,1.48,2.89,'wang-center'],[186.18,-58.69,1.67,2.94,'wang-center'],[251.17,-36.52,1.48,2.84,'wang-center']],
    [[-119.35,305.92,1.38,2.85,'roth-pond'],[-132.6,321.29,1.56,2.79,'roth-pond'],[-112.83,348.54,2.18,2.83,'roth-pond']]
  ];
- let rng=seed;
+ // The first pair is visible in the seated preview, which was captured
+ // with seed 16874023. Resume the visitor's seed at the next meadow.
+ let rng=matchLawn?16874023:seed;
  const rand=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
  const {sin,cos,abs,hypot,min,max}=Math;
  const entries=[],rows=[],step=campusWalk(D.walkData);
@@ -578,6 +580,7 @@ function grazingLayout(D,seed){
    return true
  }
  for(let k=0;k<zones.length;k++){
+   if(matchLawn&&k===1)rng=seed;
    const list=zones[k],start=Math.floor(rand()*list.length);
    for(let n=0;n<list.length*7;n++){
      const index=(start+Math.floor(n/7))%list.length;
@@ -603,12 +606,14 @@ function grazingLayout(D,seed){
 function campusDeer(T,D,scene){
  const options=new URLSearchParams(location.search);
  const baking=options.has('render'),seed=options.has('wild')?Number(options.get('wild'))>>>0:baking?16874023:Math.floor(Math.random()*4294967296);
- const {entries,rows}=grazingLayout(D,seed);
+ const matchLawn=!baking&&!options.has('wild')&&!!window.lawnArrival?.visible;
+ const {entries,rows}=grazingLayout(D,seed,matchLawn);
+ const opening=matchLawn?rows.find(row=>row.k===0)?.pair:null;
  const {sin,cos,hypot,min,max}=Math;
  const clockScale=matchMedia('(prefers-reduced-motion: reduce)').matches?.76:1;
  const group=new T.Group();group.name='Deer • meadow visitors';scene.add(group);
  let last=-1;
- const registry=D.deer={entries,rows,seed,loaded:false,at:-1,group};
+ const registry=D.deer={entries,rows,seed,matchLawn,loaded:false,at:-1,group};
  registry.ready=whiteTailGeometry(T).catch(()=>whiteTailGeometry(T,true)).then(asset=>{
    const coats=[whiteTailCoat(T,asset,false),whiteTailCoat(T,asset,true)];
    for(const row of rows)for(let i=0;i<2;i++){
@@ -638,7 +643,9 @@ function campusDeer(T,D,scene){
      rig.detail.visible=d<12;
      const attention=baking?0:Math.min(1,Math.max(0,(4.19-d)/1.36));
      a.alert+=(attention-a.alert)*(1-Math.exp(-dt*(attention>a.alert?3.27:.97)));
-     a.raised=rig.update(a.x,a.z,a.yaw,t*clockScale,a.alert)
+     let phase=t*clockScale;
+     if(opening?.includes(a)&&D.lawnTime)phase=6.3+(D.lawnTime(t)-6.3)*clockScale;
+     a.raised=rig.update(a.x,a.z,a.yaw,phase,a.alert)
    }
    for(const row of rows)row.shade(cam,t)
  }

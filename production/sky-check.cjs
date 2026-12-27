@@ -52,7 +52,7 @@ run(async({b,out,base,errors})=>{
      await tap('[data-sun=dusk]');
      await p.waitForFunction(()=>document.getElementById('enter').href.endsWith('&light=dusk#clouds'));
      await tap('#enter')
-   }else await p.goto(base+'hd.html?walk=1&lang=zh&v=lawn2#clouds');
+   }else await p.goto(base+'hd.html?walk=1&lang=zh&v=swift1#clouds');
    await wait('sit-lawn',true);
    if(!FALLBACK)await p.waitForFunction(()=>skyU.weatherReady.value&&skyU.iceReady.value);
    if(FROM_ALBUM){
