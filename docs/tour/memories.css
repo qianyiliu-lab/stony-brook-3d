@@ -1,0 +1,78 @@
+#memories{width:min(868px,95vw);padding:24px clamp(15px,3.2vw,30px) 25px;max-height:91dvh;box-sizing:border-box}
+#memories *{box-sizing:border-box}
+#memories .memTop,#memories .memBar,#memories .memIntro,#memories .memTabs,#memories .memActions,#memories .memTileText{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#memories .memTitle{line-height:1}
+#memories .memKicker{font:600 12px/1.4 'Segoe UI',Arial,sans-serif;letter-spacing:.15em;color:#ffe3ae;display:block}
+#memoryHeading{font:normal clamp(26px,4.5vw,36px)/1.21 Georgia,'Segoe UI',sans-serif;margin:6px 0 3px;color:#fff7e7}
+#memories :is(button,select,textarea,input){font:500 15px/1.4 'Segoe UI',Arial,'Microsoft YaHei',sans-serif;color:inherit;letter-spacing:normal;min-height:44px;touch-action:manipulation}
+#memories button{display:inline-flex;justify-content:center;align-items:center;border:1px solid #e4edf11f;border-radius:11px;background:#25414f;box-shadow:none;padding:10px 14px;white-space:normal;margin:0;cursor:pointer}
+#memories :is(select,textarea,input){padding:10px 12px;border:1px solid #d6ecf23d;border-radius:10px;background:#0b1e2a;font-size:16px;user-select:text;min-width:0;max-width:100%}
+#memories :is(select,button,input,textarea):focus-visible,#memories .memCanvas:focus-within .memPick{outline:2px solid #ffd797;outline-offset:2px}
+#memories button:hover,#memories .memPick:hover{background:#355764}
+#memories button.primary{background:#ffdfab;color:#142b39;font-weight:650;border-color:transparent}
+#memories button.primary:hover{background:#ffeac8}
+#memories .subtle{color:#d7e6ed;background:#ffffff09}
+#memories button.danger{color:#ffc1b2;background:#4b3036;border-color:#f1bfa320}
+#memories button.danger:hover{background:#653942}
+#memories button:disabled{opacity:.52;cursor:default}
+#memories #memClose{background:#ffffff08;border-color:#ffffff33;border-radius:50%;width:44px;height:44px;font:24px/1 Arial;flex:none}
+#memories .memBar{margin:19px 0 16px;border-bottom:1px solid #d7ebf32c;padding-bottom:17px;flex-wrap:wrap}
+#memories #memPlace{flex:1 1 210px;width:clamp(120px,54%,418px);text-overflow:ellipsis;padding-right:35px;cursor:pointer;appearance:none;background:#0c202d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffdda0' stroke-width='1.7' d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center/17px 17px}
+#memories .memTabs{background:#091d29;gap:3px;padding:4px;border-radius:12px}
+#memories .memTabs button{background:none;border-color:transparent;border-radius:9px;min-height:40px;color:#c5d6de;padding:8px 17px}
+#memories .memTabs [aria-pressed=true]{background:#35515e;color:#fff7e7;font-weight:600}
+#memories .memHint{font-size:14px;color:#becfd6;line-height:1.58;margin:0;max-width:64ch}
+#memories .memIntro{margin-bottom:19px}
+#memories #memAdd{flex:none;padding-inline:21px}
+#memories .memNotice{color:#d6f3dc;background:#234747;padding:11px 14px;font-size:14px;line-height:1.5;border-radius:9px;margin:0 0 13px}
+#memories .memNotice.bad{color:#ffdbca;background:#532e37}
+#memories .memEmpty{display:flex;flex-flow:column;min-height:222px;align-items:center;justify-content:center;text-align:center;padding:24px 15px;margin:16px 0 14px;background:#1a3544;border-radius:16px;border:1px dashed #a8c0cd40}
+#memories .memEmpty svg{width:40px;height:40px;stroke-width:1.1;color:#ffda9b;margin-bottom:16px}
+#memories .memEmpty p{color:#c4d3da;font-size:15px;margin:6px 0 0}
+#memories h3{font:600 19px/1.38 'Segoe UI',Arial,'Microsoft YaHei',sans-serif;margin:0}
+#memories .memActions{justify-content:flex-start;gap:8px;flex-wrap:wrap}
+#memories #restoreReceipt{font-size:14px;color:#d0d9dc;background:transparent;text-decoration:underline;text-underline-offset:4px;border:none;padding-inline:1px}
+#memories .memLocation{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
+#memories .memLocation strong{display:block;font:600 18px/1.35 'Segoe UI',Arial,'Microsoft YaHei',sans-serif;margin:0}
+#memories .memLocation span{display:block;font-size:14px;color:#bed1dc}
+#memories .memForm{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:clamp(15px,2.5vw,27px)}
+#memories .memFields,#memories .memField{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+#memories .memField{gap:6px;font-size:15px;line-height:1.5}
+#memories .memField textarea{min-height:109px;resize:vertical}
+#memories .memCanvas{min-height:230px;overflow:hidden;display:flex;flex-direction:column;gap:0;align-items:stretch;justify-content:center;background:#091a26;border-radius:13px;position:relative}
+#memories .memCanvas img{width:100%;max-height:56dvh;object-fit:contain;display:block}
+#memories .memCanvas:has(.memPick){border:1px dashed #7e9da991;min-height:314px}
+#memories .memCanvas .memPick{display:flex;align-items:center;justify-content:center;color:#ffdfab;background:#1b3848;flex:auto;min-height:78px;flex-direction:column;gap:6px;text-align:center;cursor:pointer;padding:14px;font-size:17px;font-weight:600}
+#memories .memCanvas .memPick small{font:400 13px/1.5 'Segoe UI',Arial,sans-serif;color:#cfdee7;text-transform:none;letter-spacing:normal}
+#memories #memFile{position:absolute;opacity:0;left:5px;bottom:12px;pointer-events:none;width:1px;padding:0}
+#memories #memKeyFile{margin:16px 0}
+#memories .memStory{overflow-wrap:anywhere}
+#memories .storyText{white-space:pre-wrap;font-size:16px;line-height:1.68;margin:12px 0 0;user-select:text;color:#f5f1e7;overflow-wrap:anywhere}
+#memories .memConsent{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#203b49;font-size:15px;cursor:pointer}
+#memories #memConsent{width:20px;height:20px;min-height:20px;margin:2px 0;flex:none;accent-color:#ffc772}
+#memories .memGrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(204px,100%),1fr));margin:16px 0}
+#memories .memTile{padding:0 0 14px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow:hidden;text-align:left;min-width:0}
+#memories .memTile img{display:block;aspect-ratio:1.5;width:100%;object-fit:cover;background:#0d202d}
+#memories .memTileText{padding:11px 13px 0;align-items:flex-start}
+#memories .memTileText small{font:500 13px/1.5 'Segoe UI',Arial,sans-serif;color:#ffdfa7;letter-spacing:normal;text-transform:none;text-align:right;overflow-wrap:anywhere}
+#memories .memExcerpt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 13px 0;color:#cddde4;font-size:14px}
+@media(max-width:655px){
+ #memories{width:94vw;max-height:93dvh;padding:17px}
+ #memories .memForm{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+ #memories .memTabs{width:100%}
+ #memories .memTabs button{flex:1;min-height:38px;padding:8px}
+ #memories .memCanvas,#memories .memCanvas:has(.memPick){min-height:123px}
+ #memories .memCanvas img{max-height:33dvh}
+ #memories .memDetail .memCanvas img{max-height:46dvh}
+ #memories .memCanvas .memPick{min-height:56px;font-size:16px}
+ #memories .memCanvas .memPreview:not(:empty)+label small{display:none}
+ #memories .memField textarea{min-height:85px;max-height:126px}
+ #memories .memBar{margin:13px 0;padding-bottom:13px}
+ #memories .memIntro{flex-wrap:wrap}
+ #memories #memAdd{width:100%}
+ #memories .memGrid{grid-template-columns:repeat(auto-fill,minmax(min(146px,100%),1fr));gap:9px}
+ #memories .memTileText{padding:9px 10px 0;gap:4px 9px;flex-wrap:wrap}
+ #memories .memExcerpt{padding:4px 10px 0}
+ #memories .memEmpty{min-height:175px;padding:20px 11px}
+ #memories .memActions button{padding:10px 13px}
+}

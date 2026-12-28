@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 /publish-v2/web/
 /publish-v2/resources.gz
+
+# Keep handoff files and private withdrawal keys outside the public project.
+SBU-memory-*.json
+SBU-withdraw-*.json

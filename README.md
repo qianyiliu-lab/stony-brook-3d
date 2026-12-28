@@ -10,6 +10,20 @@ An independent 3D reconstruction of Stony Brook University's West Campus by **Qi
 
 The first-person view appears once the first HD frame is ready. If the browser interrupts graphics, the viewer can briefly show a still while rebuilding the scene. [View the Melville east approach](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en#east-walk). Its stair landing, paving joints and planting edges are estimates pending field photographs.
 
+### Ride the campus bus
+
+[Choose a route](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#bus) · [Inner Loop at SAC](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=loop2#bus-I-1) · [Outer Loop at SAC](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=loop2#bus-O-1)
+
+Select a stop and choose **Go to stop**. Board from the front door on the right. **Get off at** sets a destination. Ride at 1×, 2× or 4×, or skip to the final approach. Press **V** to change the view, **N** to fast-forward and **F** to request a stop or step off. You can also walk up to the stop and call a bus.
+
+These [two modelled loops](production/transit.md) use a teaching weekday as a reference. Timings, stop furniture and exact door positions are approximate. For travel today, use [SBU Transit](https://www.stonybrook.edu/mobility-and-parking/transportation/sbu-transit-shuttles/shuttle-maps.html).
+
+### Campus memories
+
+[International Student Center album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#photos-isc) · [Roth Pond album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#photos-roth-pond)
+
+Open **Photos** or tap the picture beside a Trail stop. Adding a photo, year and story saves a resized copy in this browser. Keep the original. Clearing site data removes the local album, and people sharing a browser profile can see it. You can choose to [prepare a contribution](production/community.md) for private delivery to the curator. Only reviewed entries appear in the public gallery.
+
 ### Music for the walk
 
 Music is on by default. If your browser waits for input, tap the view or press a movement key. Tap the note to mute and the title to skip. Your mute choice carries over between visits. The eight pieces continue from [Roth Pond](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=hall1#roth-pond) into the HD walk. Enter [Staller’s Main Stage](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=hall1#concert-grand) for a separate 90-second piano solo with the keys moving in time. [Listen to West Campus Suite](https://qianyiliu-lab.github.io/stony-brook-3d/credits.html?v=hall1#walk-music) in a fixed order (11:45) or read the [recording notes](src/music/walk/README.md).
@@ -101,6 +115,14 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 [进入中文漫游](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh) · [中英文双语离线版](https://github.com/qianyiliu-lab/stony-brook-3d/releases/download/v2.1.0/SBU-Web-Bilingual.zip) · [新版影片与封面](https://github.com/qianyiliu-lab/stony-brook-3d/releases/tag/v2.1.0)
 
 首次访问默认英文。点击顶部「中文」或「EN」即可切换，浏览器会记住你的选择。分享时可使用上方的中文直达链接。
+
+[**坐校巴逛校园**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#bus) · [直接到 SAC 内环站台](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=loop2#bus-I-1) · [直接到 SAC 外环站台](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=loop2#bus-O-1)
+
+先选线路和上车站，点「前往站台」，再从右侧前门上车。可以在车内、侧窗和跟车视角之间切换。选好下车站，可一路看风景，也可快进至进站。停车开门后自动下车。内环 8 站，外环 17 站，均返回 SAC。[线路与车道说明](production/transit.md)记录了建模依据与估算范围。实际乘车请查询[校方服务安排](https://www.stonybrook.edu/mobility-and-parking/transportation/sbu-transit-shuttles/shuttle-maps.html)。
+
+[**国际学生中心相册**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#photos-isc) · [罗斯池塘相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#photos-roth-pond) · [投稿和审核说明](production/community.md)
+
+点击「回忆相册」或打卡面板里各站旁的照片图标，可以添加照片、年份和故事。默认只存于当前浏览器，清理网站数据会删除本机副本，共用同一浏览器资料的人也能看到。请保留原件。自愿投稿需要预览、确认授权，再把导出的单张投稿文件私下交给作者。审核收录后才会出现在对应地点的公开相册。
 
 [**手机轻量看云 · 360°**](https://qianyiliu-lab.github.io/stony-brook-3d/sky.html?lang=zh&v=lawn2)　[中文明信片](docs/between-classes/share/Lawn-ZH.jpg)　[直达二维码](docs/between-classes/share/QR-Lawn-ZH.png)
 

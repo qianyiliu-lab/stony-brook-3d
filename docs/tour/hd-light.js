@@ -80,6 +80,7 @@ function registerContacts(){
  }
 }
 function draw(t,plate=null,jitter=0){
+ D.shuttle?.update(camera,night);
  D.rooms?.frame(camera,night,!land.visible);
  for(const [decal,y,opacity] of contactPlanes){
    const f=clamp((camera.position.y-y-.21)/.38,0,1);
@@ -591,6 +592,7 @@ async function init(){
  let [tex,plan]=await Promise.all([D.atlas,D.survey].map(v=>new T.TextureLoader().loadAsync(v)));tex.colorSpace=plan.colorSpace=T.SRGBColorSpace;tex.anisotropy=plan.anisotropy=8;
  terrain(tex,plan);await breathe();
  construct();await breathe();features();await breathe();
+ await window.shuttleWorld?.prepare(T,D,street,land);
  streets();await breathe();canopy();roofDetails();flush();
  await progress(2,"搭建地标、剧院与阅览室");
  D.meadow=addMeadow(T,land,D);await breathe();

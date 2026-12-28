@@ -27,6 +27,8 @@ function checkIn(){
    if(pt)room.pin(pt.u,pt.v);else room.clearPin();
    goSpot(pt?3:1);
    dialog('<h2>'+tr('Stamped at S-1450','已在 S-1450 盖章')+'</h2><p>'+tr('Melville Library · International Student Center','梅尔维尔图书馆 · 国际学生中心')+'<br>'+memory.date+(saved?'':'<br>'+tr('Session only','仅此会话有效'))+'</p><button class="primary" id="souvenir">'+tr('Make a postcard','制作明信片')+'</button> <button id="back">'+tr('Explore','继续探索')+'</button>');
+   const album=document.createElement('button');album.id='iscPhotos';album.textContent=tr('Campus memories','回忆相册');
+   album.onclick=()=>campusVisits.photos('isc');$('back').before(album);
    $('souvenir').onclick=postcard;$('back').onclick=()=>modal.close()
  }
  $('stampISC').onclick=()=>stamp(point);$('noPin').onclick=()=>stamp(null)

@@ -1,0 +1,294 @@
+{
+ "west-campus": [
+  "Campus overview",
+  "主校区全景"
+ ],
+ "academic-mall": [
+  "Academic Mall",
+  "学术广场"
+ ],
+ "melville": [
+  "Melville Library",
+  "梅尔维尔图书馆"
+ ],
+ "staller": [
+  "Staller Center",
+  "斯托勒艺术中心"
+ ],
+ "wang-center": [
+  "Charles B. Wang Center",
+  "王嘉廉中心"
+ ],
+ "sac": [
+  "Student Activities Center",
+  "学生活动中心"
+ ],
+ "lavalle": [
+  "LaValle Stadium",
+  "拉瓦勒体育场"
+ ],
+ "roth-pond": [
+  "Roth Pond",
+  "罗斯池塘"
+ ],
+ "west-apartments": [
+  "West Apartments",
+  "西区公寓"
+ ],
+ "east-horizon": [
+  "Health Sciences",
+  "东校区远眺"
+ ],
+ "administration": [
+  "Administration",
+  "行政楼"
+ ],
+ "steps": [
+  "Staller Steps",
+  "草阶上的午后"
+ ],
+ "east-walk": [
+  "East approach",
+  "图书馆东阶"
+ ],
+ "fountain": [
+  "Academic Fountain",
+  "喷泉水弧"
+ ],
+ "the-brook": [
+  "The Brook",
+  "叠水长廊"
+ ],
+ "mallard": [
+  "Mallard",
+  "水面跟拍 · 绿头鸭"
+ ],
+ "hen": [
+  "Hen",
+  "水面跟拍 · 雌鸭"
+ ],
+ "goose": [
+  "Canada goose",
+  "水面跟拍 · 加拿大雁"
+ ],
+ "flock": [
+  "Across the pond",
+  "群鸟与倒影"
+ ],
+ "melville-library-galleria": [
+  "Melville Library · Galleria",
+  "图书馆天光长廊"
+ ],
+ "library-east-doors": [
+  "Library · East doors",
+  "图书馆东门"
+ ],
+ "galleria-lounge": [
+  "Galleria lounge",
+  "中庭灯下"
+ ],
+ "north-reading-room": [
+  "North Reading Room",
+  "北阅览室 · 弧形梯"
+ ],
+ "library-commons": [
+  "Library Commons",
+  "北阅览室 · 服务台"
+ ],
+ "study-tables": [
+  "Study tables",
+  "北阅览室 · 自习桌"
+ ],
+ "above-the-reading-room": [
+  "Above the reading room",
+  "北阅览室 · 回廊"
+ ],
+ "central-reading-room": [
+  "Central Reading Room",
+  "中央阅览室"
+ ],
+ "mezzanine-books": [
+  "Mezzanine · Books",
+  "二层书架"
+ ],
+ "staller-lobby": [
+  "Staller lobby",
+  "斯托勒剧场门厅"
+ ],
+ "main-stage": [
+  "Main Stage",
+  "主厅观众席"
+ ],
+ "concert-shell": [
+  "Concert shell",
+  "音乐会舞台"
+ ],
+ "concert-grand": [
+  "Concert grand",
+  "三角钢琴"
+ ],
+ "from-the-apron": [
+  "From the apron",
+  "舞台望向观众席"
+ ],
+ "staller-window-lounge": [
+  "Staller window lounge",
+  "剧场候场区"
+ ],
+ "zodiac-gallery": [
+  "Zodiac Gallery",
+  "生肖水廊"
+ ],
+ "tower-lobby": [
+  "Tower Lobby",
+  "中心天井"
+ ],
+ "skylight-gallery": [
+  "Skylight Gallery",
+  "天窗画廊"
+ ],
+ "jasmine": [
+  "Jasmine",
+  "茉莉餐厅"
+ ],
+ "zodiac-fountain": [
+  "Zodiac Fountain",
+  "生肖喷泉"
+ ],
+ "administration-majungasaurus": [
+  "Administration • Majungasaurus",
+  "行政楼 · 玛君龙展厅"
+ ],
+ "administration-admissions": [
+  "Administration • Admissions",
+  "行政楼 · 招生大厅"
+ ],
+ "sac-lobby": [
+  "SAC Lobby",
+  "学生活动中心大厅"
+ ],
+ "sac-north-entrance": [
+  "SAC North entrance",
+  "学生活动中心北入口"
+ ],
+ "sac-market": [
+  "SAC Market",
+  "活动中心市集"
+ ],
+ "sac-dining": [
+  "SAC Dining",
+  "学生活动中心餐厅"
+ ],
+ "sac-loft": [
+  "SAC Loft",
+  "餐厅二层"
+ ],
+ "reading-break": [
+  "Reading on the Steps",
+  "草阶上的阅读时光"
+ ],
+ "isc": [
+  "International Student Center",
+  "国际学生中心"
+ ],
+ "sit-pond": [
+  "Roth Pond · West bank",
+  "罗斯池塘 · 西岸"
+ ],
+ "sit-lawn": [
+  "Library lawn",
+  "图书馆旁的草坪"
+ ],
+ "sit-picnic": [
+  "By the picnic blanket",
+  "野餐毯旁"
+ ],
+ "sit-steps": [
+  "Staller Steps",
+  "斯托勒草阶"
+ ],
+ "sit-east": [
+  "Roth Pond · East bank",
+  "罗斯池塘 · 东岸"
+ ],
+ "sit-south": [
+  "South cove",
+  "南湾红长椅"
+ ],
+ "sit-walk": [
+  "Residence walk",
+  "宿舍旁的红长椅"
+ ],
+ "bus-2": [
+  "Lot 13 · Shuttle",
+  "校巴 · Lot 13"
+ ],
+ "bus-3": [
+  "Roosevelt West · Shuttle",
+  "校巴 · Roosevelt West"
+ ],
+ "bus-4": [
+  "Greeley · Shuttle",
+  "校巴 · Greeley"
+ ],
+ "bus-5": [
+  "West E · Shuttle",
+  "校巴 · West E"
+ ],
+ "bus-6": [
+  "West G · Shuttle",
+  "校巴 · West G"
+ ],
+ "bus-7": [
+  "West C · Shuttle",
+  "校巴 · West C"
+ ],
+ "bus-8": [
+  "Nobel · Shuttle",
+  "校巴 · Nobel"
+ ],
+ "bus-9": [
+  "Kelly · Shuttle",
+  "校巴 · Kelly"
+ ],
+ "bus-17": [
+  "Gym Road East · Shuttle",
+  "校巴 · Gym Road East"
+ ],
+ "bus-20": [
+  "North P Lot · 5B · Shuttle",
+  "校巴 · North P Lot · 5B"
+ ],
+ "bus-19": [
+  "LIRR · Shuttle",
+  "校巴 · LIRR"
+ ],
+ "bus-24": [
+  "M&H Quad · Shuttle",
+  "校巴 · M&H Quad"
+ ],
+ "bus-23": [
+  "East Side Dining · Shuttle",
+  "校巴 · East Side Dining"
+ ],
+ "bus-25": [
+  "Administration · Shuttle",
+  "校巴 · Administration"
+ ],
+ "bus-26": [
+  "Life Science West · Shuttle",
+  "校巴 · Life Science West"
+ ],
+ "bus-15": [
+  "Roth / Tabler East · Shuttle",
+  "校巴 · Roth / Tabler East"
+ ],
+ "bus-13": [
+  "Tabler Steps East · Shuttle",
+  "校巴 · Tabler Steps East"
+ ],
+ "bus-11": [
+  "Roosevelt East · Shuttle",
+  "校巴 · Roosevelt East"
+ ]
+}

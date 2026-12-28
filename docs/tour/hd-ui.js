@@ -27,6 +27,7 @@ function startUI(){
     <p>在「去哪里」选择室内、校园或水景。进入室内后可沿走廊和楼梯走动。选择池塘水鸟会贴近水面跟拍，拖动画面能改变跟拍角度。</p>
     <p>拖动旋转视线，滚轮或双指缩放。使用 WASD、箭头键或触屏方向键移动，按 Shift 加速。飞行时 Q / E 控制高度。点小地图可俯瞰校园。</p>
     <p>双击画面回到当前机位。按 H 隐藏界面，空格切换导览，F 切换步行，L 更改光线。打卡面板内可保存当前视角的明信片。</p>
+    <p id="busHelp"></p>
     <p id="musicHelp"></p>
     <p id="restHelp"></p>
     <p><a id="album" target="_blank" rel="noopener" style="color:inherit"></a></p>
@@ -227,7 +228,7 @@ function startUI(){
    camera.lookAt(o.x+dx*cos(o.yaw)+dz*sin(o.yaw),o.y+H,o.z-dx*sin(o.yaw)+dz*cos(o.yaw));
  }
  function toView(i,auto=false){
-   lensReset();wild=null;
+   ride.leave();lensReset();wild=null;
    resting.clear();
    campusPresentation.changed();
    if(!auto)stopTour();
@@ -251,6 +252,7 @@ function startUI(){
    }
  }
  function walking(route){
+   if(ride.riding)return;
    lensReset(true);wild=null;
    if(resting.active){
      if(!route)return resting.stand();
@@ -353,8 +355,10 @@ function startUI(){
  function toggle(){$('hud').classList.toggle('clean');$('restore').hidden=!$('hud').classList.contains('clean')}
  $('restore').onclick=toggle;
  addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||e.key===' '&&e.target.matches?.('button,a'))return;
+    if(document.querySelector('dialog[open]'))return;
+   if(e.ctrlKey||e.metaKey||e.altKey||e.key===' '&&e.target.matches?.('button,a'))return;
     let k=e.key.toLowerCase();
+    if(ride.key?.(k,e))return;
     if(resting.readKeys(k,e))return;
     if([' ','arrowup','arrowdown','arrowright','arrowleft'].includes(k))e.preventDefault();
     keys[k]=1;
@@ -432,6 +436,7 @@ function startUI(){
     const p=[e.clientX,e.clientY];pointers.set(e.pointerId,p);
     if(pointers.size===2){let d=separation();zoom((d-gap)*.003);gap=d;return}
     let x=p[0]-prev[0],y=p[1]-prev[1];
+    if(ride.riding){ride.drag(x,y);return}
     if(resting.point())return;
     if(lens){
        const unit=camera.fov*.019;
@@ -447,14 +452,14 @@ function startUI(){
     a.y-=x*rate;a.x=clamp(a.x-y*rate,-1.526,1.526);camera.quaternion.setFromEuler(a)
  };
  function zoom(amount){
-    stopTour();if(resting.adjust(amount))return;
+    stopTour();if(ride.riding)return ride.zoom(amount);if(resting.adjust(amount))return;
     if(lens){lens.zoom=clamp(lens.zoom+amount*1.57,.71,2.89);return}
     if(track)distance=clamp(distance-amount,.58,2.2);
     else if(walk||items[idx].indoor&&!free){camera.fov=clamp(camera.fov-amount*66,32,88);camera.updateProjectionMatrix()}
     else pos.addScaledVector(dir(),amount*Math.max(9.12,pos.y-g(pos.x,pos.z)))
  }
  canvas3.onwheel=e=>{e.preventDefault();zoom(clamp(-e.deltaY*.0012,-.29,.29))};
- canvas3.ondblclick=()=>wild?observe():resting.active?(resting.rippled()||resting.restore()):toView(idx);
+ canvas3.ondblclick=()=>ride.riding?ride.restore():wild?observe():resting.active?(resting.rippled()||resting.restore()):toView(idx);
  const inset=document.createElement('canvas');inset.width=440;inset.height=362;
  let miniBox;
  function mini(){
@@ -490,6 +495,7 @@ function startUI(){
       }
     }
     const [x,z,s,q]=miniBox;c.drawImage(inset,0,0);
+    if(!zone)ride.marker(c,x,z,s,q);
     let d=dir(),a=atan2(d.z,d.x);
     c.save();c.translate((pos.x-x)*s,(pos.z-z)*q);c.rotate(a);
     c.fillStyle='#ffc5a16b';c.beginPath();c.moveTo(0,0);c.arc(0,0,70,-.48,.48);c.fill();
@@ -497,6 +503,7 @@ function startUI(){
  }
  function zonesKey(i){return Object.keys(zones).find(z=>zones[z][0]===i)}
  map.onclick=e=>{
+    if(ride.riding)return;
     stopTour();hidePanes();if(!miniBox)mini();
     const [mx,mz,a,b]=miniBox,r=map.getBoundingClientRect();
     const x=mx+(e.clientX-r.left)/r.width*440/a,z=mz+(e.clientY-r.top)/r.height*362/b;
@@ -530,7 +537,8 @@ function startUI(){
     let dt=last?clamp((now-last)/1000,0,.094):0;last=now;
     const dx=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),dy=(keys.e||0)-(keys.q||0);
     if(lens&&(dx||dz||dy))observe();
-    if(resting.active)resting.update(now,dt,dx,dz);
+    if(ride.riding){} // Direction keys control the camera from the seat.
+    else if(resting.active)resting.update(now,dt,dx,dz);
     else if(dx||dz||dy){
        stopTour();
        if(track){
@@ -575,7 +583,7 @@ function startUI(){
        pos.x=clamp(pos.x,-1240,1300);pos.z=clamp(pos.z,-1135,1300);
        pos.y=clamp(pos.y,g(pos.x,pos.z)+.342,950)
     }
-    frameDeer(dt);skyStep(dt);
+    frameDeer(dt);skyStep(dt);ride.update(dt,dx,dz,walk&&!tour&&!resting.active?anchor:null);
     if(!tour||track){
        let d=dir(),near=track||walk||(!free&&items[idx].indoor),pitch=near?13:48;
        const reach=near?(track?2:10):Math.min(181,Math.max(29,pos.y));
@@ -592,13 +600,14 @@ function startUI(){
     }
     if(wild&&(!walk||anchor?.id||hypot(pos.x-wild.x,pos.z-wild.z)>10.5)){
       lensReset(true);wild=null;setPlace()
-    }else if(!wild&&walk&&!tour&&!resting.active&&!anchor?.id&&D.deer?.loaded){
+    }else if(!wild&&walk&&!tour&&!resting.active&&!ride.riding&&!anchor?.id&&D.deer?.loaded){
       const at=D.deer.rows.findIndex(r=>hypot(pos.x-r.x,pos.z-r.z)<5.93);
       if(at>=0){wild=D.deer.rows[at];D.deer.at=at;setPlace()}
     }
     nearRoom();
-    resting.scan(walk&&!tour?anchor:null);
-    checkTrail(walk&&!resting.active,idx);
+    ride.scan(walk&&!tour&&!resting.active?anchor:null);
+    resting.scan(walk&&!tour&&!ride.riding?anchor:null);
+    checkTrail(walk&&!resting.active&&!ride.riding,idx);
     scoreTheRoom();
     const pianoTime=window.campusMusic?.pianoTime??-1;
     if(D.playAction&&(pianoTime>=0||D.playhead)){D.playhead=pianoTime>=0;D.playAction(pianoTime,window.campusMusic?.recital?stallerRecital:null)}
@@ -618,6 +627,40 @@ function startUI(){
    arrive(){setPlace();tick=0;campusPresentation.changed()}
  });
  const checkTrail=trail(views,toView,walking);
+ const ride=campusRide({T,D,camera,step,choose,reduced,
+   reset(){keys={};pointers.clear();campusPresentation.changed()},
+   prepare(){keys={};pointers.clear();hidePanes();stopTour()},
+   arrive(q,[x,z],s,exit){
+     resting.clear();lensReset();wild=null;free=track=false;crossing=false;
+     const nearStop={1:'sac',2:'sac',3:'west-apartments',4:'west-apartments',5:'west-apartments',
+       6:'west-apartments',7:'west-apartments',8:'west-apartments',9:'west-apartments',11:'roth-pond',13:'roth-pond',15:'roth-pond',
+       17:'lavalle',19:'west-campus',20:'west-campus',23:'east-walk',24:'wang-center',25:'administration',26:'east-horizon'};
+     idx=Math.max(0,items.findIndex(i=>i.id===nearStop[s.id]));
+     enter(q);camera.lookAt(x,pos.y+(exit?-.37:-.278),z);mapZone='';tick=0;setPlace();
+     campusPresentation.changed();keys={};pointers.clear();
+     try{history.replaceState(null,'',location.pathname+location.search+'#bus-'+s.key)}catch{}
+   },
+   photo(){
+     if(status.startsWith('inside'))return 'isc';
+     if(resting.active)return resting.active.id;
+     if(walk&&anchor?.id&&items[idx].zone!==anchor.id){
+       const interior=items.find(q=>q.zone===anchor.id);if(interior)return interior.id
+     }
+     if(walk&&!anchor?.id){
+       const checkpoint=D.stops?.checkpoints.find(c=>Math.hypot(pos.x-c.x,pos.z-c.z)<=D.stops.radius);
+       if(checkpoint)return items[checkpoint.id].id
+     }
+     return items[idx].id
+   }
+ });
+ // Each stamp gets a separate album action. A visit is never marked by
+ // opening photos, and stamp progress isn't a prerequisite to contributing.
+ for(const row of all('#journey [data-stop]')){
+    const button=document.createElement('button');button.className='trailAlbum';
+    button.dataset.photos=items[+row.dataset.stop].id;button.innerHTML=campusVisits.album;
+    button.onclick=()=>{keys={};pointers.clear();campusVisits.photos(button.dataset.photos)};
+    row.after(button)
+ }
  const hall=D.library,door=hall.door;
  const badge=document.createElement('button');badge.id='reachCenter';badge.hidden=true;$('hud').append(badge);
  function hallPose(eye,target){
@@ -664,6 +707,8 @@ function startUI(){
  $('findDeer').onclick=()=>findPair();
  const direct=()=>{
    const id=location.hash.slice(1);
+   if(ride.locate(id))return;
+   ride.leave();
    if(/^deer(-[2-4])?$/.test(id)&&D.deer?.rows.length){findPair((+id.slice(-1)||1)-1);if(wild)return}
    if(!resting.locate(id))toView(items.find(v=>v.id===id)?.i??0)
  };
@@ -683,16 +728,19 @@ function startUI(){
      const z=zones[el.dataset.section];el.textContent=choose(items[z[0]].en,z[1]);
    }
    music?.refresh();
+   $('busHelp').textContent=choose('Use the bus icon to find a stop, then board at the front door. Pick a destination to get off automatically. V changes the view and N skips ahead. Press F to get off or request the next stop. Each Trail stop has a photo album. Photos you add stay in this browser.','点校巴图标选站，走到右侧前门上车。可以选站自动下车。V 切换视角，N 快进，F 下车或预约下一站下车。打卡面板每站旁都有相册，添加的照片默认只存于当前浏览器。');
    $('musicHelp').textContent=music?choose('Music is on by default. Tap Music to mute or resume. The solo piano starts when you enter the Main Stage. Tap the title or hold Music to skip.','配乐默认开启。点「配乐」静音或继续，点曲名或长按「配乐」切歌。走进斯托勒主厅时会自动切到钢琴独奏。'):'';
    $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');
    document.querySelector('footer a:last-child').href=choose('credits.html','credits-zh.html');
-   checkTrail.language();resting.languageUpdate();skyCaption();mapZone='';setPlace()
+   checkTrail.language();ride.labels();
+   for(const b of all('.trailAlbum'))b.title=b.ariaLabel=choose('Photos · ','回忆相册 · ')+b.previousElementSibling.querySelector('span').firstChild.textContent;
+   resting.languageUpdate();skyCaption();mapZone='';setPlace()
  }
  const lightMode=new URLSearchParams(location.search).get('light');
  if(lightMode==='dusk'||lightMode==='day')setTime(lightMode==='dusk'?1:2);
  pickGroup('out');direct();campusLanguage.button($('locale'),changeLocale);changeLocale();
- D.journey={door:atDoor,items,zones,route,step,go:toView,walk:walking,shot:()=>({
+ D.journey={ride,door:atDoor,items,zones,route,step,go:toView,walk:walking,shot:()=>({
    idx,walk,track,tour,anchor,free,deer:wild?.k??null,deerLens:lens?.i??null,looking:dir().toArray(),seat:resting.active?.id||null,
    nearby:resting.here?.id||null,sitting:resting.busy,sky:resting.sky,bird:resting.watching,marker:resting.marker,page:resting.reading?resting.spread:null
  })};
@@ -807,7 +855,7 @@ function walkObstacles(T,D,branches){
    return true
  };
  data.traffic={blocked(x,z){
-   return data.staticObstacle(x,z)||!!(D.deer?.loaded&&D.deer.blocked(x,z))
+   return D.shuttle?.blocked?.(x,z)||data.staticObstacle(x,z)||!!(D.deer?.loaded&&D.deer.blocked(x,z))
  }};
  D.walkFootprints=count;
  return data

@@ -30,7 +30,7 @@ function browseSeats(){
 }
 const walkScore=window.campusMusic?.bind($('sound'),()=>current?.id||location.hash);
 const panoramaVersion=id=>/^(roth-pond|sit-pond|hen|mallard|goose|flock)$/.test(id)?'hall1':'lawn2';
-const hd=id=>'hd.html?v=hall1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hd=id=>'hd.html?v=loop2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?122:innerWidth<740?128:innerWidth<820?133:138;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
@@ -46,6 +46,7 @@ function chooseWalk(destination){
  status.textContent=tr('Loading HD · '+hdWeight()+' MB','高清加载中 · '+hdWeight()+' MB');
  document.body.append(frame,bar);
  function show(){
+    if(document.querySelector('dialog[open]'))return;
     if(!frame.contentWindow.ready&&!frame.contentWindow.hdNotice&&!frame.contentDocument.querySelector('#splash > a'))return;
     clearInterval(timer);modal.close();resetInput();releaseDetails();bar.remove();frame.classList.add('active');frame.focus();
     document.title=tr('Full 3D · Courts of Light','高清漫游 · 光落庭间')
@@ -54,7 +55,7 @@ function chooseWalk(destination){
    const page=frame.contentDocument;if(!page)return;
    const splash=page.getElementById('splash'),message=page.getElementById('status');
    if(frame.contentWindow.ready){
-      if(current.id===source&&!modal.open)show();
+      if(current.id===source&&!document.querySelector('dialog[open]'))show();
       else{status.disabled=false;status.textContent=tr('Enter HD walk','进入高清步行');clearInterval(timer)}
    }else if(frame.contentWindow.hdNotice){
       status.textContent=frame.contentWindow.hdNotice;status.disabled=false
@@ -105,8 +106,13 @@ function visit(){
  if(current.id==='melville'){go(doorId);return}
  go('isc')
 }
+const visitLinks=campusVisits.links(document.body,()=>{resetInput();campusVisits.pick({
+  mb:hdWeight(),choose:(line,id)=>chooseWalk('bus-'+line+'-'+id)
+})},()=>{resetInput();campusVisits.photos(current?.id||'west-campus')});
+visitLinks.root.hidden=true;
 function labels(){
  document.documentElement.lang=zh?'zh-CN':'en';
+ visitLinks.labels();visitLinks.root.hidden=!current;
  $('language').textContent=tr('中文','EN');$('brand').textContent=tr('Courts of Light','光落庭间');
  $('credits').textContent=tr('Credits','来源');$('credits').href=tr('credits.html','credits-zh.html');
  if(!current)return;
@@ -322,7 +328,12 @@ function go(id){
  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
  return openPlace(id)
 }
-const direct=()=>openPlace(location.hash.slice(1));
+async function direct(){
+ const id=location.hash.slice(1),route=/^bus(?:-([IO])-(\d+))?$/.exec(id),album=/^photos-(.+)$/.exec(id);
+ await openPlace(route?'sac':album?album[1]:id);
+ if(route&&current)campusVisits.pick({line:route[1],stop:+route[2]||1,mb:hdWeight(),choose:(line,n)=>chooseWalk('bus-'+line+'-'+n)});
+ else if(album&&current)campusVisits.photos(album[1])
+}
 function shift(k){if(isSeated())go(restViews[(restViews.indexOf(current)+restViews.length+k)%restViews.length].id);else if(current===isc)goSpot(spot+k);else go(catalogue[(idx+catalogue.length+k)%catalogue.length].id)}
 function dialog(content){
  resetInput();sheet.innerHTML=content;if(!modal.open)modal.showModal();modal.scrollTop=0
@@ -339,7 +350,7 @@ function places(){
  sheet.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{modal.close();goSpot(+b.dataset.spot)})
 }
 function info(){
- dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Music is on by default. Tap the note to mute or resume. Tap the title or hold the note to skip. The Main Stage has a solo piano performance.','配乐默认开启。点一下音符静音或继续，点曲名或长按音符切歌。进入斯托勒主厅会自动播放钢琴独奏。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p><p><a href="between-classes/?lang='+(zh?'zh':'en')+'&amp;v=lawn2" target="_blank" rel="noopener">'+tr('Compare six views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗')+'</a></p>')
+ dialog('<h2>'+tr('Explore at your pace','选择漫游方式')+'</h2><p>'+tr('Explore the 3D library and panoramic campus views. Drag or use the arrow keys to look around. Pinch or scroll to zoom. HD walk loads the original scene with full textures and the five-stop trail (about '+hdWeight()+' MB).','校园全景视点来自项目的三维渲染。拖动或方向键环顾，双指或滚轮缩放。高清步行含自由移动、光照和五站打卡，需下载约 '+hdWeight()+' MB。')+'</p><p>'+tr('Choose Campus bus, a route and a stop to ride in HD. Open Photos to add a private memory to this place.','点「坐校巴」选择环线和站点，进入高清场景后上车。点「回忆相册」可为当前地点添一张照片，默认仅本机可见。')+'</p><p>'+tr('Music is on by default. Tap the note to mute or resume. Tap the title or hold the note to skip. The Main Stage has a solo piano performance.','配乐默认开启。点一下音符静音或继续，点曲名或长按音符切歌。进入斯托勒主厅会自动播放钢琴独奏。')+'</p><p>'+tr('Walk through the marked S-1450 door on the first floor of Melville Library. Use the joystick or WASD. Tap the wall map to check in. Your pin stays in this browser. Dimensions and furnishings are estimates. Independent work by Qianyi Liu.','从图书馆一层的 S-1450 门可直接走进国际学生中心。可用摇杆或 WASD 步行。点击墙面地图打卡，标记仅保存在当前浏览器。家具与尺寸为参考照片估算。独立创作，作者 Qianyi Liu。')+'</p><a href="'+hd(current.id)+'">'+tr('Open full 3D · '+hdWeight()+' MB','进入高清三维 · '+hdWeight()+' MB')+'</a><p><a href="qr/'+(current===isc?'center':'campus')+'-poster.png" target="_blank" rel="noopener">'+tr('Share this tour by QR code','打开漫游二维码海报')+'</a></p><p><a href="between-classes/?lang='+(zh?'zh':'en')+'&amp;v=lawn2" target="_blank" rel="noopener">'+tr('Compare six views and watch the short film ↗','看新旧画面对照和 30 秒短片 ↗')+'</a></p>')
 }
 function localDate(){const d=new Date();return new Date(+d-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
 function checkIn(){
@@ -359,6 +370,8 @@ function checkIn(){
    if(pt)room.pin(pt.u,pt.v);else room.clearPin();
    goSpot(pt?3:1);
    dialog('<h2>'+tr('Stamped at S-1450','已在 S-1450 盖章')+'</h2><p>'+tr('Melville Library · International Student Center','梅尔维尔图书馆 · 国际学生中心')+'<br>'+memory.date+(saved?'':'<br>'+tr('Session only','仅此会话有效'))+'</p><button class="primary" id="souvenir">'+tr('Make a postcard','制作明信片')+'</button> <button id="back">'+tr('Explore','继续探索')+'</button>');
+   const album=document.createElement('button');album.id='iscPhotos';album.textContent=tr('Campus memories','回忆相册');
+   album.onclick=()=>campusVisits.photos('isc');$('back').before(album);
    $('souvenir').onclick=postcard;$('back').onclick=()=>modal.close()
  }
  $('stamp').onclick=()=>stamp(point);$('noPin').onclick=()=>stamp(null)
@@ -424,7 +437,7 @@ function bind(){
  }
  joy.onpointermove=move;joy.onlostpointercapture=resetInput;
  addEventListener('keydown',e=>{
-  if(modal.open||!current||$('fullStage')?.classList.contains('active'))return;
+  if(!current||document.querySelector('dialog[open]')||$('fullStage')?.classList.contains('active'))return;
   const k=e.key.toLowerCase();
   if(k==='h'&&!e.repeat)quiet();
   if(k==='m')places();

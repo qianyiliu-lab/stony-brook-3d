@@ -1,0 +1,168 @@
+.visitLinks{position:absolute;display:flex;gap:7px;pointer-events:auto;right:var(--edge);top:calc(var(--edge) + 62px);align-items:flex-end}
+.visitLinks button,#atBus button,#onBus button,#loopPick button{font:600 14px/1.16 "Segoe UI",Arial,"Microsoft YaHei",sans-serif;min-height:42px;border-radius:28px;display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;gap:7px;transition:background .16s ease,color .16s ease}
+.visitLinks button{border:1px solid #d5e0de59;background:#122431da;color:#fff3de;backdrop-filter:blur(12px);box-shadow:0 3px 17px #101a2424}
+.visitLinks button:hover{background:#294451}
+.visitLinks button svg{color:#ffdc9a}
+body>.visitLinks{position:fixed;top:calc(var(--top) + 130px);right:3.5vw;flex-direction:column;gap:6px}
+.quiet .visitLinks,#hud.reading .visitLinks,#hud:has(.pane:not([hidden])) .visitLinks,#hud.aboard :is(.visitLinks,.bottom,.pad,#guide,#stamp,#trail,#help,#reachCenter,#seatPin,#seatTools,#duskRun),#hud.atPlatform #place,#hud:has(.pane:not([hidden])) #atBus{display:none!important}
+#hud.aboard #mini{pointer-events:none}
+#hud:is(.aboard,.atPlatform)>aside{display:none}
+#hud.atPlatform #busNote{top:23%}
+body:has(#fullStage)> .visitLinks{display:none}
+#journey .stops{display:grid;grid-template-columns:1fr 42px;align-items:center}
+#journey .trailAlbum{width:42px;height:43px;display:grid;place-items:center;color:#ffdbb5;background:#ffffff0e}
+#journey .trailAlbum:hover{background:#ffffff29}
+#loopPick,#memories{--cream:#ffdfa8;color-scheme:dark;background:#122632;color:#f7f5ec;padding:0;border:1px solid #e9f0e833;border-radius:22px;box-shadow:0 26px 110px #010b18a8;font:15px/1.48 "Segoe UI",Arial,"Microsoft YaHei",sans-serif;margin:auto;width:min(786px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;pointer-events:auto;letter-spacing:normal;scrollbar-width:thin}
+#loopPick::backdrop,#memories::backdrop{background:#0415229c;backdrop-filter:blur(8px)}
+#loopPick{padding:23px 26px 24px}
+.loopTop,.loopFoot,.loopTabs,.loopMeta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.loopTop h2{font:normal clamp(25px,4vw,35px)/1.22 Georgia,"Segoe UI",sans-serif;letter-spacing:-.02em;margin:5px 0}
+.loopTop small,.loopMeta{font:600 11px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ffdeac}
+#loopPick .loopClose{border:1px solid #ffffff38;font:25px/1 Arial;padding:0;width:44px;height:44px}
+#loopPick button,#onBus button,#atBus button{background:#ffffff0d;color:#f4f6ed;border:1px solid transparent}
+#loopPick button:hover,#onBus button:hover,#atBus button:hover{background:#ffffff20}
+#loopPick button:focus-visible,.visitLinks button:focus-visible,#onBus button:focus-visible,#atBus button:focus-visible{outline:2px solid #ffdbac;outline-offset:-2px}
+.loopTabs{background:#081b25;border-radius:14px;padding:4px;margin:18px 0 16px;gap:5px}
+#loopPick [data-route]{flex:1;font-size:16px;gap:12px;background:none;border-radius:11px}
+#loopPick [data-route][aria-pressed=true]{background:#2c4754}
+.lineBadge{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:8px;font:700 17px Arial;flex:none}
+.lineBadge.O{color:#fff;background:#087250}
+.lineBadge.I{color:#172438;background:#f7be48}
+.loopLayout{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(245px,1fr);gap:18px}
+.loopPlan{position:relative;overflow:hidden;display:grid;place-items:center;border-radius:15px;background-color:#1c3543;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:24px 24px;border:1px solid #ffffff14}
+.loopPlan.I{color:#ffd077}
+.loopPlan.O{color:#74e1b2}
+.loopMeta,.loopNotice{position:absolute;left:17px;right:17px}
+.loopMeta{top:16px;color:#d1e1e2;font-weight:500}
+.loopDiagram{display:block;width:100%;height:100%;max-height:320px;margin:31px 0 37px;overflow:visible;pointer-events:none}
+.loopDiagram .stopDot{cursor:pointer;pointer-events:all;touch-action:manipulation}
+.loopNotice{bottom:12px;font-size:12px;line-height:1.25;color:#d5e4e4;letter-spacing:.01em}
+.chooseBay{display:flex;flex-direction:column;min-height:0;height:clamp(210px,49dvh,399px)}
+.chooseBay p,.loopFoot p{margin:5px 2px 11px;font-size:14px;color:#d2e1e4}
+.bayList{display:grid;gap:4px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:5px}
+#loopPick [data-bay]{border-radius:10px;justify-content:flex-start;text-align:left;padding:7px 12px;gap:13px;font-weight:500;min-height:43px}
+#loopPick [data-bay][aria-pressed=true]{background:#ffdcaa1c;color:#ffe0ac;border-color:#ffdfa884}
+#loopPick [data-bay] b{font-size:12px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#d3e8eb16}
+#loopPick [data-bay][aria-pressed=true] b{background:#ffdcaa;color:#1e3541}
+.loopFoot{margin-top:17px}
+.loopFoot p{font-size:13px;margin:0}
+#loopPick #gotoBay,#atBus #boardBus,#onBus #leaveBus{color:#132431;background:#ffdcaa;font-weight:650;min-height:44px}
+#loopPick #gotoBay:hover,#atBus #boardBus:hover,#onBus #leaveBus:hover{background:white}
+#loopPick #gotoBay{padding:12px 28px;flex:none}
+#atBus,#onBus,#busNote{position:absolute;z-index:5;pointer-events:auto;background:#0e2330eb;border:1px solid #f2f6f338;border-radius:17px;padding:13px 15px;box-shadow:0 12px 40px #04162650;backdrop-filter:blur(10px);letter-spacing:normal;line-height:1.25}
+#atBus{left:var(--edge);bottom:122px;display:grid;gap:9px}
+#atBus>div,.rideInfo,.rideActions{display:flex;align-items:center;gap:7px}
+#atBus button{flex:auto}
+#atBus #boardBus:disabled{opacity:.68;cursor:wait}
+#atBus .bayTitle{font-size:17px;font-weight:600;gap:10px}
+#onBus{left:50%;bottom:max(56px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(512px,94vw);padding:17px 18px 11px}
+#onBus button{padding-inline:12px;border-radius:10px;font-size:14px;flex:auto}
+#onBus .lineBadge{font-size:21px;height:40px;width:40px;color:#132833;background:var(--ride);margin-right:4px}
+.rideInfo small{color:#cbdfe3;font-size:12px;letter-spacing:.02em}
+#rideStop{display:block;font:600 19px/1.35 "Segoe UI",Arial,sans-serif}
+#onBus .planBox{display:flex;align-items:center;gap:9px;margin-left:auto}
+#onBus #ridePlan{min-height:40px;padding:8px 10px;border:1px solid #ffffff23;color:#ffe1ad;font-size:13px}
+#rideDistance{margin-left:auto;color:#fce9c8;font:500 16px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.lineProgress{height:3px;margin:13px 0;background:#ffffff29;border-radius:4px;overflow:hidden}
+.lineProgress i{background:var(--ride);height:100%;transform-origin:left;display:block}
+#onBus #leaveBus[aria-pressed=true]{background:#ca354d;color:white}
+#onBus #leaveBus.canLeave{background:#a1e2c0;color:#102933}
+#rideHint{font-size:12px;color:#c8d6db;margin:10px 0 0;text-align:center}
+#busNote{top:32%;left:50%;transform:translateX(-50%);width:max-content;max-width:86vw}
+@media(max-width:900px){
+  #hud .visitLinks button span{display:none}
+  #hud .visitLinks button{min-width:43px;padding:10px}
+}
+@media(max-width:759px){
+  #hud .visitLinks{top:calc(var(--edge) + 161px);gap:6px}
+  #atBus{bottom:114px;padding:10px}
+  #onBus .planBox{gap:5px}
+  #onBus #ridePlan{padding:6px 8px;font-size:12px;white-space:nowrap}
+  #onBus #rideStop{font-size:16px}#rideDistance{font-size:14px;white-space:nowrap}
+  #onBus .rideInfo small{font-size:11px}
+  #onBus .lineBadge{width:32px;height:34px;font-size:18px}
+  #atBus .bayTitle{font-size:14px}
+  #atBus button{font-size:13px;padding-inline:12px;min-height:39px}
+  #hud.atPlatform .pad{bottom:236px}
+  #onBus{padding:13px 12px 10px}
+  .rideActions{gap:5px}
+  #onBus button{padding-inline:6px;font-size:12px}
+  #onBus .rideInfo>div:not(.planBox){min-width:0}
+}
+@media(max-width:700px){
+ body>.visitLinks{top:calc(var(--top) + 111px)}
+ .visitLinks button{font-size:12px;padding:9px 12px}
+ #loopPick{width:min(94vw,480px);padding:17px 16px 19px}
+ .loopLayout{grid-template-columns:1fr;gap:9px}
+ .loopPlan{height:clamp(160px,31dvh,260px)}
+ .loopDiagram{margin:0;width:78%;height:94%}
+ .loopNotice{font-size:10px;left:9px;bottom:7px;width:78px}
+ .loopMeta{left:9px;right:9px;top:9px;font-size:10px;letter-spacing:.05em}
+ .chooseBay{height:clamp(130px,25dvh,256px)}
+ .chooseBay p{margin-bottom:8px;font-size:13px}
+ .loopFoot{margin-top:12px}.loopFoot p{font-size:12px}
+ #loopPick #gotoBay{padding:10px 17px;font-size:13px}
+ .loopTabs{margin:10px 0}.loopTop small{font-size:9px}
+ #loopPick [data-route]{padding:5px 6px;font-size:14px;gap:7px}
+}
+@media(max-width:389px){
+ #onBus button{font-size:11px;padding-inline:4px}
+ #onBus .planBox{gap:3px}#onBus #ridePlan{padding-inline:4px;font-size:11px}#onBus #rideStop{font-size:14px}
+ #rideStop{font-size:16px}
+ #rideDistance{font-size:14px}
+ .rideActions{gap:3px}
+}
+@media(max-height:505px) and (min-width:480px){
+ #hud .visitLinks{top:calc(var(--edge) + 60px)}
+ body>.visitLinks{top:112px;flex-direction:row}
+ .visitLinks button span{display:none}
+ .visitLinks button{padding:10px;min-width:42px}
+ #hud.atPlatform .pad{bottom:93px}
+ #atBus{bottom:78px}
+ #onBus{bottom:max(32px,env(safe-area-inset-bottom))}
+ #rideHint{display:none}
+ #loopPick{padding:12px 16px;width:min(96vw,760px);max-height:96dvh}
+ .loopLayout{grid-template-columns:1fr 1fr;gap:12px}
+ .loopPlan,.chooseBay{height:clamp(135px,45dvh,250px)}
+ .loopDiagram{margin:0;max-height:100%}
+ .loopTabs{margin:8px 0}
+ .loopTop small,.loopNotice,.loopMeta{display:none}
+ .loopTop h2{font-size:21px}
+ #loopPick [data-route],#loopPick .loopClose{min-height:36px;height:36px;padding:4px 10px}
+ .loopFoot{margin-top:8px}
+}
+
+/* Size the map against the viewport, not the intrinsic SVG aspect ratio. */
+.loopPlan{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}
+.loopDiagram{height:calc(100% - 74px);margin:0}
+@media(max-width:700px) and (min-height:506px){
+ .loopDiagram{width:98%;height:calc(100% - 51px)}
+ .loopNotice{left:8px;right:8px;bottom:6px;width:auto;text-align:center}
+ .loopPlan{min-height:128px}
+ .loopMeta{top:7px}
+}
+@media(max-height:505px) and (min-width:480px){.loopDiagram{height:96%}}
+@media(max-height:354px) and (min-width:480px){
+ body:has(>#stage):has(#pad:not([hidden]))>.visitLinks{top:66px}
+}
+@media(max-width:700px){
+ body:has(>#stage)>#scoreNext{left:3.5vw;transform:none;max-width:calc(93vw - 133px);padding-inline:12px;gap:10px}
+}
+@media(min-width:760px) and (min-height:506px){
+ #onBus{left:var(--edge);bottom:54px;transform:none;width:470px}
+}
+@media(max-width:350px){
+ #hud.atPlatform #atBus{left:var(--edge);bottom:109px;padding:8px;max-width:calc(100vw - 164px)}
+ #atBus .bayTitle{font-size:13px;gap:5px}
+ #atBus button{font-size:12px;padding-inline:7px}
+ #hud.atPlatform .pad{bottom:112px}
+ #hud.aboard #onBus{bottom:40px}
+ #loopPick{padding:14px 12px;max-height:96dvh}
+ .loopTop h2{font-size:21px}.loopTop small,.loopNotice{display:none}
+ #loopPick .loopPlan{height:146px;min-height:140px}
+ .loopPlan .loopDiagram{height:calc(100% - 25px);margin-top:10px}
+ .loopFoot p{font-size:11px}
+ body>.visitLinks{gap:5px}
+ body>.visitLinks button{padding-inline:10px}
+ body:has(>#stage)>#scoreNext{font-size:12px;max-width:calc(93vw - 113px)}
+}

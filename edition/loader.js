@@ -9,7 +9,7 @@
    async function script(url){
      const el=document.createElement('script');
      const id=url.slice(5,-3);
-     const version=['hd-ui','geese','deer','recital','bird-pose'].includes(id)?'hall1':['walk-pack','hd-light','lawn-arrive','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
+     const version=['loop-motion','shuttle-coach','shuttle-world','shuttle-ui','hd-light','hd-ui'].includes(id)?'loop2':['geese','deer','recital','bird-pose'].includes(id)?'hall1':['walk-pack','lawn-arrive','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
      el.src=url.startsWith('tour/')?url+'?v='+version:url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
@@ -136,6 +136,12 @@
           .replace('if(on>69&&t<2)','if(!recital&&on>69&&t<2)');
         slices.length=0;slices.push(solo)
       }
+      // The retained parking sample predates the LIRR shuttle pull-out.
+      if(i===18){
+        const source=await new Blob(slices).text();
+        slices.length=0;slices.push(source.replace('of [...data.cars,...deckPoses]){',
+          'of [...data.cars,...deckPoses]){if(D.inBusZone?.(x,z))continue;'))
+      }
       // Sample bill beads only after the neck, head and feather poses agree.
       if(i===42){
         const flock=await new Blob(slices).text();
@@ -191,12 +197,12 @@
       const url=URL.createObjectURL(new Blob(slices,{type:'text/javascript'}));
       try{await script(url)}finally{URL.revokeObjectURL(url)}
       if(i===59){
-        await Promise.all(['light-cache','clouds','hd-light','glazing','landscape','people-detail','shore-seating','seats','rest','tailor','notebook','geese','deer','recital','bird-pose'].map(n=>script('tour/'+n+'.js')));
+        await Promise.all(['light-cache','clouds','hd-light','glazing','landscape','people-detail','shore-seating','seats','rest','tailor','notebook','geese','deer','recital','bird-pose','loop-motion','shuttle-coach','shuttle-world'].map(n=>script('tour/'+n+'.js')));
         building=init().then(()=>null,e=>e)
       }
    }
    if(!(await bytes.read()).done)throw Error('Trailing campus data');
-   await script('tour/hd-ui.js');
+   await Promise.all([script('tour/hd-ui.js'),script('tour/shuttle-ui.js')]);
    release();const failed=await building;if(failed)throw failed;
  }catch(e){
    console.error(e);
