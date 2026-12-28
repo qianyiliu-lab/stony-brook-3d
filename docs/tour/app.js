@@ -30,7 +30,7 @@ function browseSeats(){
 }
 const walkScore=window.campusMusic?.bind($('sound'),()=>current?.id||location.hash);
 const panoramaVersion=id=>/^(roth-pond|sit-pond|hen|mallard|goose|flock)$/.test(id)?'hall1':'lawn2';
-const hd=id=>'hd.html?v=loop2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const hd=id=>'hd.html?v=loop3&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?122:innerWidth<740?128:innerWidth<820?133:138;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
@@ -388,7 +388,8 @@ function postcard(){
  const check=current===isc&&memory;
  d.font='bold 16px Arial';d.fillText(check?'CHECKED IN':'WEST CAMPUS',0,-31);d.font='bold 32px Georgia';d.fillText(current===isc?'S-1450':'SBU',0,9);d.font='bold 17px Arial';d.fillText(check?memory.date:localDate(),0,42);d.restore();
  dialog('<h2>'+tr('Your postcard','你的明信片')+'</h2><img id="preview" alt="Postcard"><a class="save" download="SBU-'+current.id+'.jpg">'+tr('Save image','保存图片')+'</a>');
- sheet.querySelector('.save').href=$('preview').src=a.toDataURL('image/jpeg',.93)
+ sheet.querySelector('.save').href=$('preview').src=a.toDataURL('image/jpeg',.93);
+ campusVisits.cardButton(sheet,a,current.id||'isc')
 }
 function resetInput(){keys.clear();pointers.clear();pad[0]=pad[1]=0;$('pad').firstElementChild.style.transform=''}
 function zoom(d){fov=clamp(fov+d,30,103);invalidate()}

@@ -1,6 +1,6 @@
 'use strict';
 window.shuttleWorld=(()=>{
- const version='loop2';
+ const version='loop3';
  const get=async(name,binary=false)=>{
    const r=await fetch('tour/'+name+'?v='+version,{cache:'default'});
    if(!r.ok)throw Error('Transit asset '+name+' ('+r.status+')');

@@ -5,13 +5,13 @@ window.campusVisits=(()=>{
  const bus=svg('<rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 7h16M4 14h16M7 19v2m10-2v2M7 16.5h1m8 0h1M2 8v3m20-3v3"/>');
  const album=svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 17 5-5 4.5 4.5 3.5-4 5 5"/><circle cx="14" cy="9" r="1.6"/>');
  let promise,albumScript;
- function photos(place){
+ function photos(place,draft){
    if(document.getElementById('memories')?.open)return;
    if(!albumScript)albumScript=new Promise((ok,bad)=>{
      const tag=document.createElement('script');
-     tag.onload=ok;tag.onerror=()=>{albumScript=null;bad()};tag.src='tour/memories.js?v=loop2';document.head.append(tag)
+     tag.onload=ok;tag.onerror=()=>{albumScript=null;bad()};tag.src='tour/memories.js?v=loop3';document.head.append(tag)
    });
-   albumScript.then(()=>window.campusMemories.open(place)).catch(()=>alert(tr('The album could not open. Please retry.','相册暂时无法打开，请重试。')));
+   albumScript.then(()=>window.campusMemories.open(place,draft)).catch(()=>alert(tr('The album could not open. Please retry.','相册暂时无法打开，请重试。')));
  }
  function title(id){return id==='I'?tr('Inner Loop','内环'):tr('Outer Loop','外环')}
  function stopName(id){return id==='I'?tr('SAC · Inner bay','SAC · 内环站台'):tr('SAC · Outer bay','SAC · 外环站台')}
@@ -106,7 +106,7 @@ window.campusVisits=(()=>{
      panel.querySelector('#gotoBay').onclick=()=>{panel.close();choose(line,stop)}
    }
    if(lines)return display(lines);
-   if(!promise)promise=fetch('tour/loops.json?v=loop2').then(r=>{if(!r.ok)throw Error();return r.json()});
+   if(!promise)promise=fetch('tour/loops.json?v=loop3').then(r=>{if(!r.ok)throw Error();return r.json()});
    promise.then(d=>display(d.lines)).catch(()=>{
       promise=null;if(panel.open)panel.querySelector('.loopContent').textContent=tr('The routes could not load. Check your connection and reopen the map.','地图加载失败，请检查网络后重新打开。')
    })
@@ -126,5 +126,19 @@ window.campusVisits=(()=>{
    labels();
    return {root,labels};
  }
- return {pick,links,title,stopName,photos,bus,album};
+ function cardButton(parent,canvas,place){
+    const b=document.createElement('button');b.id='memPostcard';b.type='button';
+    b.textContent=tr('Add to album','存到回忆相册');
+    b.onclick=()=>{
+      b.disabled=true;
+      canvas.toBlob(blob=>{
+        b.disabled=false;
+        if(!b.isConnected||!b.closest('dialog')?.open)return;
+        if(blob)photos(place,blob);
+        else alert(tr('Please try creating the postcard again.','请重新制作明信片。'))
+      },'image/jpeg',.93)
+    };
+    parent.append(b)
+ }
+ return {pick,links,title,stopName,photos,bus,album,cardButton};
 })();

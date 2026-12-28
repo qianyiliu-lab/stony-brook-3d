@@ -13,7 +13,7 @@ run(async({b,out,base,errors})=>{
  page.on('pageerror',e=>errors.push(e.message.slice(0,180)));
  page.on('dialog',d=>d.accept());
  try{
-   await page.goto(base+'?lang='+lang+'&v=loop2#isc');
+   await page.goto(base+'?lang='+lang+'&v=loop3#isc');
    await page.waitForSelector('#photoAlbum');await snap('isc');await clicks('#act');
    await clicks('#noPin');await clicks('#iscPhotos');await page.waitForSelector('#memPlace');
    assert.equal(await page.inputValue('#memPlace'),'isc');
@@ -26,11 +26,14 @@ run(async({b,out,base,errors})=>{
    await page.waitForSelector('#memSave:enabled');await page.fill('input[name=year]','1976');
    await page.fill('textarea[name=caption]','SBU · 1976');await clicks('#memSave');
    await page.waitForSelector('#editPhoto');await snap('saved');await clicks('#memClose');
-   assert.ok(await page.locator('#sheet[open]').count());await clicks('#back');
+   assert.ok(await page.locator('#sheet[open]').count());await clicks('#souvenir');await clicks('#memPostcard');
+   await page.waitForSelector('#memSave:enabled');await snap('postcard');
+   assert.ok(await page.evaluate(()=>document.querySelector('#memories .memPreview img').naturalWidth>100));
+   await clicks('#memClose');await clicks('#close');
    await clicks('#language');await page.waitForFunction(lang=>document.documentElement.lang.startsWith(lang),lang==='zh'?'en':'zh');
    assert.equal(await page.locator('#rideBus').getAttribute('aria-label'),lang==='zh'?'Campus bus':'坐校巴');
    await clicks('#language');
-   await page.goto(base+'hd.html?walk=1&lang='+lang+'&v=loop2#bus-O-1');
+   await page.goto(base+'hd.html?walk=1&lang='+lang+'&v=loop3#bus-O-1');
    await ready();await page.waitForSelector('#boardBus');await snap('O-1');
    const result=await page.evaluate(()=>{
      const {ride,shot}=D.journey,{clock,routes,stands,blocked,yieldsTo}=D.shuttle;
@@ -65,6 +68,10 @@ run(async({b,out,base,errors})=>{
    await clicks('#rideSkip');await page.waitForFunction(()=>!D.journey.ride.riding,null,{timeout:30000});
    assert.equal(await page.evaluate(()=>D.journey.ride.nearby?.key),'O-1');await snap('returned');
    await clicks('#trail');await page.waitForSelector('.trailAlbum');await snap('trail');
+   await clicks('#keepShot');await page.waitForSelector('#memSave:enabled');await snap('snapshot');
+   assert.equal(await page.evaluate(()=>!!document.querySelector('#memories .memPreview img')?.naturalHeight),true);
+   await clicks('#memSave');await page.waitForSelector('#deletePhoto');await clicks('#deletePhoto');await page.waitForSelector('.memEmpty');
+   assert.equal(await page.inputValue('#memPlace'),'sac');await clicks('#memClose');
    const places=await page.locator('.trailAlbum').evaluateAll(els=>els.map(e=>e.dataset.photos));
    assert.deepEqual(places,['academic-mall','melville','staller','wang-center','roth-pond']);
    for(const id of places){
@@ -77,6 +84,6 @@ run(async({b,out,base,errors})=>{
    assert.equal(await page.inputValue('#memPlace'),'isc');await snap('ISC-hd');await clicks('.memTile');
    assert.equal(await page.locator('.storyText').textContent(),'SBU · 1976');
    await clicks('#deletePhoto');await page.waitForSelector('.memEmpty');
-   assert.deepEqual(errors,[]);console.log('PASS · '+lang+' · 25 arrivals, three rides, five albums, ISC stamp, shared local store and zero uploads');
+   assert.deepEqual(errors,[]);console.log('PASS · '+lang+' · 25 arrivals, three rides, five albums, ISC stamp, postcard, HD snapshot, shared local store and zero uploads');
  }finally{await snap('last').catch(()=>{});if(errors.length)console.log('errors',errors.slice(0,5))}
 }).catch(e=>{console.error(e.stack.slice(0,650));process.exitCode=1})

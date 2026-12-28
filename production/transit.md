@@ -1,6 +1,6 @@
 # Riding the West Campus loops
 
-[Open the stop picker](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#bus) · [中文选站](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#bus) · [Location albums](community.md)
+[Open the stop picker](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop3#bus) · [中文选站](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop3#bus) · [Location albums](community.md)
 
 Pick the route, select a number or a stop name and choose **Go to stop**. The picker opens the existing HD scene. Wait on the platform and choose **Board** when the front door is open. Walking up to a stop also works. Choose **Call bus** to start the simulation at this stop.
 

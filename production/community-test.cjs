@@ -16,7 +16,7 @@ run(async({b,out,base,errors})=>{
  const count=async()=>p.locator('#memories .memTile').count();
  p.on('dialog',d=>d.accept());
   try {
- await p.goto(base+'?v=loop2&lang='+(mobile?'en':'zh')+'#bus');
+ await p.goto(base+'?v=loop3&lang='+(mobile?'en':'zh')+'#bus');
  await p.click('[data-route="O"]');await p.waitForTimeout(450);await snap('route');await p.click('.loopClose');
  await p.waitForTimeout(530);await snap('home');await p.click('#photoAlbum');await p.waitForSelector('#memories[open]');
  assert.equal(await p.locator('#memPlace').inputValue(),'sac');
@@ -35,7 +35,7 @@ run(async({b,out,base,errors})=>{
  await p.fill('textarea[name=caption]','<i>Test</i> · 老照片 & memory');
  await snap('preview');await p.click('#memSave');await p.waitForSelector('#offerPhoto');await snap('private');
  assert.equal(requests.length,0);assert.equal(await p.locator('.memStory i').count(),0);
- await p.click('#memClose');await p.goto(base+'?lang='+(mobile?'en':'zh')+'&v=loop2#photos-isc');
+ await p.click('#memClose');await p.goto(base+'?lang='+(mobile?'en':'zh')+'&v=loop3#photos-isc');
  await p.waitForSelector('#memories[open]');await p.waitForSelector('#memories .memTile');
  assert.equal(await count(),1);await p.selectOption('#memPlace','sac');await p.waitForSelector('.memEmpty');assert.equal(await count(),0);
  await p.selectOption('#memPlace','isc');await p.click('.memTile');await p.click('#editPhoto');

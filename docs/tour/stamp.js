@@ -45,7 +45,8 @@ function postcard(){
  const check=current===isc&&memory;
  d.font='bold 16px Arial';d.fillText(check?'CHECKED IN':'WEST CAMPUS',0,-31);d.font='bold 32px Georgia';d.fillText(current===isc?'S-1450':'SBU',0,9);d.font='bold 17px Arial';d.fillText(check?memory.date:localDate(),0,42);d.restore();
  dialog('<h2>'+tr('Your postcard','你的明信片')+'</h2><img id="preview" alt="Postcard"><a class="save" download="SBU-'+current.id+'.jpg">'+tr('Save image','保存图片')+'</a>');
- sheet.querySelector('.save').href=$('preview').src=a.toDataURL('image/jpeg',.93)
+ sheet.querySelector('.save').href=$('preview').src=a.toDataURL('image/jpeg',.93);
+ campusVisits.cardButton(sheet,a,current.id||'isc')
 }
 
  checkIn()

@@ -661,6 +661,36 @@ function startUI(){
     button.onclick=()=>{keys={};pointers.clear();campusVisits.photos(button.dataset.photos)};
     row.after(button)
  }
+ const keepShot=document.createElement('button');keepShot.id='keepShot';keepShot.type='button';
+ $('postcard').after(keepShot);
+ keepShot.onclick=()=>{
+    if(keepShot.disabled)return;
+    keys={};pointers.clear();stopTour();
+    const id=ride.place();
+    const card=document.createElement('canvas'),ctx=card.getContext('2d',{alpha:false});
+    // Freeze the scene synchronously so no browser controls or text entry
+    // fields can appear in the photograph, even when the GPU clears its buffer.
+    try{
+      draw(performance.now()*.001);
+      const scale=Math.min(1,1920/Math.max(canvas3.width,canvas3.height));
+      card.width=Math.round(canvas3.width*scale);card.height=Math.round(canvas3.height*scale);
+      const w=card.width,h=card.height;
+      ctx.drawImage(canvas3,0,0,w,h);
+      const u=Math.min(w/760,h/560),grad=ctx.createLinearGradient(0,h-u*150,0,h);
+      grad.addColorStop(0,'#08162200');grad.addColorStop(1,'#081622ed');
+      ctx.fillStyle=grad;ctx.fillRect(0,h-u*150,w,u*150);
+      const label=id==='isc'?'International Student Center':ride.nearby?.label||items.find(v=>v.id===id)?.en||'West Campus';
+      ctx.font='italic '+u*32+'px Georgia,serif';ctx.fillStyle='#fff1cf';ctx.fillText(label,28*u,h-54*u,w-u*56);
+      ctx.font=u*14+'px Arial';ctx.fillStyle='#ffffff';
+      ctx.fillText('Stony Brook  /  COURTS OF LIGHT     ·     © OpenStreetMap contributors    /    NYS ITS · USGS',28*u,h-24*u,w-u*56);
+      keepShot.disabled=true;
+      card.toBlob(blob=>{
+        keepShot.disabled=false;
+        if(blob&&$('journey').hidden===false)campusVisits.photos(id,blob);
+        else if(!blob)alert(t('明信片生成失败，请重试'))
+      },'image/jpeg',.945)
+    }catch{keepShot.disabled=false;alert(t('明信片生成失败，请重试'))}
+ };
  const hall=D.library,door=hall.door;
  const badge=document.createElement('button');badge.id='reachCenter';badge.hidden=true;$('hud').append(badge);
  function hallPose(eye,target){
@@ -734,6 +764,7 @@ function startUI(){
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');
    document.querySelector('footer a:last-child').href=choose('credits.html','credits-zh.html');
    checkTrail.language();ride.labels();
+   keepShot.textContent=choose('Add this view to my album','把当前画面存到相册');
    for(const b of all('.trailAlbum'))b.title=b.ariaLabel=choose('Photos · ','回忆相册 · ')+b.previousElementSibling.querySelector('span').firstChild.textContent;
    resting.languageUpdate();skyCaption();mapZone='';setPlace()
  }

@@ -8,7 +8,7 @@ window.campusMemories=(()=>{
  const tr=(a,b)=>en()?a:b;
  const yearNow=()=>new Date().getFullYear();
  let db,lookup;
- const link=document.createElement('link');link.rel='stylesheet';link.href='tour/memories.css?v=loop2';document.head.append(link);
+ const link=document.createElement('link');link.rel='stylesheet';link.href='tour/memories.css?v=loop3';document.head.append(link);
  const css=new Promise(ok=>{link.onload=link.onerror=ok;setTimeout(ok,1400)});
  const archive='tour/community/';
  async function curated(place,offset){
@@ -151,7 +151,7 @@ window.campusMemories=(()=>{
    if(cls)node.className=cls;if(text!=null)node.textContent=text;
    return node
  }
- async function open(initial){
+ async function open(initial,draft){
     if(document.querySelector('#memories[open]'))return;
     const dialog=element('dialog');dialog.id='memories';dialog.setAttribute('aria-labelledby','memoryHeading');
     document.body.appendChild(dialog);
@@ -298,10 +298,11 @@ window.campusMemories=(()=>{
          }
        }catch(e){if(ticket===token){loading.remove();say(errorText(e),true)}}
     }
-    function edit(prev){
+    function edit(prev,card){
        reset('edit');breadcrumb();
        const form=element('form','memForm'),view=element('div','memCanvas'),fields=element('div','memFields');
        const year=input(tr('Year, if known','拍摄年份（选填）'),'year',prev?.year,4,'1998');
+       if(card)year.f.value=String(yearNow());
        year.f.inputMode='numeric';year.f.pattern='[0-9]{4}';
        const note=input(tr('What happened here?','这张照片背后的故事'),'caption',prev?.caption,360,
          tr('A place, a day or the people you were with…','记得当时和谁，在这里做了什么吗？'));
@@ -321,8 +322,8 @@ window.campusMemories=(()=>{
           pick.append(element('span','',tr('Choose a photo','选择照片')),element('small','',tr('JPG, PNG or WebP · Up to 24 MB','JPG、PNG 或 WebP · 最大 24 MB')));
           const frame=element('div','memPreview');view.append(frame,pick,input);
           const current=token;
-          input.onchange=async()=>{
-            const file=input.files?.[0];if(!file)return;
+          const loadPhoto=async file=>{
+            if(!file)return;
             const ticket=++generation;
             store.disabled=true;prepared=null;frame.replaceChildren();
             say(tr('Making a private copy…','正在本机处理图片…'));
@@ -331,11 +332,13 @@ window.campusMemories=(()=>{
               prepared=data;dirty=true;revoke();
               frame.append(img(data.photo,name(place)));
               pick.firstChild.textContent=tr('Choose another photo','换一张照片');store.disabled=false;
-              say(tr('A resized copy will be stored without the original location tags.','将保存缩放后的副本，已去掉原文件中的定位标签。'))
+              say(file===card?tr('Write a memory before saving, or keep just the picture.','可以为这张画面写几句话，也可以直接保存。'):tr('A resized copy will be stored without the original location tags.','将保存缩放后的副本，已去掉原文件中的定位标签。'))
             }catch(e){
               if(current===token&&ticket===generation){say(errorText(e),true);input.value=''}
             }
-          }
+          };
+          input.onchange=()=>loadPhoto(input.files?.[0]);
+          if(card)loadPhoto(card)
        }
        form.onsubmit=e=>{
           e.preventDefault();if(!prepared||busy)return;
@@ -515,10 +518,11 @@ window.campusMemories=(()=>{
        main.append(title,hint,file,result)
     }
     try{
-      if(!lookup)lookup=fetch('tour/album-places.json?v=loop2').then(r=>{if(!r.ok)throw Error('load');return r.json()});
+      if(!lookup)lookup=fetch('tour/album-places.json?v=loop3').then(r=>{if(!r.ok)throw Error('load');return r.json()});
       [placeList]=await Promise.all([lookup,css]);
       if(!Object.hasOwn(placeList,place))place='west-campus';
-      await list();
+      if(draft instanceof Blob)edit(null,draft);
+      else await list();
     }catch{
       lookup=null;say(tr('Cannot load campus locations. Try reopening the album.','地点列表暂时无法加载，请重新打开相册。'),true)
     }

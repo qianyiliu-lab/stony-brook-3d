@@ -1,9 +1,10 @@
 'use strict';
 function campusRide({T,D,camera,step,choose,reset,arrive,prepare,photo,reduced}){
  const $=id=>document.getElementById(id),hud=$('hud'),ui=window.campusVisits,sim=D.shuttle;
- const links=ui.links(hud,()=>pick(),()=>{prepare();ui.photos(near?albumId(near):photo())});
+ const place=()=>sim&&near?albumId(near):photo();
+ const links=ui.links(hud,()=>pick(),()=>{prepare();ui.photos(place())});
  const albumId=s=>s.id===1?'sac':'bus-'+s.id;
- if(!sim){$('rideBus').hidden=true;return {labels:links.labels,leave(){},scan(){},update(){},marker(){},locate(){}}}
+ if(!sim){$('rideBus').hidden=true;return {place:photo,labels:links.labels,leave(){},scan(){},update(){},marker(){},locate(){}}}
  const {clock,routes,platforms,model}=sim;
  let riding=false,near=null,chosen='I',bell=false,view=0,rate=1,notify=0,booked=null;
  let yaw=0,pitch=0,scale=1,outer=1,initial=true,was=0,mark='';
@@ -236,5 +237,5 @@ function campusRide({T,D,camera,step,choose,reset,arrive,prepare,photo,reduced})
  }
  function labels(){links.labels();if(riding)texts(true);else showWait(near)}
  return {get riding(){return riding},get nearby(){return near},get view(){return view},get request(){return !!bell},get target(){return bell||null},get rate(){return rate},
-    visit,pick,locate,labels,leave:clearRide,scan,update,drag,zoom,key,restore:()=>look(view),marker};
+    place,visit,pick,locate,labels,leave:clearRide,scan,update,drag,zoom,key,restore:()=>look(view),marker};
 }

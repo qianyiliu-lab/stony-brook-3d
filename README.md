@@ -12,7 +12,7 @@ The first-person view appears once the first HD frame is ready. If the browser i
 
 ### Ride the campus bus
 
-[Choose a route](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#bus) · [Inner Loop at SAC](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=loop2#bus-I-1) · [Outer Loop at SAC](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=loop2#bus-O-1)
+[Choose a route](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop3#bus) · [Inner Loop at SAC](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=loop3#bus-I-1) · [Outer Loop at SAC](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=en&v=loop3#bus-O-1)
 
 Select a stop and choose **Go to stop**. Board from the front door on the right. **Get off at** sets a destination. Ride at 1×, 2× or 4×, or skip to the final approach. Press **V** to change the view, **N** to fast-forward and **F** to request a stop or step off. You can also walk up to the stop and call a bus.
 
@@ -20,7 +20,7 @@ These [two modelled loops](production/transit.md) use a teaching weekday as a re
 
 ### Campus memories
 
-[International Student Center album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#photos-isc) · [Roth Pond album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#photos-roth-pond)
+[International Student Center album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop3#photos-isc) · [Roth Pond album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop3#photos-roth-pond)
 
 Open **Photos** or tap the picture beside a Trail stop. Adding a photo, year and story saves a resized copy in this browser. Keep the original. Clearing site data removes the local album, and people sharing a browser profile can see it. You can choose to [prepare a contribution](production/community.md) for private delivery to the curator. Only reviewed entries appear in the public gallery.
 
@@ -116,11 +116,11 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 首次访问默认英文。点击顶部「中文」或「EN」即可切换，浏览器会记住你的选择。分享时可使用上方的中文直达链接。
 
-[**坐校巴逛校园**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#bus) · [直接到 SAC 内环站台](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=loop2#bus-I-1) · [直接到 SAC 外环站台](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=loop2#bus-O-1)
+[**坐校巴逛校园**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop3#bus) · [直接到 SAC 内环站台](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=loop3#bus-I-1) · [直接到 SAC 外环站台](https://qianyiliu-lab.github.io/stony-brook-3d/hd.html?walk=1&lang=zh&v=loop3#bus-O-1)
 
 先选线路和上车站，点「前往站台」，再从右侧前门上车。可以在车内、侧窗和跟车视角之间切换。选好下车站，可一路看风景，也可快进至进站。停车开门后自动下车。内环 8 站，外环 17 站，均返回 SAC。[线路与车道说明](production/transit.md)记录了建模依据与估算范围。实际乘车请查询[校方服务安排](https://www.stonybrook.edu/mobility-and-parking/transportation/sbu-transit-shuttles/shuttle-maps.html)。
 
-[**国际学生中心相册**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#photos-isc) · [罗斯池塘相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#photos-roth-pond) · [投稿和审核说明](production/community.md)
+[**国际学生中心相册**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop3#photos-isc) · [罗斯池塘相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop3#photos-roth-pond) · [投稿和审核说明](production/community.md)
 
 点击「回忆相册」或打卡面板里各站旁的照片图标，可以添加照片、年份和故事。默认只存于当前浏览器，清理网站数据会删除本机副本，共用同一浏览器资料的人也能看到。请保留原件。自愿投稿需要预览、确认授权，再把导出的单张投稿文件私下交给作者。审核收录后才会出现在对应地点的公开相册。
 

@@ -12,6 +12,9 @@ body:has(#fullStage)> .visitLinks{display:none}
 #journey .stops{display:grid;grid-template-columns:1fr 42px;align-items:center}
 #journey .trailAlbum{width:42px;height:43px;display:grid;place-items:center;color:#ffdbb5;background:#ffffff0e}
 #journey .trailAlbum:hover{background:#ffffff29}
+#journey #keepShot{display:block;width:100%;min-height:41px;font-size:14px;color:#ffe4b1;background:#ffffff0d;border:1px solid #ffffff31;border-radius:10px;margin-top:8px}
+#journey #keepShot:hover{background:#ffffff23}
+#sheet #memPostcard,#roomPass #memPostcard{margin-top:9px;padding:11px 16px;min-height:43px;font-size:14px;line-height:1.3}
 #loopPick,#memories{--cream:#ffdfa8;color-scheme:dark;background:#122632;color:#f7f5ec;padding:0;border:1px solid #e9f0e833;border-radius:22px;box-shadow:0 26px 110px #010b18a8;font:15px/1.48 "Segoe UI",Arial,"Microsoft YaHei",sans-serif;margin:auto;width:min(786px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;pointer-events:auto;letter-spacing:normal;scrollbar-width:thin}
 #loopPick::backdrop,#memories::backdrop{background:#0415229c;backdrop-filter:blur(8px)}
 #loopPick{padding:23px 26px 24px}

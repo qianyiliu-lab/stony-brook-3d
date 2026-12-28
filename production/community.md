@@ -1,10 +1,10 @@
 # Campus memories · 回忆相册
 
-[Open the ISC album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop2#photos-isc) · [国际学生中心相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop2#photos-isc)
+[Open the ISC album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop3#photos-isc) · [国际学生中心相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop3#photos-isc)
 
 ## For visitors
 
-Open **Photos** from a view, a seat, a bus stop or a Trail stop. Choose a place, add a photo and optionally supply a year and a story. The browser saves a resized copy. You can reopen, edit, download or delete it here.
+Open **Photos** from a view, a seat, a bus stop or a Trail stop. Choose a place, add a photo and optionally supply a year and a story. You can also choose **Add to album** on a postcard or **Add this view to my album** in the HD Trail panel. Review the preview and choose **Save privately**. The browser saves a resized copy. You can reopen, edit, download or delete it here.
 
 * **My photos** uses IndexedDB in your current browser profile. It does not sign you in, sync between devices or protect the album with a password. People sharing this browser profile can access these copies. Clearing site data removes them. Please keep your originals. Use your own browser profile for private images.
 * The browser creates a JPEG of up to 1920 pixels on the long edge and a thumbnail of up to 512 pixels. Re-encoding discards the original file's location tags and filename. Review visible faces, text, ID cards, addresses and background details before sharing.
@@ -14,7 +14,7 @@ Open **Photos** from a view, a seat, a bus stop or a Trail stop. Choose a place,
 
 ## 访客使用
 
-1. 点击「回忆相册」，或在五站打卡面板点击某站旁的照片图标。图书馆里的国际学生中心盖章后也有入口。站台与休息点各有自己的相册。
+1. 点击「回忆相册」，或在五站打卡面板点击某站旁的照片图标。图书馆里的国际学生中心盖章后也有入口。站台与休息点各有自己的相册。也可以在明信片预览中点「存到回忆相册」，或在高清步行的打卡面板点「把当前画面存到相册」，预览后再决定是否保存。
 2. 选择地点，添加照片，按需要填写拍摄年份和故事。点击「仅保存到本机」。原图不会离开设备。照片副本存于本浏览器资料，其他使用同一资料的人也能看到。请保留原件。
 3. 如愿意投稿，在照片详情中点击「预览投稿」，核对照片、地点、年份、故事和署名。确认有分享权利且获得出镜者同意，再生成和下载单张投稿文件。这个 JSON 文件含照片，请通过已有的私密渠道交给项目作者 Qianyi Liu。避免发到公开的议题、评论或仓库。系统分享入口需要你自己选择接收人。
 4. 相册不自动上传。只有通过审核的照片才会公开。请在投稿前考虑仓库历史和他人保存的副本。需要下架时请联系作者。删除本机副本不会撤回已经交出的投稿。
