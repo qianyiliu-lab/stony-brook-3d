@@ -168,7 +168,29 @@ function pauseSoon(item,seconds){
     if(item===queued||item===current&&!running)item.audio.pause()
   },seconds*1000+15)
 }
+// Short, soft glass tones use the existing audio session and mute preference.
+// Never open a new context for a stop request or play over a muted score.
+const signals=new Set();
+function busBell(kind){
+  if(!enabled||!running||inHall||document.hidden||output?.state!=='running')return;
+  const tones=kind==='arrival'?[659.255,493.883]:[783.991];
+  try{
+    for(const [i,hz] of tones.entries()){
+      const t=output.currentTime+.015+i*.185;
+      const tone=output.createOscillator(),gain=output.createGain();
+      tone.type='sine';tone.frequency.value=hz;
+      gain.gain.setValueAtTime(.0001,t);
+      gain.gain.exponentialRampToValueAtTime(.038,t+.018);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+.65);
+      tone.connect(gain);gain.connect(output.destination);signals.add(gain);
+      tone.onended=()=>{signals.delete(gain);tone.disconnect();gain.disconnect()};
+      tone.start(t);tone.stop(t+.68)
+    }
+  }catch{}
+}
 function stop(error=false){
+  for(const bus of signals)bus.disconnect();
+  signals.clear();
   token++;running=false;waiting=false;notice=error?'error':'';
   if(starting&&starting!==current)release(starting);
   starting=null;
@@ -378,7 +400,7 @@ function bind(button,place){
 }
 window.addEventListener('pagehide',()=>{stop();current?.audio.pause()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&enabled)begin()});
-window.campusMusic={bind,get recital(){return current?.id==='recital'},get pianoTime(){
+window.campusMusic={bind,busBell,get recital(){return current?.id==='recital'},get pianoTime(){
   if(!running||!current||current.audio.paused)return -1;
   if(current.id==='recital')return current.audio.currentTime;
   if(current.id!=='concert'||current.audio.currentTime>=70)return -1;

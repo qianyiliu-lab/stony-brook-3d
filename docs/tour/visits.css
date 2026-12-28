@@ -5,7 +5,9 @@
 .visitLinks button svg{color:#ffdc9a}
 body>.visitLinks{position:fixed;top:calc(var(--top) + 130px);right:3.5vw;flex-direction:column;gap:6px}
 .quiet .visitLinks,#hud.reading .visitLinks,#hud:has(.pane:not([hidden])) .visitLinks,#hud.aboard :is(.visitLinks,.bottom,.pad,#guide,#stamp,#trail,#help,#reachCenter,#seatPin,#seatTools,#duskRun),#hud.atPlatform #place,#hud:has(.pane:not([hidden])) #atBus{display:none!important}
-#hud.aboard #mini{pointer-events:none}
+#hud.aboard #mini,#hud.aboard #map{pointer-events:auto;cursor:pointer}
+#view.boardHere{cursor:pointer!important}
+#hud.aboard #map:focus-visible{outline:3px solid #ffe0a7;outline-offset:-4px}
 #hud:is(.aboard,.atPlatform)>aside{display:none}
 #hud.atPlatform #busNote{top:23%}
 body:has(#fullStage)> .visitLinks{display:none}
@@ -168,4 +170,181 @@ body:has(#fullStage)> .visitLinks{display:none}
  body>.visitLinks{gap:5px}
  body>.visitLinks button{padding-inline:10px}
  body:has(>#stage)>#scoreNext{font-size:12px;max-width:calc(93vw - 113px)}
+}
+
+/* Select the two ends of a trip on the same, direction-aware map. */
+#loopPick .stopDot circle{fill:#193443;stroke:currentColor}
+#loopPick .stopDot text{fill:white}
+#loopPick .stopDot.origin circle{fill:currentColor;stroke:#e7fdff}
+#loopPick .stopDot.arrival circle{fill:#ffdcaa;stroke:#fff5e1}
+#loopPick .stopDot:is(.origin,.arrival) text{fill:#0b2130}
+#loopPick .stopDot.unavailable{cursor:default}
+.loopCommit,.onRouteHead,.tripInputs{display:flex;align-items:center;gap:9px}
+.loopCommit{flex:none}
+#loopPick .loopCommit button{min-height:44px;padding:10px 18px;white-space:nowrap}
+#loopPick .loopCommit .go{background:#ffda9f;font-weight:650;color:#152d38}
+#loopPick .loopCommit .go:hover{background:#fff1d5}
+#loopPick #gotoBay:not(.go){background:#263f4d;color:#f8f3de}
+#loopPick #gotoBay:not(.go):hover{background:#385362}
+#loopPick .onRouteHead{margin:12px 0 16px}
+#loopPick .onRouteHead small{margin-left:12px}
+#tripSummary strong,#tripSummary small,#loopPick .onRouteHead small,.tripInputs small{
+  font:500 12px/1.4 "Segoe UI",Arial,sans-serif;color:#c6dbe1;text-transform:none;letter-spacing:0}
+#tripSummary strong,#tripSummary small{display:block}
+#tripSummary strong{font-size:14px;color:#fff4de;margin-bottom:2px}
+.tripInputs{margin-bottom:10px;gap:6px;color:#cee2df}
+#loopPick .tripInputs button{min-width:0;flex:1 1 0;align-items:start;text-align:left;gap:2px;flex-direction:column;border-radius:11px;padding:8px 10px}
+#loopPick .tripInputs strong{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:14px;font-weight:600;line-height:1.4}
+#loopPick .tripInputs [aria-pressed=true]{background:#ffffff0e;border-color:#ffdaa899;box-shadow:inset 0 -2px #ffdaa8}
+#loopPick .tripInputs [aria-pressed=true] small{color:var(--cream)}
+#loopPick [data-bay] small{margin-left:auto;text-transform:none;letter-spacing:0;font:500 11px/1.2 "Segoe UI",Arial,sans-serif;flex:none;color:#bfd3da}
+#loopPick [data-bay][aria-pressed=true] small{color:#ffdfa4}
+#loopPick [data-bay] b{flex:none}
+#loopPick .bayList{display:flex;flex-direction:column}
+#loopPick .bayList>button{flex:none}
+#loopPick .chooseBay{min-width:0}
+@media(min-width:701px) and (min-height:506px){
+ .loopLayout{grid-template-columns:minmax(0,1.19fr) minmax(284px,1fr)}
+ #loopPick .chooseBay{height:clamp(233px,47dvh,408px)}
+ #loopPick{max-height:95dvh}
+}
+@media(max-width:700px) and (min-height:506px){
+ #loopPick{max-height:96dvh}
+ #loopPick .loopFoot{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #loopPick .loopCommit button{flex:1}
+ #tripSummary{text-align:center}
+ #tripSummary strong{font-size:13px}
+ .loopPlan{height:clamp(145px,27dvh,245px)}
+ #loopPick .chooseBay{height:clamp(138px,27dvh,277px)}
+ .tripInputs{margin-bottom:7px}
+ #loopPick .tripInputs button{padding:5px 8px}
+ #loopPick .tripInputs strong{font-size:13px}
+ #loopPick .onRouteHead{margin:6px 0 11px}
+ #loopPick .onRouteHead small{font-size:11px;margin-left:9px}
+ #loopPick .loopTop small{display:none}
+}
+@media(max-width:700px) and (max-height:684px) and (min-height:506px){
+ #loopPick{padding:11px}
+ #loopPick .loopTabs{margin:5px 0 8px}
+ #loopPick .loopTabs button,#loopPick .loopClose{min-height:36px;height:36px}
+ #loopPick .loopTop h2{font-size:22px}
+ #loopPick .loopPlan{height:clamp(125px,24dvh,158px);min-height:125px}
+ .loopNotice,.loopMeta{display:none}
+ #loopPick .loopDiagram{height:97%;margin:0}
+ #loopPick .loopFoot{margin-top:8px;gap:4px}
+ #loopPick [data-bay]{min-height:39px}
+ #loopPick .loopCommit button{min-height:40px;padding-block:7px}
+ #loopPick .tripInputs small{font-size:11px}
+ #loopPick .chooseBay{height:clamp(130px,26dvh,174px)}
+}
+@media(min-width:480px) and (max-height:505px){
+ #loopPick .loopCommit button{min-height:39px;font-size:12px;padding:9px 13px}
+ #loopPick .onRouteHead{margin:5px 0}
+ #loopPick .tripInputs button{padding:4px 8px}
+ #loopPick .tripInputs{margin-bottom:5px}
+ #loopPick .tripInputs strong,#loopPick .tripInputs small{font-size:12px}
+ #loopPick [data-bay]{min-height:36px;padding:6px 8px;font-size:13px}
+ #loopPick .loopTabs button{min-height:34px}
+ #tripSummary strong{font-size:13px}
+ #tripSummary small{font-size:11px}
+}
+
+/* Keep both actions on screen in short windows. */
+#loopPick .tripInputs strong{font-family:"Segoe UI",Arial,"Microsoft YaHei",sans-serif}
+#loopPick .tripInputs button{overflow:hidden}
+#loopPick .tripInputs button small{align-self:stretch}
+#loopPick .loopCommit .go#startRide{min-height:44px}
+@media(min-width:701px) and (min-height:506px){
+ #loopPick .loopPlan{height:clamp(233px,47dvh,408px)}
+}
+@media(min-width:701px) and (min-height:506px) and (max-height:625px){
+ #loopPick{padding:12px 18px}
+ .loopTop h2{font-size:25px}
+ #loopPick .loopTop small{display:none}
+ .loopTabs,.loopFoot{margin:10px 0}
+}
+@media(min-width:480px) and (max-height:355px){
+ #loopPick .loopPlan,#loopPick .chooseBay{height:40dvh}
+ #loopPick .loopTabs{margin:4px 0 6px}
+}
+.rideDissolve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;object-fit:cover}
+#bayPlan{font:500 13px/1.4 "Segoe UI",sans-serif;color:#ffdfab;text-transform:none;letter-spacing:0}
+#hud.aboard #onBus{padding:12px 14px 13px}
+#onBus .rideWhere{min-width:0}
+#onBus #rideStop{overflow-wrap:anywhere}
+#onBus .rideInfo{gap:9px}
+#onBus .lineBadge{margin:0}
+#onBus .planBox{gap:7px;flex-shrink:0}
+#onBus #rideFold{width:34px;min-height:40px;padding:0;color:#ccdfe2;background:transparent}
+#onBus #rideFold:hover{background:#ffffff1b}
+#onBus #rideFold[aria-expanded=false] svg{transform:rotate(180deg)}
+#onBus #rideDistance{white-space:nowrap;min-width:4ch;font-size:14px;text-align:right}
+#onBus #ridePlan{min-height:40px;gap:5px;white-space:nowrap}
+#onBus #ridePlan:after{content:'';width:5px;height:5px;border-bottom:1.6px solid;border-right:1.6px solid;transform:translateY(-1px) rotate(45deg)}
+#onBus #rideHint{display:block;text-align:left;font:500 13px/1.35 "Segoe UI",Arial,"Microsoft YaHei",sans-serif;color:#d8e8eb;min-height:18px;margin:0 0 9px;font-variant-numeric:tabular-nums}
+#onBus .lineProgress{height:3px;margin:10px 0 8px}
+#onBus .rideActions,#onBus #rideCameras{display:grid;grid-template-columns:1fr 44px 52px 1.25fr 1.38fr;gap:6px;align-items:stretch}
+#onBus .rideActions button,#onBus #rideCameras button{padding:8px 4px;min-width:0;font-size:14px;gap:6px;font-weight:600;min-height:43px;line-height:1.2}
+#onBus #rideView svg{width:17px;height:17px}
+#onBus #ridePause[aria-pressed=true],#onBus #rideCameras button[aria-pressed=true]{color:#132a34;background:var(--ride)}
+#onBus #rideCameras{position:absolute;left:0;bottom:calc(100% + 8px);right:0;background:#122b39f5;border:1px solid #f2f6f347;box-shadow:0 7px 24px #10203042;grid-template-columns:repeat(5,1fr);border-radius:14px;padding:7px}
+#hud.rideFolded #onBus :is(.rideActions,#rideHint,#ridePlan),#hud.rideFolded #mini{display:none!important}
+#hud.rideFolded #onBus{padding:8px 10px 8px 11px;width:min(350px,89vw);background:#102635df}
+#hud.rideFolded #onBus .lineProgress{margin:6px 0 0;height:2px}
+#hud.rideFolded #onBus #rideStop{font-size:15px}
+#hud.rideFolded #onBus .lineBadge{width:30px;height:32px;font-size:16px}
+#hud.aboard #busNote{pointer-events:none;top:18%;font:600 16px/1.3 "Segoe UI",Arial,"Microsoft YaHei",sans-serif}
+@media(max-width:759px){
+ #hud.aboard #onBus{padding:10px 11px}
+ #onBus .rideActions{grid-template-columns:1.2fr 40px 40px 1.33fr 1.4fr;gap:4px}
+ #onBus .rideActions button,#onBus #rideCameras button{font-size:12px;gap:4px}
+ #onBus #rideCameras{gap:4px}
+ #onBus .planBox{gap:5px}
+ #onBus #rideFold{width:29px}
+ #onBus #rideStop{font-size:16px}
+ #onBus .rideInfo{gap:7px}
+ #onBus #rideHint{font-size:12px;margin-bottom:7px}
+ #onBus .lineProgress{margin:7px 0}
+ #onBus #rideDistance{font-size:13px}
+}
+@media(max-width:389px){
+ #hud.aboard #onBus{padding:9px}
+ #onBus #rideStop{font-size:14px}
+ #onBus .rideActions{grid-template-columns:1fr 35px 36px 1.26fr 1.34fr;gap:3px}
+ #onBus #rideView svg{display:none}
+ #onBus #rideCameras{gap:3px;padding:5px}
+ #onBus .rideActions button,#onBus #rideCameras button{padding:6px 2px;font-size:11.5px;min-height:40px}
+ #onBus .planBox{gap:3px}
+ #onBus .rideInfo{gap:5px}
+ #onBus #rideFold{width:25px}
+ #onBus #rideHint{font-size:11.7px}
+ #onBus .lineBadge{width:28px}
+ #onBus #rideDistance{font-size:12px}
+}
+@media(min-width:480px) and (max-height:505px){
+ #hud.aboard #onBus{bottom:max(28px,env(safe-area-inset-bottom));width:min(444px,86vw);padding:7px 11px 8px}
+ #onBus #rideHint{font-size:11px;min-height:14px;margin:0 0 5px}
+ #onBus .lineProgress{margin:5px 0}
+ #onBus #rideStop{font-size:15px}
+ #onBus .rideActions button,#onBus #rideCameras button{font-size:12px;min-height:37px;padding-block:6px}
+ #onBus #ridePlan,#onBus #rideFold{min-height:36px}
+ #hud.aboard #busNote{top:23%;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+ #onBus button,#atBus button,#loopPick button{transition:none}
+}
+
+/* Show the requested trip while the existing HD loader is running. */
+#fullProgress.boardingPass{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto auto auto;gap:7px 9px;align-items:center;width:min(345px,93vw);padding:12px 13px 10px 16px;
+  background:#102430ef;border:1px solid #d5e0de59;border-radius:17px;box-shadow:0 8px 24px #0d1c2444;backdrop-filter:blur(9px)}
+#fullProgress.boardingPass div{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+#fullProgress.boardingPass progress{width:100%;accent-color:#74d9b1;height:6px;grid-row:2;grid-column:1}
+#fullProgress.boardingPass button:last-child{grid-column:2;grid-row:1/4;background:#ffffff10}
+#fullProgress.boardingPass button:not(:last-child){grid-column:1;grid-row:3;min-height:36px;font-size:13px}
+#fullProgress.boardingPass button:disabled:not(:last-child){display:block;background:transparent;border:0;color:#e8f0f3;text-align:left;min-height:20px;padding:0;line-height:1.4;font-weight:500}
+body:has(#fullProgress.boardingPass)>#scoreNext{display:none!important}
+#loopPick .tripInputs strong{margin:0}
+@media(max-height:505px){#fullProgress.boardingPass{max-width:57vw;padding:9px 11px}}
+@media(max-width:759px) and (min-height:506px){
+ #hud.aboard #busNote{top:max(25%,185px);font-size:14px;padding:10px 14px}
 }

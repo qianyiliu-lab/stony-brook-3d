@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Courts of Light · Stony Brook 3D</title><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="trail.css"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="locale.css"><link rel="icon" href="data:,"><meta name="description" content="Explore Stony Brook University’s West Campus in an independent, interactive 3D reconstruction by Qianyi Liu."><meta property="og:title" content="Courts of Light · Stony Brook 3D"><meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/cover.jpg"><link rel="stylesheet" href="tour/visits.css?v=loop3"><script defer src="tour/visits.js?v=loop3"></script><link rel="stylesheet" href="tour/walk-score.css?v=hall1"><script defer src="tour/walk-score.js?v=hall1"></script></head><body style="margin:0;background:#101e27;color:white"><canvas id="view" style="width:100vw;height:100dvh;display:block"></canvas>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Courts of Light · Stony Brook 3D</title><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="trail.css"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="locale.css"><link rel="icon" href="data:,"><meta name="description" content="Explore Stony Brook University’s West Campus in an independent, interactive 3D reconstruction by Qianyi Liu."><meta property="og:title" content="Courts of Light · Stony Brook 3D"><meta property="og:image" content="https://qianyiliu-lab.github.io/stony-brook-3d/cover.jpg"><link rel="stylesheet" href="tour/visits.css?v=ride4"><script defer src="tour/visits.js?v=ride4"></script><link rel="stylesheet" href="tour/walk-score.css?v=hall1"><script defer src="tour/walk-score.js?v=ride4"></script></head><body style="margin:0;background:#101e27;color:white"><canvas id="view" style="width:100vw;height:100dvh;display:block"></canvas>
 <main id="hud"><div id="splash"><span>STONY BROOK &nbsp; / &nbsp; NEW YORK</span><strong>光落庭间</strong><progress max="8" value="0" aria-label="载入进度"></progress><small id="status" aria-live="polite">载入地形与建筑数据</small></div><button id="langStart"></button></main><script>// Language changes stay in this WebGL session. URL preference overrides the saved choice.
 const campusLanguage=(()=>{
  const names={
@@ -80,7 +80,7 @@ const campusLanguage=(()=>{
  });
 }
 </script>
-<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=swift1"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js?v=loop3"></script><script>(async()=>{
+<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=swift1"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js?v=ride4"></script><script>(async()=>{
  const msg=document.querySelector('#status'),bar=document.querySelector('#splash progress');
  const {choose,t}=campusLanguage;
  function announce(text){msg.dataset.step=text;msg.textContent=t(text)}
@@ -91,7 +91,7 @@ const campusLanguage=(()=>{
    async function script(url){
      const el=document.createElement('script');
      const id=url.slice(5,-3);
-     const version=['loop-motion','shuttle-coach','shuttle-world','shuttle-ui','hd-light','hd-ui'].includes(id)?'loop3':['geese','deer','recital','bird-pose'].includes(id)?'hall1':['walk-pack','lawn-arrive','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
+     const version=['loop-motion','shuttle-coach','shuttle-world','shuttle-ui','hd-light','hd-ui'].includes(id)?'ride4':['geese','deer','recital','bird-pose'].includes(id)?'hall1':['walk-pack','lawn-arrive','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
      el.src=url.startsWith('tour/')?url+'?v='+version:url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}

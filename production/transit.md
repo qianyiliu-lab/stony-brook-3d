@@ -1,8 +1,10 @@
 # Riding the West Campus loops
 
-[Open the stop picker](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop3#bus) · [中文选站](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop3#bus) · [Location albums](community.md)
+[Open the stop picker](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=ride4#bus) · [中文选站](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=ride4#bus) · [Location albums](community.md)
 
-Pick the route, select a number or a stop name and choose **Go to stop**. The picker opens the existing HD scene. Wait on the platform and choose **Board** when the front door is open. Walking up to a stop also works. Choose **Call bus** to start the simulation at this stop.
+Select the route and boarding stop. Choose **Get off at** to add a destination, or leave **Ride freely** selected. The map highlights your trip and estimates travel time in the simulation, including bends, acceleration and stops. The bus menu can suggest a nearby bay using only your position in the model.
+
+Choose **Board now** to start seated or **Go to stop** to wait at the front door. Walk up to a stop and choose **Call bus** to summon the bus. When the right front door is open, tap the opening or choose **Board**. [Try a trip from SAC to Kelly](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=ride4#bus-O-1-to-9).
 
 | Route | Length in the model | Stops in travel order |
 | --- | ---: | --- |
@@ -13,11 +15,12 @@ The numbers on the route diagram refer to each route’s stop order. The two SAC
 
 ## Controls
 
-* **Get off at** opens the list for the current route and pauses the ride. Pick a stop for automatic disembarkation after the doors open. Change your choice in the same menu.
-* **V** cycles through front, window and chase views. Drag to look around, double-tap to reset. Pinch or use the wheel to zoom.
-* **F** requests the next stop, cancels a request or steps off at an open door.
-* **N** skips to the final approach to your selected stop or the next stop. The bus slows down before opening its doors.
-* The speed control cycles through 1×, 2× and 4×. Door times stay the same for all three. A dialog or a hidden tab pauses the simulation.
+* Tap the map, choose **Get off at** or press **M** to change your destination. Stops are listed in travel order. The ride pauses while the map is open. The bus waits for its doors to open before you step off automatically.
+* Tap the camera button to pick the front windscreen, right window, chase, left window or cabin. Keys **1** through **5** select them directly. **V** cycles the views. Drag or use the arrow keys to look around, double-tap to reset and pinch or scroll to zoom.
+* **P** pauses and resumes motion. You can still look around. The chevron or **Esc** minimizes the panel.
+* **F** requests the next stop, cancels a request or steps off at an open door. The stop confirmation and a short arrival chime follow the music mute setting.
+* **N** skips to the final approach to your selected stop or the next stop. The bus slows before it opens its doors.
+* The speed control cycles through 1×, 2× and 4×. Doors operate at normal speed. The route picker and a hidden tab pause the ride.
 
 The simulation has one active bus per visit. Boarding, dwell time, acceleration, corner speed, exact kerb positions, shelter design and vehicle appearance are artistic choices. For actual travel, use the [SBU Transit service calendar](https://www.stonybrook.edu/mobility-and-parking/transportation/sbu-transit-shuttles/shuttle-maps.html) and [live vehicle information](https://www.stonybrook.edu/mobility-and-parking/transportation/sbu-transit-shuttles/shuttles.html).
 
@@ -39,7 +42,7 @@ The generated files are included for normal visits. Rebuilding requires the stud
 python /path/to/production/transit.py --feed /path/to/gtfs.zip --out /path/to/output
 ```
 
-From the repository root, the first command checks both complete circuits at 7, 30 and 60 frames per second and 328 origin/destination pairs. The browser check uses the existing Playwright runner with Chrome or Edge. Set PHONE=1 for a touch viewport. It creates a temporary test card in a fresh browser profile, checks the five Trail albums and ISC and verifies three rides including a return to SAC.
+From the repository root, the first command checks both complete circuits at 7, 30 and 60 frames per second and 328 origin/destination pairs. It also compares estimates with the actual simulated door-opening times at all three speeds. The browser check uses the existing Playwright runner with Chrome or Edge. Set PHONE=1 for a touch viewport. It creates a temporary test card in a fresh browser profile, checks the five Trail albums and ISC and verifies three rides including a return to SAC.
 
 ```sh
 node production/loop-motion-test.cjs

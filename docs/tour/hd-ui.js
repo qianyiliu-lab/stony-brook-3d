@@ -395,7 +395,7 @@ function startUI(){
  const endTap=()=>{pendingTap=null};
  const panel=$('hud');
  panel.addEventListener('touchstart',e=>{
-    const b=e.target.closest?.('#seatTools button,#place button,#pages button,#sitHere,#seatPin,#rest,#walk,#findDeer,[data-seat]');
+    const b=e.target.closest?.('#seatTools button,#place button,#pages button,#sitHere,#seatPin,#rest,#walk,#findDeer,[data-seat],#atBus button,#onBus button');
     const f=e.touches[0];
     pendingTap=b&&!b.disabled&&e.touches.length===1?
       {b,id:f.identifier,x:f.clientX,y:f.clientY,at:e.timeStamp}:null
@@ -415,7 +415,7 @@ function startUI(){
        !b.contains(document.elementFromPoint(f.clientX,f.clientY)))return;
     e.preventDefault();b.click()
  },{passive:false});
- const pointers=new Map();let gap=0;
+ const pointers=new Map();let gap=0,doorTap=null;
  addEventListener('blur',()=>{keys={};pointers.clear()});
  all('[data-key]').forEach(b=>{
     b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=1};
@@ -425,13 +425,27 @@ function startUI(){
  canvas3.onpointerdown=e=>{
     stopTour();hidePanes();canvas3.setPointerCapture(e.pointerId);
     if(resting.reading){resting.pointer(e);return}
+    doorTap=ride.nearby&&!pointers.size&&e.button===0&&ride.doorHit?.(e.clientX,e.clientY)?
+       {id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}:null;
     pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2)gap=separation();
     resting.down(e,pointers.size)
  };
- canvas3.onpointerup=e=>{if(resting.reading)resting.pointer(e);else resting.up(e)};
+ canvas3.onpointerup=e=>{
+    const hit=doorTap;doorTap=null;
+    if(hit&&hit.id===e.pointerId&&pointers.size===1&&e.timeStamp-hit.t<565&&
+       hypot(hit.x-e.clientX,hit.y-e.clientY)<9&&ride.tapDoor(e.clientX,e.clientY)){
+       canvas3.classList.remove('boardHere');return
+    }
+    if(resting.reading)resting.pointer(e);else resting.up(e)
+ };
  canvas3.onlostpointercapture=canvas3.onpointercancel=e=>pointers.delete(e.pointerId);
  canvas3.onpointermove=e=>{
-    const prev=pointers.get(e.pointerId);if(!prev)return;
+    if(doorTap&&hypot(doorTap.x-e.clientX,doorTap.y-e.clientY)>=9)doorTap=null;
+    const prev=pointers.get(e.pointerId);
+    if(!prev){
+       canvas3.classList.toggle('boardHere',!!(e.pointerType==='mouse'&&ride.nearby&&ride.doorHit(e.clientX,e.clientY)));
+       return
+    }
     resting.drag(e);
     const p=[e.clientX,e.clientY];pointers.set(e.pointerId,p);
     if(pointers.size===2){let d=separation();zoom((d-gap)*.003);gap=d;return}
@@ -503,7 +517,7 @@ function startUI(){
  }
  function zonesKey(i){return Object.keys(zones).find(z=>zones[z][0]===i)}
  map.onclick=e=>{
-    if(ride.riding)return;
+    if(ride.riding){$('ridePlan').click();return}
     stopTour();hidePanes();if(!miniBox)mini();
     const [mx,mz,a,b]=miniBox,r=map.getBoundingClientRect();
     const x=mx+(e.clientX-r.left)/r.width*440/a,z=mz+(e.clientY-r.top)/r.height*362/b;
@@ -534,7 +548,8 @@ function startUI(){
  }
  let first=true;
  function frameUI(now){
-    let dt=last?clamp((now-last)/1000,0,.094):0;last=now;
+    const elapsed=last?clamp((now-last)/1000,0,.2):0;
+    let dt=Math.min(.094,elapsed);last=now;
     const dx=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),dy=(keys.e||0)-(keys.q||0);
     if(lens&&(dx||dz||dy))observe();
     if(ride.riding){} // Direction keys control the camera from the seat.
@@ -576,14 +591,14 @@ function startUI(){
        }
     }
     if(track)follow(now*.001,items[idx]);
-    else if(walk&&!resting.active){
+    else if(walk&&!resting.active&&!ride.riding){
        let y=anchor.floor+eyeHeight;
        pos.y+=(y-pos.y)*(1.-Math.exp(-dt*17.1))
     }else if(!resting.active&&(free||!items[idx].indoor)){
        pos.x=clamp(pos.x,-1240,1300);pos.z=clamp(pos.z,-1135,1300);
        pos.y=clamp(pos.y,g(pos.x,pos.z)+.342,950)
     }
-    frameDeer(dt);skyStep(dt);ride.update(dt,dx,dz,walk&&!tour&&!resting.active?anchor:null);
+    frameDeer(dt);skyStep(dt);ride.update(ride.riding?elapsed:dt,dx,dz,walk&&!tour&&!resting.active?anchor:null);
     if(!tour||track){
        let d=dir(),near=track||walk||(!free&&items[idx].indoor),pitch=near?13:48;
        const reach=near?(track?2:10):Math.min(181,Math.max(29,pos.y));
@@ -627,7 +642,26 @@ function startUI(){
    arrive(){setPlace();tick=0;campusPresentation.changed()}
  });
  const checkTrail=trail(views,toView,walking);
- const ride=campusRide({T,D,camera,step,choose,reduced,
+ // Take a single frame on a cut. Capture immediately after drawing because
+ // preserved WebGL buffers are disabled. No readback runs during a normal ride.
+ let transition;
+ function dissolve(){
+    if(reduced||!window.ready||document.hidden||!canvas3.width||!canvas3.height||!canvas3.animate||
+       renderer.getContext().isContextLost()||canvas3.style.visibility==='hidden')return;
+    const still=document.createElement('canvas');
+    try{
+      const factor=Math.min(1,1600/Math.max(canvas3.width,canvas3.height));
+      still.width=Math.max(1,Math.round(canvas3.width*factor));still.height=Math.max(1,Math.round(canvas3.height*factor));
+      const c=still.getContext('2d',{alpha:false});
+      draw(performance.now()*.001);c.drawImage(canvas3,0,0,still.width,still.height);
+      if(renderer.getContext().isContextLost()||c.isContextLost?.())return;
+      transition?.remove();transition=still;still.className='rideDissolve';
+      still.setAttribute('aria-hidden','true');canvas3.after(still);
+      const fade=still.animate([{opacity:1},{opacity:0}],{duration:295,easing:'ease-out',fill:'forwards'});
+      fade.onfinish=fade.oncancel=()=>{still.remove();still.width=still.height=1;if(transition===still)transition=null}
+    }catch{still.remove()}
+ }
+ const ride=campusRide({T,D,camera,step,choose,reduced,dissolve,
    reset(){keys={};pointers.clear();campusPresentation.changed()},
    prepare(){keys={};pointers.clear();hidePanes();stopTour()},
    arrive(q,[x,z],s,exit){
@@ -758,14 +792,14 @@ function startUI(){
      const z=zones[el.dataset.section];el.textContent=choose(items[z[0]].en,z[1]);
    }
    music?.refresh();
-   $('busHelp').textContent=choose('Use the bus icon to find a stop, then board at the front door. Pick a destination to get off automatically. V changes the view and N skips ahead. Press F to get off or request the next stop. Each Trail stop has a photo album. Photos you add stay in this browser.','点校巴图标选站，走到右侧前门上车。可以选站自动下车。V 切换视角，N 快进，F 下车或预约下一站下车。打卡面板每站旁都有相册，添加的照片默认只存于当前浏览器。');
+   $('busHelp').textContent=choose('Board now or walk up to the front door. Choose a destination before or during your ride to step off automatically. V changes views, P pauses, M opens the route, N skips ahead and F requests a stop or steps off. Shared photos shows approved contributions at each stop.','可以直接上车，也可以走到右侧前门上车。出发前或途中选下车站，到站开门后自动下车。V 切换视角，P 暂停，M 选站，N 快进，F 预约下站或下车。共享相册只展示审核通过的投稿。');
    $('musicHelp').textContent=music?choose('Music is on by default. Tap Music to mute or resume. The solo piano starts when you enter the Main Stage. Tap the title or hold Music to skip.','配乐默认开启。点「配乐」静音或继续，点曲名或长按「配乐」切歌。走进斯托勒主厅时会自动切到钢琴独奏。'):'';
    $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');
    document.querySelector('footer a:last-child').href=choose('credits.html','credits-zh.html');
    checkTrail.language();ride.labels();
-   keepShot.textContent=choose('Add this view to my album','把当前画面存到相册');
-   for(const b of all('.trailAlbum'))b.title=b.ariaLabel=choose('Photos · ','回忆相册 · ')+b.previousElementSibling.querySelector('span').firstChild.textContent;
+   keepShot.textContent=choose('Submit this view','用当前画面投稿');
+   for(const b of all('.trailAlbum'))b.title=b.ariaLabel=choose('Shared photos · ','共享相册 · ')+b.previousElementSibling.querySelector('span').firstChild.textContent;
    resting.languageUpdate();skyCaption();mapZone='';setPlace()
  }
  const lightMode=new URLSearchParams(location.search).get('light');

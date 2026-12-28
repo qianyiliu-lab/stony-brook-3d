@@ -1,32 +1,31 @@
-# Campus memories · 回忆相册
+# Shared photos · 校园共享相册
 
-[Open the ISC album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=loop3#photos-isc) · [国际学生中心相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=loop3#photos-isc)
+[All places](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=ride4#photos-all) · [国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=ride4#photos-isc) · [审核入口](https://sbu-campus-memories.toastycheetah2048.chatgpt.site)
 
 ## For visitors
 
-Open **Photos** from a view, a seat, a bus stop or a Trail stop. Choose a place, add a photo and optionally supply a year and a story. You can also choose **Add to album** on a postcard or **Add this view to my album** in the HD Trail panel. Review the preview and choose **Save privately**. The browser saves a resized copy. You can reopen, edit, download or delete it here.
-
-* **My photos** uses IndexedDB in your current browser profile. It does not sign you in, sync between devices or protect the album with a password. People sharing this browser profile can access these copies. Clearing site data removes them. Please keep your originals. Use your own browser profile for private images.
-* The browser creates a JPEG of up to 1920 pixels on the long edge and a thumbnail of up to 512 pixels. Re-encoding discards the original file's location tags and filename. Review visible faces, text, ID cards, addresses and background details before sharing.
-* **Preview contribution** shows what one submission will include. Check the permission box only if you have the right to publish the photograph and consent from people shown. Select **Create submission file** and **Save submission file**. The JSON file contains one picture, its location, the optional year, story and byline, a submission ID and the publication consent. Creating the file does not send it.
-* If you choose to contribute, send that file privately to the curator, Qianyi Liu. Use a private channel you already have. Don’t attach it to a public issue, repository or comment. The **Choose recipient** option on supported devices opens the system share sheet. Check the recipient before sending.
-* Only approved entries appear in **Community** at the selected location. Public photos and captions are published in this site's public GitHub repository. You can contact the curator to withdraw an entry. Copies, caches and repository history may remain. Deleting your own local copy does not withdraw an already delivered contribution.
+1. Open **Shared photos** at a campus view, a bus stop or a seat. Each Trail stop has its own photo icon. Choose **All locations** to see published contributions from across campus. Copy the link to an album or an individual photo to share it.
+2. Select **Contribute** and check the location. Choose a picture or start with a postcard or an HD snapshot. Add a year, short story or public name if you wish. The preview stays in the dialog. Closing it discards the draft. The tour no longer opens or updates the old personal photo database.
+3. Check the photo for faces, badges, addresses and other sensitive details. Confirm you have the rights to publish it and the permission of everyone pictured. **Send for review** sends one resized JPEG, the location, the optional fields and the consent record to the [project photo desk](https://sbu-campus-memories.toastycheetah2048.chatgpt.site). You don't need an account to submit. Only the curator can approve publication. A pending submission expires after 30 days.
+4. **Download receipt** on the confirmation screen. Your private JSON receipt contains a submission ID, location and withdrawal key. Anyone with this file can check or withdraw that submission. Keep it to yourself. To check from a different browser, open **Check or withdraw a submission** and select the file. No photos are stored in the receipt.
+5. Withdrawing removes the entry from the gallery and requests deletion of the photo and thumbnail. It cannot recall copies others have already saved. If the network fails before the site confirms delivery, save the receipt first and use **Check status**. Retrying in the same dialog reuses the submission ID.
 
 ## 访客使用
 
-1. 点击「回忆相册」，或在五站打卡面板点击某站旁的照片图标。图书馆里的国际学生中心盖章后也有入口。站台与休息点各有自己的相册。也可以在明信片预览中点「存到回忆相册」，或在高清步行的打卡面板点「把当前画面存到相册」，预览后再决定是否保存。
-2. 选择地点，添加照片，按需要填写拍摄年份和故事。点击「仅保存到本机」。原图不会离开设备。照片副本存于本浏览器资料，其他使用同一资料的人也能看到。请保留原件。
-3. 如愿意投稿，在照片详情中点击「预览投稿」，核对照片、地点、年份、故事和署名。确认有分享权利且获得出镜者同意，再生成和下载单张投稿文件。这个 JSON 文件含照片，请通过已有的私密渠道交给项目作者 Qianyi Liu。避免发到公开的议题、评论或仓库。系统分享入口需要你自己选择接收人。
-4. 相册不自动上传。只有通过审核的照片才会公开。请在投稿前考虑仓库历史和他人保存的副本。需要下架时请联系作者。删除本机副本不会撤回已经交出的投稿。
+1. 打开「共享相册」，选择所在地点或「全部地点」。相册和单张照片都可以复制公开链接。点击打卡路线中某站旁的照片图标，也可以打开该站的相册。
+2. 点「投稿」，选照片或使用漫游明信片、高清画面，核对地点。年份、故事和公开署名都可以留空。关闭预览会丢弃草稿。旧浏览器相册中的照片不会被读取或上传。
+3. 检查照片里的证件、地址和人脸。确认可以分享并获得出镜者同意后，勾选授权并点「确认投稿」。只有此时才会发送照片副本、地点、文字和授权记录。项目作者审核通过后才会公开。未审核的投稿 30 天后过期。
+4. 请下载并妥善保管投稿凭证。凭证不含照片，持有者可以在任意浏览器里通过「凭证查询与撤回」查看状态或撤回投稿。不要转发凭证。撤回后相册不再提供该照片，其他人已保存的副本无法追回。
 
-## 项目维护者审核
+## 项目作者审核
 
-1. 将投稿文件保存在公开仓库之外。先同步本机仓库，关闭其他正在审核的窗口。用电脑版 Chrome 或 Edge 在本地打开 [photo-desk.html](photo-desk.html)，选择本项目的 `docs/tour` 目录。审核工具只在本机运行，无需配置服务、上传密钥或登录访客账号。
-2. 选取一个投稿文件。只有格式、授权声明、地点、年份、照片和文字通过检查，才会出现完整预览。核对现场、来源、肖像及其他权利。程序无法代替人工核实。选择「略过这张」不会写入文件。
-3. 核对无误后勾选确认，点击「审核通过并写入相册」，确认公开地点。工具会重新编码照片，生成缩略图，更新 `docs/tour/community/index.json`，并把两个 JPEG 写到该目录。操作完成前请勿关闭窗口。原投稿包、文件名和本机相册不会被复制。
-4. 复核变更，只提交审核通过的图片及目录清单。推送到项目公开仓库并等 GitHub Pages 更新。收到下架请求时，用「下架」移除清单记录和图像，复核并同步三处变更。Git 历史及第三方保存的副本可能保留。
-5. 无法获得授权或不适合公开的投稿，请按与投稿人的约定处理。不要将原始投稿包置于公开目录。
+使用项目所有者的 ChatGPT 账号登录[审核页](https://sbu-campus-memories.toastycheetah2048.chatgpt.site)。在「待审核」里点开大图，查看地点、年份、署名和故事，确认照片来源、许可、隐私和地点后再选择「通过并公开」。审核通过的照片会自动显示在各自地点及「全部地点」。可在「已公开」里搜索、查看或下架。不要公开原始投稿包、凭证或个人联系方式。
 
-## Verification
+## Hosting and verification
 
-Run `node production/community-test.cjs verify/community` from the project root using the existing Playwright setup. The test uses generated images and a disposable browser file system. It checks private persistence, an empty public album before approval, manual approval, public display only at the correct place, duplicate and malformed entries, removal, and the absence of automatic uploads. No test photo goes to the repository.
+The public tour connects to the review service only from the official GitHub Pages project. The review service is maintained separately. It uses hosted identity for curator access, D1 for submission records and private R2 storage for images. The public gallery and image endpoints check publication status. The reviewer creates a thumbnail from the reviewed photograph. The service checks JPEG structure and size, strips metadata, limits submission volume and cleans up expired items during subsequent review or submission activity.
+
+Local and forked builds use the bundled publication index in `docs/tour/community/`. Their contribution form prepares a single file for private delivery to the local curator. That offline path uses [photo-desk.html](photo-desk.html) to inspect the file and approve or remove an entry locally. Only the approved index and JPEGs belong in a public build. Never commit incoming submissions.
+
+* `node production/community-test.cjs verify/community` tests the offline path with generated files and disposable browser storage, including preservation of the old personal database.
+* `node production/online-community-test.cjs verify/online-community` requires a disposable local review service on 127.0.0.1 port 8842 with a test owner. It checks the submitter, reviewer and reader in separate browser profiles. It blocks non-local requests.
