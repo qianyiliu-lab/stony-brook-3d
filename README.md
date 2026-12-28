@@ -20,9 +20,9 @@ These [two modelled loops](production/transit.md) use a teaching weekday as a re
 
 ### Shared photos
 
-[International Student Center album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=ride4#photos-isc) · [Roth Pond album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=ride4#photos-roth-pond)
+[International Student Center album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=album5#photos-isc) · [Roth Pond album](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=album5#photos-roth-pond)
 
-Open **Shared photos** or use the photo icon beside a Trail stop. [All locations](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=ride4#photos-all) shows approved contributions from around campus. Preview one photo before sending it for review. Only approved entries are published. Download your private receipt to [check or withdraw your contribution](production/community.md) from any device.
+Open **Shared photos** or use the photo icon beside a Trail stop. [All locations](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=album5#photos-all) includes [24 historical photographs](docs/tour/heritage/CREDITS.md) from 1994–2019 alongside reviewed visitor contributions. Open an image to see the capture date, credit, source and licence. Preview one photo before sending it for review. Only approved entries are published. Download your private receipt to [check or withdraw your contribution](production/community.md) from any device.
 
 ### Music for the walk
 
@@ -120,9 +120,9 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 选好上车站后，可以直接上车，也可以先到站台，点开着的右侧前门。出发前或途中点地图选择下车站，车门打开后自动下车。支持五个视角、暂停、调速、快进和到站提醒。[从 SAC 到 Kelly 试坐一站](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=ride4#bus-O-1-to-9)。[线路与车道说明](production/transit.md)记录了建模依据与估算范围。实际出行请查询[校方服务安排](https://www.stonybrook.edu/mobility-and-parking/transportation/sbu-transit-shuttles/shuttle-maps.html)。
 
-[**国际学生中心相册**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=ride4#photos-isc) · [罗斯池塘相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=ride4#photos-roth-pond) · [投稿和审核说明](production/community.md)
+[**国际学生中心相册**](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=album5#photos-isc) · [罗斯池塘相册](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=album5#photos-roth-pond) · [投稿和审核说明](production/community.md)
 
-打开「共享相册」，或点打卡面板里各站旁的照片图标。[全部地点](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=ride4#photos-all)可以浏览已经审核公开的照片。投稿前可以预览，确认授权后再发送。请下载投稿凭证，今后可以在任意设备上查询或撤回。
+打开「共享相册」，或点打卡面板里各站旁的照片图标。[全部地点](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=album5#photos-all)里有 1994 至 2019 年的[24 张校园旧影](docs/tour/heritage/CREDITS.md)和审核通过的访客投稿。点开照片可以放大查看，查阅拍摄日期、摄影者、出处和许可。投稿前可以预览，确认授权后再发送。请下载投稿凭证，今后可以在任意设备上查询或撤回。
 
 [**手机轻量看云 · 360°**](https://qianyiliu-lab.github.io/stony-brook-3d/sky.html?lang=zh&v=lawn2)　[中文明信片](docs/between-classes/share/Lawn-ZH.jpg)　[直达二维码](docs/between-classes/share/QR-Lawn-ZH.png)
 

@@ -1,0 +1,593 @@
+{
+ "format": "sbu-history-v1",
+ "images": [
+  {
+   "id": "cbf01e68-d2c3-4989-a019-7ddf5f9e489b",
+   "slug": "campus-infrared",
+   "place": "west-campus",
+   "date": "1994",
+   "method": "flight",
+   "byline": "USGS · NAPP",
+   "credit": "NAPP aerial imagery courtesy of the U.S. Geological Survey",
+   "title": "USGS NAPP · Stony Brook, New York",
+   "origin": "https://orthos.its.ny.gov/arcgis/rest/services/wms/napp/MapServer",
+   "rights": "Public domain",
+   "license": "https://www.usgs.gov/centers/eros/data-citation",
+   "en": [
+    "A spring flight over campus",
+    "Find the oval track at the top and Roth Pond below the library. On this color infrared photograph, much of the grass shows up red."
+   ],
+   "zh": [
+    "春天的校园航拍",
+    "先找上方的椭圆跑道，再往下找图书馆和罗斯池。航拍用的是彩色红外胶片，画面里许多红色的地方其实是草地。"
+   ],
+   "flights": [
+    "https://earthexplorer.usgs.gov/scene/metadata/full/5e83a396ee5f70de/NP0NAPP008005052/",
+    "https://earthexplorer.usgs.gov/scene/metadata/full/5e83a396ee5f70de/NP0NAPP008005059/"
+   ],
+   "width": 1920,
+   "height": 1665
+  },
+  {
+   "id": "fed6ffc0-90e6-463c-a8e7-8b31dea5aeaa",
+   "slug": "medical-center",
+   "place": "east-horizon",
+   "date": "1996-03-13",
+   "method": "record",
+   "byline": "Wusel007",
+   "credit": "Wusel007",
+   "title": "SUNY Medical Center.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:SUNY_Medical_Center.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "The towers across Nicolls Road",
+    "The hospital and Health Sciences towers rise above the parked cars. Look for the enclosed walkways between them."
+   ],
+   "zh": [
+    "路那头的双塔",
+    "停车场后面是医院和健康科学中心的两座高楼。沿着圆塔往上看，能数出几条连接两楼的空中走廊。"
+   ],
+   "width": 1671,
+   "height": 1187
+  },
+  {
+   "id": "bc90bed9-4a16-4334-8579-971a88234f27",
+   "slug": "library-summer",
+   "place": "melville",
+   "date": "2004-08",
+   "method": "record",
+   "byline": "DigiBullet",
+   "credit": "DigiBullet",
+   "title": "Stonybrooklibrary.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Stonybrooklibrary.jpg",
+   "rights": "Public domain",
+   "license": "https://commons.wikimedia.org/wiki/File:Stonybrooklibrary.jpg#Licensing",
+   "en": [
+    "An August at Melville",
+    "Campus banners, leafy trees and a crowd outside Melville. This tiny photograph survives online at just 314 × 220 pixels."
+   ],
+   "zh": [
+    "八月的图书馆门前",
+    "图书馆前的树正茂盛，红色校旗从树梢间露出来。这张老照片在网上留存的原图只有 314 × 220 像素。"
+   ],
+   "width": 314,
+   "height": 220
+  },
+  {
+   "id": "a0f67aa5-f6fe-4fb7-ac69-7e42cbacebdc",
+   "slug": "stadium-gates",
+   "place": "lavalle",
+   "date": "2005-07",
+   "method": "record",
+   "byline": "Flcelloguy",
+   "credit": "Flcelloguy at the English-language Wikipedia",
+   "title": "LaValle Stadium.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:LaValle_Stadium.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "The gates on a quiet day",
+    "A straight walk past a row of young trees leads to the name over the gates. The stadium had opened less than three years earlier."
+   ],
+   "zh": [
+    "安静的体育场入口",
+    "一排小树把路引向看台下方的入口。拍下这张照片时，拉瓦勒体育场启用还不到三年。"
+   ],
+   "context": "https://stonybrookathletics.com/sports/2016/8/25/facilities-ston-10-lavalle-html.aspx",
+   "width": 666,
+   "height": 350
+  },
+  {
+   "id": "956dd8a4-b0a0-47bf-92cd-c20ea80a9e56",
+   "slug": "melville-lawn",
+   "place": "melville",
+   "date": "2005-07-09",
+   "method": "camera",
+   "byline": "Flcelloguy",
+   "credit": "Flcelloguy at the English-language Wikipedia",
+   "title": "Melville Library.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Melville_Library.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "A lawn in late afternoon",
+    "The camera clock read 5:43 pm. Across a stretch of almost empty lawn, a strip of shade reaches the foot of Melville Library."
+   ],
+   "zh": [
+    "午后的图书馆草坪",
+    "相机记录的时间是下午 5 点 43 分。草坪上几乎没有人，楼前的树篱已经藏进了阴影。"
+   ],
+   "also": [
+    "sit-lawn"
+   ],
+   "width": 1632,
+   "height": 1232
+  },
+  {
+   "id": "e6ca0e13-9d7b-48da-bff0-ac071e0d880b",
+   "slug": "staller-summer",
+   "place": "staller",
+   "date": "2005-07-09",
+   "method": "camera",
+   "byline": "Flcelloguy",
+   "credit": "Flcelloguy at the English-language Wikipedia",
+   "title": "Staller Center.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Staller_Center.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "Across the steps",
+    "Flcelloguy photographed the library and Staller in the same minute. Here the view turns across the grass to the entrance of the arts center."
+   ],
+   "zh": [
+    "转身看艺术中心",
+    "摄影者在同一分钟里拍下了图书馆和艺术中心。这一张转向了草阶另一头的剧场入口。"
+   ],
+   "also": [
+    "steps",
+    "sit-steps"
+   ],
+   "width": 1632,
+   "height": 1232
+  },
+  {
+   "id": "4c322c01-42be-4312-9c96-cd254f46827b",
+   "slug": "wang-summer",
+   "place": "wang-center",
+   "date": "2005-07-09",
+   "method": "camera",
+   "byline": "Flcelloguy",
+   "credit": "Flcelloguy",
+   "title": "Wang Center.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Wang_Center.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "Four minutes later",
+    "At 5:47 pm the same photographer caught sunlight on the red gateway, with the Wang Center tower rising behind it."
+   ],
+   "zh": [
+    "四分钟后的红门",
+    "下午 5 点 47 分，同一位摄影者走到了王嘉廉中心。门廊的红色还在阳光里，身后露出一截白塔。"
+   ],
+   "width": 1632,
+   "height": 1232
+  },
+  {
+   "id": "31c839ab-13a5-4e9c-b9e9-3abc0e3de584",
+   "slug": "mall-winter",
+   "place": "academic-mall",
+   "date": "2007-12-12",
+   "method": "camera",
+   "byline": "GK tramrunner229",
+   "credit": "GK tramrunner229",
+   "title": "SUNY SB MaibAlley.JPG",
+   "origin": "https://commons.wikimedia.org/wiki/File:SUNY_SB_MaibAlley.JPG",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "A December walk",
+    "Bare branches frame a line of red banners. Students in winter coats follow the long brick path through the Academic Mall."
+   ],
+   "zh": [
+    "十二月的学术广场",
+    "树叶落尽，沿路的一排红旗格外显眼。裹着冬衣的学生三三两两走在砖路上。"
+   ],
+   "width": 1024,
+   "height": 768
+  },
+  {
+   "id": "5027fc44-7abb-4a90-9820-23607a047c89",
+   "slug": "sac-december",
+   "place": "sac",
+   "date": "2007-12-12",
+   "method": "camera",
+   "byline": "GK tramrunner229",
+   "credit": "GK tramrunner229",
+   "title": "SUNY SB SAC.JPG",
+   "origin": "https://commons.wikimedia.org/wiki/File:SUNY_SB_SAC.JPG",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "Under the glass wall",
+    "A row of bright umbrellas dots the plaza outside the Student Activities Center. The glass corner catches the overcast December sky."
+   ],
+   "zh": [
+    "玻璃幕墙前的彩伞",
+    "十二月的天空映在学生活动中心转角的玻璃上，楼前撑着一排彩色遮阳伞。"
+   ],
+   "width": 1024,
+   "height": 768
+  },
+  {
+   "id": "eeb33a4a-f8e6-4a67-bacd-e0a60eac48a4",
+   "slug": "sac-shuttle",
+   "place": "sac",
+   "date": "2008-05-21",
+   "method": "record",
+   "byline": "Audiophilly",
+   "credit": "Audiophilly",
+   "title": "SBU01.JPG",
+   "origin": "https://commons.wikimedia.org/wiki/File:SBU01.JPG",
+   "rights": "CC BY 3.0",
+   "license": "https://creativecommons.org/licenses/by/3.0/",
+   "en": [
+    "The red and white bus",
+    "A red and white campus bus waits in the loop near the Student Activities Center, just beyond the trees."
+   ],
+   "zh": [
+    "那辆红白校巴",
+    "走出林荫小路，就是学生活动中心旁的环道。一辆红白相间的校巴正停在那里。"
+   ],
+   "width": 1920,
+   "height": 1440
+  },
+  {
+   "id": "14379ddc-efb9-4db4-b2c4-cfb77ea0e49b",
+   "slug": "mall-spring",
+   "place": "academic-mall",
+   "date": "2008-05-21",
+   "method": "camera",
+   "byline": "Audiophilly",
+   "credit": "Audiophilly",
+   "title": "SBU02.JPG",
+   "origin": "https://commons.wikimedia.org/wiki/File:SBU02.JPG",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "May on the Mall",
+    "Five months after the winter view, the red banners are almost hidden by leaves. Sunlight falls in patches across the path."
+   ],
+   "zh": [
+    "五月，树荫又回来了",
+    "和前一年十二月的照片对照着看，红旗已经快被新叶遮住了。阳光从树缝间漏下来，洒在路面上。"
+   ],
+   "width": 1920,
+   "height": 1440
+  },
+  {
+   "id": "b3641e1c-579b-4e5e-9af9-a288725dcffe",
+   "slug": "lirr-train",
+   "place": "bus-19",
+   "date": "2008-07-03",
+   "method": "record",
+   "byline": "spyffe",
+   "credit": "spyffe",
+   "title": "Stony Brook (LIRR station) in 2008.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Stony_Brook_(LIRR_station)_in_2008.jpg",
+   "rights": "CC BY 2.0",
+   "license": "https://creativecommons.org/licenses/by/2.0/",
+   "en": [
+    "Westbound at Stony Brook",
+    "The light at the crossing is red as a westbound Long Island Rail Road train pulls into Stony Brook station."
+   ],
+   "zh": [
+    "开往西边的列车",
+    "道口的红灯亮着，一列向西行驶的长岛铁路列车驶进石溪站。出了站就是换乘校巴的地方。"
+   ],
+   "original": "https://www.flickr.com/photos/22941740@N03/2635470882/",
+   "originalTitle": "Westbound locomotive entering Stony Brook station",
+   "width": 1920,
+   "height": 1285
+  },
+  {
+   "id": "82d11780-c82a-4e81-9daa-6aeb4f605165",
+   "slug": "mall-fountain",
+   "place": "fountain",
+   "date": "2009-10-25",
+   "method": "camera",
+   "byline": "Atomichumbucker",
+   "credit": "Atomichumbucker",
+   "title": "Sbufountain.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Sbufountain.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "October spray",
+    "Autumn trees frame the fountain in the Academic Mall. The photographer took the views of Staller Steps and the Wang Center minutes later."
+   ],
+   "zh": [
+    "十月的喷泉",
+    "喷泉旁的树刚开始泛黄。相册里同一天的草阶和王嘉廉中心，也都是这位摄影者在接下来的几分钟里拍下的。"
+   ],
+   "also": [
+    "academic-mall"
+   ],
+   "width": 1632,
+   "height": 1224
+  },
+  {
+   "id": "7d9f06d1-a752-417a-b9fb-dd69c9122ac1",
+   "slug": "staller-steps",
+   "place": "steps",
+   "date": "2009-10-25",
+   "method": "camera",
+   "byline": "Atomichumbucker",
+   "credit": "Atomichumbucker",
+   "title": "Stallerstepslib.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Stallerstepslib.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "From Staller to the library",
+    "A line of afternoon shade runs down the grass terraces. The repeating windows of Melville Library fill the far side of the steps."
+   ],
+   "zh": [
+    "草阶对面的图书馆",
+    "午后的树影横过一层层草阶，台阶对面是图书馆一整排细长的窗户。"
+   ],
+   "also": [
+    "staller",
+    "sit-steps",
+    "melville",
+    "reading-break"
+   ],
+   "width": 1632,
+   "height": 1224
+  },
+  {
+   "id": "73db30d8-16a6-4ccb-b1ce-dcb58dd51a11",
+   "slug": "wang-autumn",
+   "place": "wang-center",
+   "date": "2009-10-25",
+   "method": "camera",
+   "byline": "Atomichumbucker",
+   "credit": "Atomichumbucker",
+   "title": "SBUwangcenter.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:SBUwangcenter.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "A tower above the trees",
+    "A front view of the red entrance to the Wang Center, with the open tiers of the tower lined up above it."
+   ],
+   "zh": [
+    "秋叶间的白塔",
+    "从正面看过去，红色门廊和上方层层镂空的白塔正好落在一条线上。"
+   ],
+   "width": 1632,
+   "height": 1224
+  },
+  {
+   "id": "564732ab-2dea-4d62-9a28-7f9cc67fbd27",
+   "slug": "roth-bench",
+   "place": "roth-pond",
+   "date": "2010-10-09",
+   "method": "record",
+   "byline": "Josephng1",
+   "credit": "Josephng1",
+   "title": "Stony Brook Roth Quad Pond.JPG",
+   "origin": "https://commons.wikimedia.org/wiki/File:Stony_Brook_Roth_Quad_Pond.JPG",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "A seat by the pond",
+    "An empty stone bench faces Roth Pond. Light breaks through the trees onto the near bank, leaving the far bank in shade."
+   ],
+   "zh": [
+    "池边的空长椅",
+    "一张空着的石凳朝向罗斯池。阳光穿过树冠，照亮近岸的草地，对岸还在阴影里。"
+   ],
+   "width": 1920,
+   "height": 1078
+  },
+  {
+   "id": "02a58337-e36f-4245-854d-8a507198350a",
+   "slug": "homecoming",
+   "place": "lavalle",
+   "date": "2012-09-22",
+   "method": "record",
+   "byline": "Josephng1",
+   "credit": "Josephng1",
+   "title": "Stony Brook Seawolves School Spirit.JPG",
+   "origin": "https://commons.wikimedia.org/wiki/File:Stony_Brook_Seawolves_School_Spirit.JPG",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "Homecoming under the lights",
+    "Under the floodlights at LaValle, Stony Brook edged Colgate 32–31. The university recorded a crowd of 10,278 that night."
+   ],
+   "zh": [
+    "返校夜，只赢了一分",
+    "返校日当晚，10,278 名观众来到拉瓦勒体育场，见证石溪以 32 比 31 险胜科尔盖特大学。"
+   ],
+   "context": "https://news.stonybrook.edu/featuredpost/wolfstock-kicks-off-on-september-19-2/",
+   "width": 1920,
+   "height": 1078
+  },
+  {
+   "id": "0d96bce9-d576-4b31-bb5a-6a64a8b06840",
+   "slug": "melville-january",
+   "place": "melville",
+   "date": "2013-01-05",
+   "method": "record",
+   "byline": "EdwinCasadoBaez",
+   "credit": "EdwinCasadoBaez",
+   "title": "MelvilleLibraryStonyBrookUniversity.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:MelvilleLibraryStonyBrookUniversity.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "Winter light on Melville",
+    "Through the bare branches you can follow the long rows of windows right around the corner of the building."
+   ],
+   "zh": [
+    "冬日里的图书馆",
+    "冬天叶子落了，隔着枝条也能看清一排排窗户，沿着图书馆的转角一直延伸。"
+   ],
+   "width": 1920,
+   "height": 1440
+  },
+  {
+   "id": "13477e2d-771e-46a7-93a5-56d1fc1e8335",
+   "slug": "administration-winter",
+   "place": "administration",
+   "date": "2013-01-05",
+   "method": "record",
+   "byline": "EdwinCasadoBaez",
+   "credit": "EdwinCasadoBaez",
+   "title": "01052013AdministrationStonyBrookU.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:01052013AdministrationStonyBrookU.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "Across the plaza",
+    "A bright triangular sculpture stands out against the brick and concrete of the Administration Building on a clear January day."
+   ],
+   "zh": [
+    "从广场望向行政楼",
+    "一月的晴天，砖墙前那座彩色三角雕塑格外醒目。穿过广场就是行政楼。"
+   ],
+   "width": 1920,
+   "height": 1440
+  },
+  {
+   "id": "367aeb05-9678-441e-88f4-b6f65361054d",
+   "slug": "sac-april",
+   "place": "sac",
+   "date": "2013-04-27",
+   "method": "record",
+   "byline": "EdwinCasadoBaez",
+   "credit": "EdwinCasadoBaez",
+   "title": "SBUStudentActivityCenter.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:SBUStudentActivityCenter.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "The plaza in April",
+    "An open stretch of paving leads to the glass entrance. Compare this sunny afternoon with the umbrellas in the 2007 photograph."
+   ],
+   "zh": [
+    "四月的活动中心广场",
+    "广场上留出了一大片空地，一直通向玻璃门。对照 2007 年的彩伞，这天的楼前安静得多。"
+   ],
+   "width": 1920,
+   "height": 1440
+  },
+  {
+   "id": "281c873e-41fa-42c3-9bee-9e30082c9f1d",
+   "slug": "mall-panorama",
+   "place": "academic-mall",
+   "date": "2013-05-14",
+   "method": "record",
+   "byline": "JeanClaude47",
+   "credit": "JeanClaude47",
+   "title": "Stony Brook University Academic Mall.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:Stony_Brook_University_Academic_Mall.jpg",
+   "rights": "CC BY-SA 3.0",
+   "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "en": [
+    "A sweep across the Mall",
+    "Follow the arcs in the paving from the tree-lined walk on the left to the Administration Building on the right."
+   ],
+   "zh": [
+    "横看学术广场",
+    "顺着弧形铺装，从左侧的林荫路一直看到右边的行政楼。点开放大图，能看清当时路灯上挂着的校旗。"
+   ],
+   "also": [
+    "administration"
+   ],
+   "width": 3040,
+   "height": 656
+  },
+  {
+   "id": "50387b67-00d3-48e3-9af3-b15901dc65c5",
+   "slug": "library-atrium",
+   "place": "melville-library-galleria",
+   "date": "2013-09-08",
+   "method": "record",
+   "byline": "Nafsadh",
+   "credit": "Nafsadh",
+   "title": "SBU Melville Atrium.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:SBU_Melville_Atrium.jpg",
+   "rights": "CC0 1.0",
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "en": [
+    "Looking down from the stacks",
+    "From the stairs to the main stacks, a glass roof stretches over the atrium. Look for the paintings and potted trees along the wall."
+   ],
+   "zh": [
+    "从书库楼梯往下看",
+    "从通往主书库的楼梯往下看，长长的天窗把光引进中庭。墙边一幅幅画作之间，还摆着几盆绿树。"
+   ],
+   "also": [
+    "melville",
+    "galleria-lounge"
+   ],
+   "width": 1920,
+   "height": 1438
+  },
+  {
+   "id": "b2b04288-8cff-4e3e-8c96-8e344621b0a4",
+   "slug": "roth-geese",
+   "place": "roth-pond",
+   "date": "2013-09-08",
+   "method": "record",
+   "byline": "Nafsadh",
+   "credit": "Nafsadh",
+   "title": "SBU Roth Pond.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:SBU_Roth_Pond.jpg",
+   "rights": "CC0 1.0",
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "en": [
+    "Geese on the water",
+    "A flock drifts across the green reflections on Roth Pond. A few more birds linger along the opposite bank."
+   ],
+   "zh": [
+    "九月的雁群",
+    "一群雁从碧绿的倒影上游过。顺着水面往远处看，对岸也有几只。"
+   ],
+   "also": [
+    "flock",
+    "goose"
+   ],
+   "width": 1920,
+   "height": 1440
+  },
+  {
+   "id": "3fe38172-fe81-49f0-9716-342bd203ad37",
+   "slug": "roth-regatta",
+   "place": "roth-pond",
+   "date": "2019-05-10",
+   "method": "record",
+   "byline": "GuernicaSeason",
+   "credit": "GuernicaSeason",
+   "title": "2019RothRegatta.jpg",
+   "origin": "https://commons.wikimedia.org/wiki/File:2019RothRegatta.jpg",
+   "rights": "CC BY-SA 4.0",
+   "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "en": [
+    "Cardboard boats on Roth Pond",
+    "On the 30th anniversary of the Roth Regatta, spectators line the banks for the cardboard boat races. The first race was held in 1989."
+   ],
+   "zh": [
+    "纸板船下水的日子",
+    "罗斯池纸板船赛迎来三十周年，两岸站满了观众。第一场比赛是在 1989 年春天举行的。"
+   ],
+   "context": "https://library.stonybrook.edu/2019/05/10/30th-anniversary-of-the-roth-regatta/",
+   "width": 1920,
+   "height": 1440
+  }
+ ]
+}

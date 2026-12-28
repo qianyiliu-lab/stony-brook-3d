@@ -9,7 +9,7 @@ window.campusVisits=(()=>{
    if(document.getElementById('memories')?.open)return;
    if(!albumScript)albumScript=new Promise((ok,bad)=>{
      const tag=document.createElement('script');
-     tag.onload=ok;tag.onerror=()=>{albumScript=null;bad()};tag.src='tour/memories.js?v=ride4';document.head.append(tag)
+     tag.onload=ok;tag.onerror=()=>{albumScript=null;bad()};tag.src='tour/memories.js?v=album5';document.head.append(tag)
    });
    albumScript.then(()=>window.campusMemories.open(place,draft,sharedId)).catch(()=>alert(tr('The album could not open. Please retry.','相册暂时无法打开，请重试。')));
  }

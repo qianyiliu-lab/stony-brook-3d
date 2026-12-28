@@ -792,7 +792,7 @@ function startUI(){
      const z=zones[el.dataset.section];el.textContent=choose(items[z[0]].en,z[1]);
    }
    music?.refresh();
-   $('busHelp').textContent=choose('Board now or walk up to the front door. Choose a destination before or during your ride to step off automatically. V changes views, P pauses, M opens the route, N skips ahead and F requests a stop or steps off. Shared photos shows approved contributions at each stop.','可以直接上车，也可以走到右侧前门上车。出发前或途中选下车站，到站开门后自动下车。V 切换视角，P 暂停，M 选站，N 快进，F 预约下站或下车。共享相册只展示审核通过的投稿。');
+   $('busHelp').textContent=choose('Board now or walk up to the front door. Choose a destination before or during your ride to step off automatically. V changes views, P pauses, M opens the route, N skips ahead and F requests a stop or steps off. Open Shared photos for historic views and approved contributions at each stop.','可以直接上车，也可以走到右侧前门上车。出发前或途中选下车站，到站开门后自动下车。V 切换视角，P 暂停，M 选站，N 快进，F 预约下站或下车。共享相册收录各站的校园旧影和审核通过的投稿。');
    $('musicHelp').textContent=music?choose('Music is on by default. Tap Music to mute or resume. The solo piano starts when you enter the Main Stage. Tap the title or hold Music to skip.','配乐默认开启。点「配乐」静音或继续，点曲名或长按「配乐」切歌。走进斯托勒主厅时会自动切到钢琴独奏。'):'';
    $('light').textContent=t(['夕照','蓝调','日光'][play]);
    $('tour').textContent=t(tour?'Ⅱ 停止':'▶ 导览');

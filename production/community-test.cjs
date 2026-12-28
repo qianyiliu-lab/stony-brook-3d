@@ -3,6 +3,7 @@
 const path=require('node:path'),fs=require('node:fs'),run=require(path.resolve('production/browser.cjs')),assert=require('node:assert/strict');
 run(async({b,out,base,errors})=>{
  assert.ok(base.startsWith('http://127.0.0.1:'),'Local tests only');
+ const history=JSON.parse(fs.readFileSync('docs/tour/heritage/index.json','utf8')).images;
  const album=fs.readFileSync('docs/tour/album-places.json','utf8');
  const html=fs.readFileSync('production/photo-desk.html','utf8');
  for(const mobile of [false,true]){
@@ -13,7 +14,7 @@ run(async({b,out,base,errors})=>{
  p.on('pageerror',e=>{if(errors.length<6)errors.push(e.stack.slice(0,420))});
  let requests=[];
  p.on('request',r=>{if(r.method()!=='GET'||(r.url().startsWith('http')&&!r.url().startsWith(base)))requests.push(r.method())});
- const count=async()=>p.locator('#memories .memTile').count();
+ const count=async()=>p.locator('#memories .memTile:not(.memHistory)').count();
  p.on('dialog',d=>d.accept());
   try {
  // Leave a sentinel in the former local store. Neither browsing nor
@@ -123,7 +124,8 @@ run(async({b,out,base,errors})=>{
  await independent.goto(base+'?lang=en&v=ride4#photos-isc~'+packet.id);await independent.waitForSelector('.storyText');
  assert.equal(await independent.textContent('.storyText'),packet.caption);
  assert.equal(await independent.locator('.storyText i').count(),0);
- await p.selectOption('#memPlace','sac');await p.waitForSelector('.memEmpty');assert.equal(await count(),0);
+ await p.selectOption('#memPlace','sac');await p.waitForSelector('.memHistory');assert.equal(await count(),0);
+ assert.equal(await p.locator('.memHistory').count(),history.filter(r=>r.place==='sac'||r.also?.includes('sac')).length);
  await p.click('#memAll');await p.waitForSelector('.memTile');assert.equal(await count(),1);assert.equal(await p.inputValue('#memPlace'),'all');
  await p.selectOption('#memPlace','isc');await p.waitForSelector('.memTile');await snap('public');
  await p.click('.memTile');await p.waitForFunction(()=>document.querySelector('.memCanvas img')?.naturalWidth===1430);

@@ -10,11 +10,11 @@ window.campusMemories=(()=>{
  const base=location.origin==='https://qianyiliu-lab.github.io'&&location.pathname.startsWith('/stony-brook-3d/')?
    'https://sbu-campus-memories.toastycheetah2048.chatgpt.site/api/':null;
  const archive='tour/community/';
- const link=document.createElement('link');link.rel='stylesheet';link.href='tour/memories.css?v=ride4';
+ const link=document.createElement('link');link.rel='stylesheet';link.href='tour/memories.css?v=album5';
  const css=new Promise(ok=>{link.onload=link.onerror=ok;setTimeout(ok,1400)});
  document.head.append(link);
  const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
- async function curated(places,signal,place,offset=0,focus=''){
+ async function community(places,signal,place,offset=0,focus=''){
    const query=new URLSearchParams({place,offset:String(offset)});
    if(validId(focus))query.set('focus',focus);
    const url=base?base+'gallery?'+query:archive+'index.json';
@@ -29,9 +29,59 @@ window.campusMemories=(()=>{
          r.caption.length>360||r.byline.length>42||
          !(r.year===null||Number.isInteger(r.year)&&r.year>=1800&&r.year<=yearNow()))return false;
       ids.add(r.id);return true
-   });
+   }).map(({id,place,caption,byline,year})=>({id,place,caption,byline,year}));
    const rows=place==='all'?images:images.filter(row=>row.place===place);
    return {rows,more:!!base&&!!data.more,total:base?data.total:images.length,here:base?data.here:rows.length,read:data.images.length}
+ }
+ // Project photographs are published with the site. Only this first-party
+ // catalogue can supply file paths, outbound credits or additional locations.
+ const historyRoot='tour/heritage/';
+ let historical;
+ function loadHistory(){
+   if(!historical){
+     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+     historical=fetch(historyRoot+'index.json?v=album5',{credentials:'omit',redirect:'error',signal:controller.signal})
+       .then(r=>{if(!r.ok)throw Error('network');return r.json()})
+       .then(data=>{
+         if(data?.format!=='sbu-history-v1'||!Array.isArray(data.images))throw Error('format');
+         return data.images
+       })
+       .catch(error=>{historical=null;throw error}).finally(()=>clearTimeout(timer))
+   }
+   return historical
+ }
+ function historicRows(collection,places){
+   const seen=new Set();
+   return collection.filter(f=>{
+     if(!validId(f?.id)||seen.has(f.id)||!Object.hasOwn(places,f.place)||!/^[a-z0-9-]{1,60}$/.test(f.slug)||
+        !/^\d{4}(-\d\d){0,2}$/.test(f.date)||!Array.isArray(f.en)||!Array.isArray(f.zh)||
+        (f.also&&!Array.isArray(f.also)))return false;
+     seen.add(f.id);return true
+   }).map(f=>{
+     const [label,caption]=en()?f.en:f.zh;
+     return {id:f.id,place:f.place,year:+f.date.slice(0,4),byline:f.byline,label,caption,record:f}
+   })
+ }
+ async function curated(places,signal,place,offset=0,focus=''){
+   // Pagination and the offset belong to the moderated feed alone. Merge
+   // the archive only once and count each photograph once across the campus.
+   if(offset)return community(places,signal,place,offset,focus);
+   const [live,collection]=await Promise.allSettled([community(places,signal,place,0,focus),loadHistory()]);
+   if(live.status==='rejected'&&collection.status==='rejected')throw Error('network');
+   const page=live.value||{rows:[],more:false,total:0,here:0,read:0};
+   if(!collection.value)return {...page,partial:'archive'};
+   const records=historicRows(collection.value,places);
+   const available=records.filter(r=>place==='all'||r.place===place||r.record.also?.includes(place));
+   const ids=new Set(available.map(r=>r.id));
+   const entries=page.rows.filter(r=>!ids.has(r.id));
+   return {...page,rows:entries.concat(available),total:page.total+records.length,
+     here:page.here+available.length-(page.rows.length-entries.length),partial:live.value?null:'live'}
+ }
+ function dateLabel(date){
+   const [year,month,day]=date.split('-').map(Number);
+   if(!month)return String(year);
+   return new Intl.DateTimeFormat(en()?'en-US':'zh-CN',{year:'numeric',month:'long',...(day?{day:'numeric'}:{})})
+     .format(new Date(year,month-1,day||1))
  }
  const asData=blob=>new Promise((ok,no)=>{
     const f=new FileReader();f.onerror=()=>no(Error('format'));f.onload=()=>ok(f.result);f.readAsDataURL(blob)
@@ -114,6 +164,10 @@ window.campusMemories=(()=>{
    return node
  }
  async function open(initial,draft,sharedId){
+    // close() clears "open" immediately, but the close handler runs on the
+    // next animation frame. A pasted photo link can arrive in between.
+    const closing=document.querySelector('#memories[data-shown]:not([open])');
+    if(closing)await new Promise(done=>closing.addEventListener('close',done,{once:true}));
     if(document.querySelector('#memories'))return;
     const dialog=element('dialog');dialog.id='memories';dialog.setAttribute('aria-labelledby','memoryHeading');
     document.body.appendChild(dialog);
@@ -185,12 +239,12 @@ window.campusMemories=(()=>{
       if(id){e.preventDefault();dialog.querySelector('#'+id)?.click()}
     });
     const reset=(type='list',message='')=>{
-      controller?.abort();controller=null;dialog.dataset.page=type;
+      controller?.abort();controller=null;dialog.dataset.page=type;dialog.querySelector(':scope > .memActions')?.remove();
       revoke();bar.replaceChildren();main.replaceChildren();say(message);token++;dirty=false;needsKey=false;
-      dialog.scrollTop=0;
+      dialog.scrollTop=0;main.scrollTop=0;
     };
     const name=key=>key==='all'?tr('All locations','全部地点'):placeList?.[key]?.[en()?0:1]||key;
-    const imageUrl=(item,thumb=false)=>base?base+'image/'+item.id+(thumb?'?size=small':''):archive+item.id+(thumb?'-small':'')+'.jpg';
+    const imageUrl=(item,thumb=false)=>item.record?historyRoot+item.record.slug+(thumb?'-sm':'')+'.webp':base?base+'image/'+item.id+(thumb?'?size=small':''):archive+item.id+(thumb?'-small':'')+'.jpg';
     const back=()=>{if(closable())list()};
     const breadcrumb=(where,verb)=>{
       const location=element('div','memLocation');
@@ -216,7 +270,7 @@ window.campusMemories=(()=>{
     function copyLink(where,id){
       return button('memLink',tr('Copy link','复制链接'),async()=>{
         const url=new URL('./',location.href);
-        url.search='?lang='+(en()?'en':'zh')+'&v=ride4';
+        url.search='?lang='+(en()?'en':'zh')+'&v=album5';
         url.hash='photos-'+where+(id?'~'+id:'');
         const ticket=token;
         try{
@@ -239,6 +293,19 @@ window.campusMemories=(()=>{
       const b=button('',null,()=>detail(i),'memTile');
       const picture=img(imageUrl(row,true),row.caption||name(row.place));picture.width=512;
       picture.onerror=()=>{picture.onerror=null;picture.src=imageUrl(row)};
+      b.dataset.photo=row.id;
+      if(row.record){
+        b.classList.add('memHistory');
+        const frame=element('span','memFrame');
+        const year=element('time','memYear',row.year);
+        year.dateTime=row.record.date;
+        frame.append(picture,year);
+        const meta=element('span','memHistoryText');
+        meta.append(element('b','',place==='all'?name(row.place):row.label),
+          element('span','',place==='all'?row.label:name(row.place)),element('small','',row.byline));
+        b.append(frame,meta);
+        return b
+      }
       const info=element('span','memTileText');
       info.append(element('b','',place==='all'?name(row.place):row.year||tr('Undated','年份未填')),
         element('small','',row.byline||tr('Anonymous','匿名')));
@@ -246,6 +313,16 @@ window.campusMemories=(()=>{
       const line=[place==='all'&&row.year,row.caption].filter(Boolean).join(' · ');
       if(line)b.append(element('span','memExcerpt',line));
       return b
+    }
+    function archiveHeading(n){
+      const summary=element('div','memCollection');
+      const years=rows.filter(r=>r.record).map(r=>r.year);
+      const first=Math.min(...years),last=Math.max(...years);
+      const range=first===last?String(first):first+' – '+last;
+      summary.append(element('span','',tr('Campus archive','校园旧影')+'  ·  '+range+(place==='all'?tr('  ·  '+n+' photos','  ·  '+n+' 张'):'')));
+      if(n>years.length)summary.firstChild.textContent=tr('Campus photos','校园影像')+'  ·  '+tr(n+' photos','共 '+n+' 张');
+      if(place!=='all')summary.append(button('memAll',tr('All campus photos','全部地点'),()=>{place='all';list()},'subtle'));
+      main.append(summary)
     }
     function showGrid({total,here,more:hasMore,read},until=12,first=''){
       if(!rows.length){
@@ -256,6 +333,7 @@ window.campusMemories=(()=>{
         if(total>0)empty.append(button('memAll',tr('See all campus photos','看看其他地点'),()=>{place='all';list()},'subtle'));
         main.append(empty)
       }else{
+        if(rows.some(r=>r.record))archiveHeading(here);
         const grid=element('div','memGrid');main.append(grid);
         let drawn=0;
         const more=button('memMore',tr('Load more','加载更多'),async()=>{
@@ -289,7 +367,12 @@ window.campusMemories=(()=>{
         tr(here+(here===1?' shared photo':' shared photos'),'共 '+here+' 张共享照片'):
         tr('Share this album with a friend','把这个相册分享给朋友')),copyLink(place));
       main.append(footer);
-      if(base)main.append(button('restoreReceipt',tr('Check or withdraw a submission','凭证查询与撤回'),restore,'subtle'))
+      if(base){
+        const receiptButton=button('restoreReceipt',tr('Check or withdraw a submission','凭证查询与撤回'),restore,'subtle');
+        const strip=main.querySelector('.memCollection');
+        if(strip&&place==='all')strip.append(receiptButton);
+        else main.append(receiptButton)
+      }
     }
     async function list(focus){
       reset();heading.textContent=tr('Shared photos','共享相册');controls();
@@ -299,7 +382,8 @@ window.campusMemories=(()=>{
       controller=new AbortController();
       const active=controller,signal=active.signal,timeout=setTimeout(()=>active.abort(),12000);
       try{
-        const first=sharedId||(Number.isInteger(focus)?rows[focus]?.id:'');
+        const previous=Number.isInteger(focus)?rows[focus]:null;
+        const first=sharedId||(previous&&!previous.record?previous.id:'');
         const page=await curated(placeList,signal,place,0,first);
         if(ticket!==token)return;
         rows=page.rows;
@@ -307,14 +391,92 @@ window.campusMemories=(()=>{
         const target=sharedId;sharedId=null;
         const index=target?rows.findIndex(row=>row.id===target):-1;
         if(index>=0)return detail(index);
-        if(target)say(tr('This photo is no longer in this album.','这张照片已不在此相册。'));
-        syncLink();showGrid(page,Math.max(12,(focus||0)+1),first);
-        if(Number.isInteger(focus))main.querySelectorAll('.memTile')[Math.min(base?0:focus,rows.length-1)]?.focus()
+        if(page.partial){
+          say(page.partial==='live'?tr('Visitor photos are temporarily unavailable.','访客投稿暂时无法加载。'):
+            tr('The campus archive is temporarily unavailable.','校园旧影暂时无法加载。'));
+          note.append(button('memRetry',tr('Retry','重试'),()=>{sharedId=target;list()},'subtle'))
+        }else if(target)say(tr('This photo is no longer in this album.','这张照片已不在此相册。'));
+        const selected=previous?rows.findIndex(r=>r.id===previous.id):-1;
+        syncLink();showGrid(page,Math.max(12,selected+1),first);
+        if(selected>=0)main.querySelectorAll('.memTile')[selected]?.focus()
       }catch{
         if(ticket!==token)return;
         main.replaceChildren(element('p','memHint',tr('Could not load shared photos. Check your connection.','共享照片暂时加载失败，请检查网络。')),
           button('retryAlbum',tr('Retry','重试'),()=>list()))
       }finally{clearTimeout(timeout)}
+    }
+    function creditLink(href,label){
+       let url;
+       try{url=new URL(href)}catch{return element('span','',label)}
+       if(url.protocol!=='https:'||!['commons.wikimedia.org','creativecommons.org','www.flickr.com',
+         'www.usgs.gov','orthos.its.ny.gov','earthexplorer.usgs.gov','stonybrookathletics.com',
+         'news.stonybrook.edu','library.stonybrook.edu'].includes(url.host))return element('span','',label);
+       const link=element('a','',label);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+       return link
+    }
+    function creditText(fields,row){
+       const f=row.record;
+       const meta=element('div','memSource');
+       const source=element('div','');
+       const channel=f.flights?'NYS · NAPP':tr('Wikimedia Commons','维基共享资源');
+       source.append(creditLink(f.origin,channel+' ↗'),' · ',
+          creditLink(f.license,f.rights==='Public domain'?tr('Public domain','公有领域'):f.rights));
+       const date=element('time','',dateLabel(f.date));
+       date.dateTime=f.date;
+       const by=element('div','memBy');
+       by.append(date,element('span','',f.credit));
+       fields.append(element('h3','',row.label),by,element('p','storyText',row.caption));
+       if(f.context)fields.append(creditLink(f.context,tr('From Stony Brook University ↗','阅读校方记录 ↗')));
+       const small=element('span','memOriginal');
+       small.append(f.title);
+       if(f.original)small.append(' · ',creditLink(f.original,f.originalTitle));
+       if(f.flights){
+         small.append(element('span','',tr('Colour enhanced by NYS DOS in 2000. Flight records','纽约州于 2000 年做了色彩增强。航摄记录')),
+           ' ',creditLink(f.flights[0],'8005/52'),' · ',creditLink(f.flights[1],'8005/59'))
+       }
+       const method={camera:tr('Camera date','相机记录'),record:tr('Source date','来源所载拍摄时间'),flight:tr('Local flight year','当地航摄年份')}[f.method];
+       const format=tr('WebP copies · full frame','WebP 网页副本 · 完整画幅');
+       meta.append(source,small,element('span','memNote',method+' · '+format));
+       fields.append(meta)
+    }
+    function enlarge(row){
+       // Native scrollbars, touch panning and keyboard scrolling at full size.
+       const loupe=element('dialog','memLoupe');
+       const cap=element('div','memLoupeTop');
+       const pane=element('div','memLarge');
+       const photograph=img(imageUrl(row),row.caption);photograph.loading='eager';
+       const fit=tr('Fit','适应窗口'),actual=tr('Full size','原尺寸');
+       const toggle=button('memSize',actual,()=>{
+         const on=pane.classList.toggle('atSize');
+         toggle.textContent=on?fit:actual;toggle.setAttribute('aria-pressed',String(on));
+         if(on){pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2;pane.scrollTop=(pane.scrollHeight-pane.clientHeight)/2}
+         else pane.scrollTo(0,0)
+       },'subtle');
+       const done=button('memDone','×',()=>loupe.close(),'subtle');
+       done.ariaLabel=tr('Close enlarged photo','收起大图');
+       const text=row.year+' · '+name(row.place)+' · '+row.byline;
+       loupe.setAttribute('aria-label',text);pane.tabIndex=0;
+       cap.append(element('span','',text),toggle,done);
+       pane.append(photograph);loupe.append(cap,pane);
+       loupe.addEventListener('keydown',e=>e.stopPropagation());
+       let drag=null,moved=false;
+       photograph.draggable=false;
+       pane.onpointerdown=e=>{
+         moved=false;
+         if(!pane.classList.contains('atSize')||e.pointerType!=='mouse'||e.button!==0)return;
+         drag={x:e.clientX,y:e.clientY,left:pane.scrollLeft,top:pane.scrollTop};
+         photograph.setPointerCapture(e.pointerId)
+       };
+       pane.onpointermove=e=>{
+         if(!drag)return;
+         const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+         if(Math.hypot(dx,dy)>4)moved=true;
+         if(moved){pane.scrollLeft=drag.left-dx;pane.scrollTop=drag.top-dy}
+       };
+       pane.onlostpointercapture=pane.onpointerup=pane.onpointercancel=()=>{drag=null};
+       loupe.onclick=e=>{if(e.target===photograph&&!moved)toggle.click()};
+       loupe.onclose=()=>loupe.remove();
+       dialog.append(loupe);loupe.showModal();done.focus({preventScroll:true})
     }
     function detail(i){
       const row=rows[i];
@@ -323,17 +485,28 @@ window.campusMemories=(()=>{
       const body=element('div','memForm memDetail'),view=element('div','memCanvas'),fields=element('div','memFields');
       const image=img(imageUrl(row),row.caption||name(row.place));
       image.loading='eager';image.onerror=()=>{if(image.isConnected)say(tr('This photo is unavailable.','这张照片暂时无法加载。'),true)};
-      view.append(image);
-      fields.append(element('h3','',[row.year,row.byline||tr('Anonymous','匿名')].filter(Boolean).join(' · ')));
-      if(row.caption)fields.append(element('p','storyText',row.caption));
+      if(row.record){
+        const f=row.record;
+        body.classList.toggle('memWide',f.width>f.height*2.3);
+        image.width=f.width;image.height=f.height;
+        image.style.maxWidth=f.width+'px';
+        const expand=button('memExpand',null,()=>enlarge(row));
+        expand.ariaLabel=tr('Enlarge photo','放大查看')+' · '+row.label;
+        expand.append(image,element('span','',tr('Enlarge ↗','放大 ↗')));
+        view.append(expand);creditText(fields,row)
+      }else{
+        view.append(image);
+        fields.append(element('h3','',[row.year,row.byline||tr('Anonymous','匿名')].filter(Boolean).join(' · ')));
+        if(row.caption)fields.append(element('p','storyText',row.caption))
+      }
       const actions=element('div','memActions');
       if(rows.length>1){
         const turn=(step,id)=>{detail((i+rows.length+step)%rows.length);dialog.querySelector('#'+id)?.focus({preventScroll:true})};
         actions.append(button('memPrevious',tr('Previous','上一张'),()=>turn(-1,'memPrevious'),'subtle'),
           button('memNext',tr('Next','下一张'),()=>turn(1,'memNext'),'subtle'))
       }
-      actions.append(copyLink(row.place,row.id));fields.append(actions);
-      body.append(view,fields);main.append(body);
+      actions.append(copyLink(row.place,row.id));
+      body.append(view,fields);main.append(body);dialog.append(actions);
       dialog.querySelector('#memBack').onclick=()=>list(i)
     }
     function edit(card){
@@ -516,7 +689,7 @@ window.campusMemories=(()=>{
       [placeList]=await Promise.all([lookup,css]);
       if(!Object.hasOwn(placeList,place)&&place!=='all')place='west-campus';
       contributeAt=place==='all'?'west-campus':place;
-      dialog.showModal();
+      dialog.showModal();dialog.dataset.shown="";
       if(draft instanceof Blob)edit(draft);
       else list();
       draft=null

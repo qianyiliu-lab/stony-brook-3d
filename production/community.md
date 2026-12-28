@@ -1,6 +1,12 @@
 # Shared photos · 校园共享相册
 
-[All places](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=ride4#photos-all) · [国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=ride4#photos-isc) · [审核入口](https://sbu-campus-memories.toastycheetah2048.chatgpt.site)
+[All places](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=en&v=album5#photos-all) · [国际学生中心](https://qianyiliu-lab.github.io/stony-brook-3d/?lang=zh&v=album5#photos-isc) · [审核入口](https://sbu-campus-memories.toastycheetah2048.chatgpt.site)
+
+## Campus archive · 校园旧影
+
+The shared gallery includes [24 sourced photographs](../docs/tour/heritage/CREDITS.md) from 1994 to 2019. Click a year-stamped card for the full frame, photographer, date, licence and original record. A view connected with two locations appears once under **All locations**. The [gallery index](../docs/tour/heritage/index.json) identifies the primary stop and any additional stops. Visitor entries are still subject to approval.
+
+共享相册也收录项目整理的校园旧影。点开带年份的照片可以查看原始出处和许可，放大后可切换到原尺寸浏览。照片按拍摄时间排序，同一张照片可能关联多个地点，在「全部地点」只显示一次。校园旧影随网页发布，访客投稿仍由审核后台管理。
 
 ## For visitors
 
@@ -25,7 +31,10 @@
 
 The public tour connects to the review service only from the official GitHub Pages project. The review service is maintained separately. It uses hosted identity for curator access, D1 for submission records and private R2 storage for images. The public gallery and image endpoints check publication status. The reviewer creates a thumbnail from the reviewed photograph. The service checks JPEG structure and size, strips metadata, limits submission volume and cleans up expired items during subsequent review or submission activity.
 
+The photo collection is part of the public site and works independently of the review service. To correct or remove an archive item, update its record and files under `docs/tour/heritage/` and the accompanying credits. Preserve stable IDs for corrections. Only licensed images belong here. Keep all submissions, credentials and receipts out of this directory.
+
 Local and forked builds use the bundled publication index in `docs/tour/community/`. Their contribution form prepares a single file for private delivery to the local curator. That offline path uses [photo-desk.html](photo-desk.html) to inspect the file and approve or remove an entry locally. Only the approved index and JPEGs belong in a public build. Never commit incoming submissions.
 
+* `node production/heritage-test.cjs verify/heritage` verifies dates and credits, place filters, full frames and direct links, including the interaction with a simulated moderated feed.
 * `node production/community-test.cjs verify/community` tests the offline path with generated files and disposable browser storage, including preservation of the old personal database.
 * `node production/online-community-test.cjs verify/online-community` requires a disposable local review service on 127.0.0.1 port 8842 with a test owner. It checks the submitter, reviewer and reader in separate browser profiles. It blocks non-local requests.

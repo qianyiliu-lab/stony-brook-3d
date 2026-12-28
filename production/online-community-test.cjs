@@ -64,6 +64,8 @@ run(async({b,out,base,errors})=>{
    assert.ok(!(await (await http('gallery?place=sac')).text()).includes(ticket.id));
    await publicView.goto(base+'?lang=en#photos-all');await publicView.waitForSelector('.memTile');
    await publicView.waitForFunction(()=>document.querySelector('.memTile img')?.naturalWidth===512);
+   await publicView.waitForSelector('.memHistory');
+   assert.equal(await publicView.locator('.memTile:not(.memHistory)').count(),1);
    await snap(publicView,'public');
    await publicView.goto(base+'?lang=zh#photos-isc~'+ticket.id);await publicView.waitForSelector('.storyText');
    assert.equal(await publicView.locator('.storyText b').count(),0);
@@ -74,6 +76,9 @@ run(async({b,out,base,errors})=>{
    await snap(visitor,'status');await visitor.click('#withdrawPhoto');await visitor.waitForFunction(()=>document.querySelector('.receiptBody h3')?.textContent==='已撤回');
    await publicView.reload();await publicView.waitForSelector('#restoreReceipt');assert.equal(await publicView.locator('.storyText').count(),0);
    assert.equal((await http('image/'+ticket.id)).status,404);assert.equal((await http('image/'+ticket.id+'?size=small')).status,404);
+   await publicView.goto(base+'?lang=en#photos-all');await publicView.waitForSelector('.memHistory');
+   assert.equal(await publicView.locator('.memTile:not(.memHistory)').count(),0);
+   await publicView.click('.memHistory >> nth=0');await publicView.waitForSelector('.memSource a');
    assert.deepEqual(errors,[]);
    console.log('PASS · 3 isolated profiles · single opt-in submission, gated original, approval, public locations, 512px preview, receipt check, withdrawal & unlinking');
  }finally{
