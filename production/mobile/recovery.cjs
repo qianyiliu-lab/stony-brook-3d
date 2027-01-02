@@ -50,6 +50,9 @@ run(async({b,out,base})=>{
    const compact=await seen();assert.equal(compact.previous,1);assert(compact.compact);
    assert.deepEqual(compact.px,normal.px);
    console.log('Recovered',compact);
+   // Simulate another hard stop. A normal history navigation after the
+   // first completed frame now clears only its own launch marker.
+   await page.evaluate(k=>sessionStorage.setItem(k,JSON.stringify({count:2,at:Date.now(),hash:'#staller'})),marker);
    await page.reload();await page.waitForSelector('#splash>a:visible');await page.waitForTimeout(800);
    assert.equal(launches,3);assert.equal(site,3);
    assert.equal(await page.locator('#splash>a').count(),2);await shot('no-loop');
@@ -62,7 +65,18 @@ run(async({b,out,base})=>{
    await page.tap('#splash>a:last-of-type');await page.waitForSelector('#act:visible');
    assert.equal(new URL(page.url()).hash,'#staller');
    assert(!archive&&!crash&&!errors.length,JSON.stringify({archive,crash,errors}));
-   console.log('No reload loop, manual retry and panorama exit passed',normal)
+   console.log('No reload loop, manual retry and panorama exit passed',normal);
+   await page.unroute('**/'+manifest.site.name);
+   for(let i=0;i<3;i++){
+     await page.tap('#act');
+     await page.waitForURL(/hd\.html/,{waitUntil:'domcontentloaded'});
+     await wait();assert.equal((await seen()).previous,0);
+     await page.goBack({waitUntil:'commit'});
+     await page.waitForSelector('#act:visible');
+     assert(await page.evaluate(k=>!sessionStorage.getItem(k),marker))
+   }
+   assert.equal(launches,8);assert(!archive&&!crash&&!errors.length);
+   console.log('Three early exits and re-entries passed')
  }finally{
     await page.close().catch(()=>{});if(browser!==b)await browser.close()
  }

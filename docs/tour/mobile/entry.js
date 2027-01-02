@@ -2,7 +2,7 @@
 /* Loaded before the desktop pack is opened. No desktop binary fallback on
  * failure. Low memory reloads stay on this URL but use a smaller working set. */
 window.startPhoneWalk=async({script,announce,bar,choose,query})=>{
- const version='pocket2',asset=file=>'tour/mobile/data/'+file;
+ const version='pocket3',asset=file=>'tour/mobile/data/'+file;
  const style=document.createElement('link');style.rel='stylesheet';
  style.href='tour/mobile/phone.css?v='+version;document.head.append(style);
  const local=name=>script('tour/mobile/'+name+'.js?v='+version);
@@ -12,16 +12,23 @@ window.startPhoneWalk=async({script,announce,bar,choose,query})=>{
  };
  const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
  const heartbeat='sbu-mobile-hd-boot';
- let previous=0;
- const clear=()=>{try{sessionStorage.removeItem(heartbeat)}catch{}};
+ let previous=0,token=null;
+ // A page restored from the back/forward cache must never erase a newer
+ // page's guard. Only a hard interruption should count against this tab.
+ const clear=()=>{
+   try{if(token&&sessionStorage.getItem(heartbeat)===token)sessionStorage.removeItem(heartbeat)}catch{}
+ };
  try{
-   const old=JSON.parse(sessionStorage.getItem(heartbeat)||'null');
+   token=sessionStorage.getItem(heartbeat);
+   const old=JSON.parse(token||'null');
    if(old&&Date.now()-old.at<120000&&old.hash===location.hash)previous=old.count;
    if(previous>=2){
      clear();
      throw new Error('INTERRUPTED')
    }
-   sessionStorage.setItem(heartbeat,JSON.stringify({at:Date.now(),hash:location.hash,count:previous+1}))
+   token=JSON.stringify({at:Date.now(),hash:location.hash,count:previous+1});
+   sessionStorage.setItem(heartbeat,token);
+   addEventListener('pagehide',()=>{if(window.ready&&!window.hdNotice)clear()})
  }catch(e){
    if(e.message==='INTERRUPTED')throw Object.assign(Error(choose('HD launch was interrupted twice. You can retry or return to the panorama.','高清启动连续中断两次。可以手动重试，或返回全景漫游。')),{name:'LaunchInterrupted'})
  }
