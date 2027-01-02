@@ -2,7 +2,7 @@
 /* Loaded before the desktop pack is opened. No desktop binary fallback on
  * failure. Low memory reloads stay on this URL but use a smaller working set. */
 window.startPhoneWalk=async({script,announce,bar,choose,query})=>{
- const version='pocket1',asset=file=>'tour/mobile/data/'+file;
+ const version='pocket2',asset=file=>'tour/mobile/data/'+file;
  const style=document.createElement('link');style.rel='stylesheet';
  style.href='tour/mobile/phone.css?v='+version;document.head.append(style);
  const local=name=>script('tour/mobile/'+name+'.js?v='+version);

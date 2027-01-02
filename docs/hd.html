@@ -80,7 +80,7 @@ const campusLanguage=(()=>{
  });
 }
 </script>
-<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=pocket1"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js?v=ride4"></script><script>(async()=>{
+<link rel="stylesheet" href="tour/threshold.css"><link rel="stylesheet" href="tour/rest.css?v=lawn2"><link rel="stylesheet" href="tour/presentation.css?v=steady3"><script src="tour/presentation.js?v=pocket2"></script><script src="tour/bridge.js?v=door3"></script><script src="tour/land.js"></script><script src="tour/room.js?v=sky1"></script><script src="tour/portal.js"></script><script src="tour/partition.js?v=sky1"></script><script src="tour/stamp.js?v=ride4"></script><script>(async()=>{
  const msg=document.querySelector('#status'),bar=document.querySelector('#splash progress');
  const {choose,t}=campusLanguage;
  function announce(text){msg.dataset.step=text;msg.textContent=t(text)}
@@ -100,10 +100,12 @@ const campusLanguage=(()=>{
    const sizesJs=[[0, 669884], [669884, 21430357], [21430357, 21437565], [21437565, 21452978], [21452978, 21457303], [21457303, 21463282], [21463282, 26540906], [26540906, 26547599], [26547599, 26553139], [26553139, 26626339], [26626339, 26656894], [26656894, 27224674], [27224674, 27314849], [27314849, 27676376], [27676376, 27741405], [27741405, 28875273], [28875273, 28877775], [28877775, 28902017], [28902017, 29930224], [29930224, 29937579], [29937579, 29971993], [29971993, 29976486], [29976486, 29985124], [29985124, 29989692], [29989692, 29993125], [29993125, 30002918], [30002918, 31552307], [31552307, 32244372], [32244372, 32332260], [32332260, 34640176], [34640176, 34735050], [34735050, 34745945], [34745945, 34756908], [34756908, 34761666], [34761666, 34776443], [34776443, 34792365], [34792365, 34803654], [34803654, 34973996], [34973996, 39155357], [39155357, 46520321], [46520321, 52429512], [52429512, 52434227], [52434227, 52455435], [52455435, 52472242], [52472242, 52478394], [52478394, 52525009], [52525009, 52527410], [52527410, 52542287], [52542287, 52571074], [52571074, 52574046], [52574046, 52585898], [52585898, 52599678], [52599678, 52705027], [52705027, 52708781], [52708781, 90638246], [90638246, 90767678], [90767678, 90835065], [90835065, 90855883], [90855883, 116109536], [116109536, 116175014], [116175014, 127170909], [127170909, 192021438], [192021438, 196043741], [196043741, 197268348], [197268348, 197277212], [197277212, 197286099], [197286099, 208146165], [208146165, 208160534], [208160534, 208167988], [208167988, 208175460], [208175460, 208181812], [208181812, 208188001], [208188001, 208208791]];
    const query=new URLSearchParams(location.search);
    // Route before opening either desktop archive, even on a warm visit.
-   const handset=/(?:iPhone|iPod|iPad|Android|Mobile)/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   const handset=/(?:iPhone|iPod|iPad|Android|Mobile)/i.test(navigator.userAgent+' '+navigator.platform)||
+    (/Macintosh|MacIntel/i.test(navigator.userAgent+' '+navigator.platform)&&
+      (navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches));
    const authoring=query.has('render')||query.has('model')||(location.hostname==='127.0.0.1'&&query.has('desktop'));
    if(!authoring&&(handset||query.has('mobile'))){
-      await script('tour/mobile/entry.js?v=pocket1');
+      await script('tour/mobile/entry.js?v=pocket2');
       await window.startPhoneWalk({script,announce,bar,choose,query});
       return
    }

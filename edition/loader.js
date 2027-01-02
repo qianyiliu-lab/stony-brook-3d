@@ -18,10 +18,12 @@
    const sizesJs=__BOUNDARIES__;
    const query=new URLSearchParams(location.search);
    // Route before opening either desktop archive, even on a warm visit.
-   const handset=/(?:iPhone|iPod|iPad|Android|Mobile)/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   const handset=/(?:iPhone|iPod|iPad|Android|Mobile)/i.test(navigator.userAgent+' '+navigator.platform)||
+    (/Macintosh|MacIntel/i.test(navigator.userAgent+' '+navigator.platform)&&
+      (navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches));
    const authoring=query.has('render')||query.has('model')||(location.hostname==='127.0.0.1'&&query.has('desktop'));
    if(!authoring&&(handset||query.has('mobile'))){
-      await script('tour/mobile/entry.js?v=pocket1');
+      await script('tour/mobile/entry.js?v=pocket2');
       await window.startPhoneWalk({script,announce,bar,choose,query});
       return
    }

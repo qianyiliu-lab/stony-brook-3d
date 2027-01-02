@@ -105,6 +105,30 @@
        await Promise.all([hd.stream.initial(),back,hd.onArrival?.()]);
        mark(7,'Lighting the first frame','正在绘制第一帧');
        await hd.pause();
+       // Compile only the first visible materials while the loading screen
+       // is still up. A full scene traversal also compiles all hidden LODs.
+       // compileAsync needs the same lights, fog and render target as draw().
+       if(renderer.compileAsync&&renderer.extensions.has('KHR_parallel_shader_compile')){
+         try{
+            const t=performance.now()*.001;
+            D.shuttle?.update(camera,night);indoors();
+            sky.position.copy(camera.position);branches?.update(t);
+            D.meadow?.(camera,D.lawnTime?.(t)??t,true);people?.update(t,night);herd?.(camera,t,night);
+            scene.updateMatrixWorld();camera.updateMatrixWorld();
+            const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+            const sample=new T.Scene(),visible=[];
+            sample.fog=scene.fog;sample.environment=scene.environment;
+            scene.traverseVisible(obj=>{
+              if(obj.isLight||(obj.material&&obj.layers.test(camera.layers)&&(!obj.frustumCulled||(obj.isSprite?frustum.intersectsSprite(obj):frustum.intersectsObject(obj)))))visible.push(obj)
+            });
+            // Borrow the flat draw list without changing any object's parent.
+            sample.traverse=sample.traverseVisible=visit=>visible.forEach(visit);
+            if(displayView)await displayView.warm(sample,camera);
+            else await prelight(sample,camera,null,'view');
+            mark(7.65,'Finishing your view','正在完成画面');
+            await hd.pause()
+         }catch(err){console.warn('Optional shader preparation skipped',err.message)}
+       }
        campusPresentation.run(fn,restore);
        const check=()=>{
           if(!window.ready){

@@ -22,7 +22,7 @@ run(async({b,out,base})=>{
  const shot=name=>page.screenshot({path:path.join(out,name+'.jpg'),quality:92,scale:'css'});
  const wait=async()=>{
    await page.waitForFunction(()=>window.ready||document.querySelector('#splash>a')||window.hdNotice);
-   assert(await page.evaluate(()=>!!window.ready&&!renderer.getContext().isContextLost()));
+   assert(await page.evaluate(()=>!!window.ready&&!renderer.getContext().isContextLost()),await page.evaluate(()=>document.getElementById('status')?.textContent||window.hdNotice));
    await page.waitForTimeout(600)
  };
  const seen=()=>page.evaluate(()=>({compact:phoneHD.compact,previous:phoneHD.stats.previous,path:location.hash,px:[canvas3.width,canvas3.height]}));
@@ -53,7 +53,7 @@ run(async({b,out,base})=>{
    await page.reload();await page.waitForSelector('#splash>a:visible');await page.waitForTimeout(800);
    assert.equal(launches,3);assert.equal(site,3);
    assert.equal(await page.locator('#splash>a').count(),2);await shot('no-loop');
-   await page.tap('#splash>a:first-of-type');await wait();assert.equal((await seen()).previous,0);
+   await Promise.all([page.waitForEvent('domcontentloaded'),page.tap('#splash>a:first-of-type')]);await wait();assert.equal((await seen()).previous,0);
    await page.waitForFunction(k=>!sessionStorage.getItem(k),marker);
    assert.equal(launches,4);
    await page.route('**/'+manifest.site.name,r=>r.fulfill({status:503,body:''}));

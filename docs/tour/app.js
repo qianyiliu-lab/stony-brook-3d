@@ -30,8 +30,10 @@ function browseSeats(){
 }
 const walkScore=window.campusMusic?.bind($('sound'),()=>current?.id||location.hash);
 const panoramaVersion=id=>/^(roth-pond|sit-pond|hen|mallard|goose|flock)$/.test(id)?'hall1':'lawn2';
-const phoneWalk=/(?:iPhone|iPod|iPad|Android|Mobile)/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const hd=id=>'hd.html?v=pocket1&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
+const phoneWalk=/(?:iPhone|iPod|iPad|Android|Mobile)/i.test(navigator.userAgent+' '+navigator.platform)||
+    (/Macintosh|MacIntel/i.test(navigator.userAgent+' '+navigator.platform)&&
+      (navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches));
+const hd=id=>'hd.html?v=pocket2&lang='+(zh?'zh':'en')+'#'+(id==='isc'?'melville-library-galleria':id);
 const hdWeight=()=>navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType)?122:innerWidth<740?128:innerWidth<820?133:138;
 let wing,floorY=0,graphicsPaused=false;
 const interior=()=>current?.zone==='library';
