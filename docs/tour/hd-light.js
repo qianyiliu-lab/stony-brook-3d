@@ -80,6 +80,7 @@ function registerContacts(){
  }
 }
 function draw(t,plate=null,jitter=0){
+ if(window.phoneHD)return phoneHD.draw(t);
  D.shuttle?.update(camera,night);
  D.rooms?.frame(camera,night,!land.visible);
  for(const [decal,y,opacity] of contactPlanes){
@@ -108,6 +109,7 @@ canvas3.addEventListener('webglcontextlost',()=>{
  wardrobe?.lost?.()
 });
 async function restoreDisplay(){
+ if(window.phoneHD)return phoneHD.restore();
  renderer.setRenderTarget(null);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  renderer.shadowMap.needsUpdate=true;

@@ -260,7 +260,7 @@ function addMeadow(T,root,D){
     obj.boundingSphere=new T.Sphere(new T.Vector3(...D.fromLawn((a+.5)*2.5,(b+.5)*2.5).flatMap((val,i)=>i?[val]:[val,0])),5.272);
     obj.boundingSphere.center.y=D.groundAt(obj.boundingSphere.center.x,obj.boundingSphere.center.z);
     obj.boundingSphere.radius=2.85;
-    group.add(obj);return obj
+    obj.userData.total=count;group.add(obj);return obj
   }
   return function update(camera,t,active=true){
     uniform.value=t;
@@ -277,7 +277,13 @@ function addMeadow(T,root,D){
       const key=i+100*j;
       if(!cells.has(key))cells.set(key,{mesh:tile(i,j)});
       const row=cells.get(key);row.stamp=stamp;if(row.mesh){
-        row.mesh.geometry=hypot(i-a,j-b)>2.76?fine:geometry;
+        const distance=hypot(i-a,j-b);
+        row.mesh.geometry=distance>(window.phoneHD?1.7:2.76)?fine:geometry;
+        if(window.phoneHD){
+          // Keep individual blades underfoot. The surface shader continues
+          // at pixel scale across the distant, barely visible roots.
+          row.mesh.count=Math.round(row.mesh.userData.total*(distance<1.6?.77:distance<2.9?.46:.17))
+        }
         row.mesh.visible=true
       }
     }

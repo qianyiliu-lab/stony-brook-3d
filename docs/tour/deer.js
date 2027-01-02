@@ -5,7 +5,8 @@
  */
 'use strict';
 async function whiteTailGeometry(T,retry=false){
- const result=await fetch('tour/fauna/whitetail.bin?v=grove1',retry?{cache:'reload'}:{});
+ const src=window.phoneHD?phoneHD.asset(mobileCatalogue.auxiliary.deer):'tour/fauna/whitetail.bin?v=grove1';
+ const result=await fetch(src,retry?{cache:'reload'}:{});
  if(!result.ok)throw Error('White-tail '+result.status);
  const data=await result.arrayBuffer(),[signature,n,count,paint,bump]=new Uint32Array(data,0,5);
  const start=20+n*16+count*2;

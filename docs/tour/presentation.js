@@ -118,7 +118,7 @@ const campusPresentation=(()=>{
    if(state==='live')snapAt=Math.min(photoTime+4500,Math.max(photoTime+820,performance.now()+delay))
  }
  function remember(time){
-   if(time<snapAt||!canvas.width||!canvas.height)return;
+   if(time<snapAt||!canvas.width||!canvas.height||window.phoneHD?.stream?.covered)return;
    const p=camera.position,q=camera.quaternion;
    const changed=!lastEye||p.distanceToSquared(lastEye)>.49||Math.abs(lastDir.dot(q))<.994||
      lastLight!==lightState||Math.abs(photoFov-camera.fov)>3||Math.abs(photoAspect-camera.aspect)>.08;

@@ -3,20 +3,28 @@
  const {choose,t}=campusLanguage;
  function announce(text){msg.dataset.step=text;msg.textContent=t(text)}
  try{
-   if(!window.DecompressionStream||!window.crypto.subtle)throw Error(t('请使用新版 Chrome、Edge、Safari 或 Firefox 打开网页'));
+   if(!window.DecompressionStream||!window.crypto?.subtle)throw Error(t('请使用新版 Chrome、Edge、Safari 或 Firefox 打开网页'));
    const entries=__CHUNKS__, sizes=new Array(entries.length).fill(0);
    const revised=new Set(['people-detail','daylight','seats']);
    async function script(url){
      const el=document.createElement('script');
      const id=url.slice(5,-3);
      const version=['loop-motion','shuttle-coach','shuttle-world','shuttle-ui','hd-light','hd-ui'].includes(id)?'ride4':['geese','deer','recital','bird-pose'].includes(id)?'hall1':['walk-pack','lawn-arrive','rest'].includes(id)?'swift1':['glazing','clouds','light-cache'].includes(id)?'lawn2':revised.has(id)?'grove3':'grove1';
-     el.src=url.startsWith('tour/')?url+'?v='+version:url;
+     el.src=url.startsWith('tour/')&&!url.includes('?')?url+'?v='+version:url;
      try{await new Promise((ok,no)=>{el.onload=ok;el.onerror=()=>no(Error(t('场景加载失败')));document.head.appendChild(el)})}
      finally{el.remove()}
    }
 
    const sizesJs=__BOUNDARIES__;
    const query=new URLSearchParams(location.search);
+   // Route before opening either desktop archive, even on a warm visit.
+   const handset=/(?:iPhone|iPod|iPad|Android|Mobile)/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   const authoring=query.has('render')||query.has('model')||(location.hostname==='127.0.0.1'&&query.has('desktop'));
+   if(!authoring&&(handset||query.has('mobile'))){
+      await script('tour/mobile/entry.js?v=pocket1');
+      await window.startPhoneWalk({script,announce,bar,choose,query});
+      return
+   }
    let preview;
    if(window===top&&location.hash==='#clouds'&&!query.has('render')&&!query.has('model')&&
       !query.has('noPreview')&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType)){
@@ -208,9 +216,17 @@
    console.error(e);
    const pane=document.getElementById('splash');
    if(pane){
+     // A failed phone boot must offer an exit independent of WebGL and the
+     // detailed scene. Never reopen the full desktop archive as a fallback.
+     const quick=document.createElement('a');
+     quick.href='./?lang='+choose('en','zh')+location.hash;quick.target='_top';
+     quick.style.pointerEvents='auto';quick.textContent=choose('Return to the panorama','返回全景漫游');
      const reload=document.createElement('a');reload.href=location.href;reload.onclick=()=>{location.reload();return false};
-     reload.style.pointerEvents='auto';reload.textContent=t('重新载入');pane.appendChild(reload);
-     announce(choose('Check your connection and enable WebGL 2. ','无法进入漫游。请检查网络并启用 WebGL 2。')+e.message);
+     reload.style.pointerEvents='auto';reload.textContent=t('重新载入');pane.append(reload,quick);
+     if(e.name==='LaunchInterrupted')announce(e.message);
+     else if(!window.WebGL2RenderingContext||!window.DecompressionStream||!window.crypto?.subtle)
+       announce(choose('Open this link in an up-to-date browser with WebGL 2.','请使用新版 Safari 或其他支持 WebGL 2 的浏览器。'));
+     else announce(choose('HD walk could not start. Check your connection or try again in Safari or Chrome.','高清步行未能启动，请检查网络或用 Safari、Chrome 重试。'));
    }
  }
 })();

@@ -813,6 +813,7 @@ function startUI(){
  if(params.has('walk')&&!walk)walking();
  if(params.has('threshold'))atDoor();
  scoreTheRoom();
+ if(window.phoneHD)return phoneHD.enter(frameUI,restoreDisplay);
  campusPresentation.run(frameUI,restoreDisplay)
 }
 

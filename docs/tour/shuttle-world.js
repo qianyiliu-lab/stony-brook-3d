@@ -6,7 +6,11 @@ window.shuttleWorld=(()=>{
    if(!r.ok)throw Error('Transit asset '+name+' ('+r.status+')');
    return binary?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():r.json()
  };
- const layout=get('loops.json').catch(()=>null), pavement=get('lanes.dat',true).catch(()=>null);
+ // The phone pack has the identical uncompressed road mesh. Finish reading
+ // it before constructing canvas signs and the coach. In WebKit a second
+ // in-flight gzip response here sometimes terminated the whole web process.
+ const layout=get('loops.json').catch(()=>null);
+ const pavement=window.phoneHD?null:get('lanes.dat',true).catch(()=>null);
  const color={I:'#fac444',O:'#08704b'};
  function road(T,D,land,buf){
    if(!buf)return;
@@ -123,7 +127,8 @@ window.shuttleWorld=(()=>{
    const clock=new ShuttleClock(routes.I);
    const model=campusCoach(T,D,group);
    const stands=platforms.map(s=>({s,frame:shelter(s),object:stopModel(T,D,model,group,s,s.id>=4&&s.id<=8?['I','O']:[s.key[0]])}));
-   pavement.then(buf=>road(T,D,land,buf)).catch(()=>{});
+   if(pavement)pavement.then(buf=>road(T,D,land,buf)).catch(()=>{});
+   else road(T,D,land,phoneHD.view(Uint8Array,...D.busLanes).slice().buffer);
    let wasVisible=false,lastX=Infinity,lastZ=Infinity;
    function update(camera,night){
       const {x,z}=camera.position;
